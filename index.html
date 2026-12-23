@@ -233,6 +233,14 @@ body.v-setup .rows{padding-bottom:48px}
 .hlist-h h2{margin:0 auto 0 0;font-size:22px;font-weight:600}
 .hl{display:grid;gap:8px;max-height:min(62vh,600px);overflow:auto;padding:3px}
 .hi{display:grid;grid-template-columns:1fr auto;gap:4px 12px;align-items:center;width:100%;text-align:left;padding:16px 18px;border-radius:14px;border:1px solid rgba(224,224,224,.12);background:var(--card);cursor:pointer;color:var(--ink);transition:border-color .15s,transform .12s}
+.hrow{display:flex;align-items:center;gap:8px}
+.hrow .hi{flex:1}
+.hrow .hx{width:44px;height:44px;border-radius:12px;color:var(--faint)}
+.hrow .hx:hover{color:#FF8A80;border-color:rgba(255,138,128,.5)}
+.hrow.ask{padding:14px 14px 14px 18px;border-radius:14px;border:1px solid rgba(255,138,128,.45);background:rgba(255,138,128,.07);flex-wrap:wrap}
+.hq{flex:1 1 220px}.hq b{display:block;font-size:16.5px;font-weight:500}.hq small{font-size:13px;color:var(--dim)}
+.btn.dng{background:#C62828;border-color:#C62828;color:#fff}
+.herr{color:var(--warn);font-size:13.5px;margin:0 0 10px}
 .hi:hover{border-color:rgba(224,224,224,.36)}
 .hi:active{transform:scale(.985)}
 .hi b{font-size:16.5px;font-weight:500}
@@ -352,7 +360,7 @@ const EXAMPLE = () => { const e = JSON.parse(JSON.stringify(EXAMPLE_DATA)); e.bl
 
 /* ================= 상태 ================= */
 const S = { cur: null, sha: null, f: blank(), dirty: false, rev: 0, list: [], view: 'home', step: 0, back: false }
-let LOCAL = null, HOME = 'start', TRIED = {}
+let LOCAL = null, DEL = null, HOME = 'start', TRIED = {}
 const GH = { ok: false, state: 'wait', listed: false }
 try { localStorage.removeItem('uplt-wf-token') } catch (e) {}
 let saving = false, again = false
@@ -676,7 +684,7 @@ function renderHome() {
   if (HOME === 'list' && GH.ok) {
     const L = S.list.slice().sort((a, b) => String(b.updatedAt).localeCompare(String(a.updatedAt)))
     R.innerHTML = `<div class="home hlist"><div class="hlist-h"><button class="btn sm ghost" type="button" data-act="h-back">← 뒤로</button><h2>이어서 할 포트폴리오</h2><span class="to">${n}건 · 최근 수정 순 · 저장소에 저장된 것만</span></div>
-      <div class="hl">${L.length ? L.map(d => `<button class="hi" type="button" data-act="h-open" data-v="${esc(d.id)}"><b>${esc(d.title || '제목 없음')}</b><span class="st ${esc(d.status)}">${esc(st[d.status] || '작성 중')}</span><small>${esc(d.client || '고객사 미입력')}${d.updatedAt ? ' · ' + esc(fmtWhen(d.updatedAt)) + ' 수정' : ''}${LOCAL?.cur === d.id && LOCAL.dirty ? ' · <span class="lc">이 브라우저에 저장 안 된 변경 있음</span>' : ''}</small></button>`).join('') : '<div class="hempty">저장된 포트폴리오가 없습니다</div>'}</div></div>`
+      <div class="hl">${L.length ? L.map(d => DEL === d.id ? `<div class="hrow ask" role="group" aria-label="삭제 확인"><div class="hq"><b>${esc(d.title || '제목 없음')}</b><small>삭제할까요? 올린 이미지까지 함께 지워집니다.</small></div><button class="btn sm" type="button" data-act="h-delno">취소</button><button class="btn sm dng" type="button" data-act="h-delok" data-v="${esc(d.id)}">삭제</button></div>` : `<div class="hrow" data-id="${esc(d.id)}"><button class="hi" type="button" data-act="h-open" data-v="${esc(d.id)}"><b>${esc(d.title || '제목 없음')}</b><span class="st ${esc(d.status)}">${esc(st[d.status] || '작성 중')}</span><small>${esc(d.client || '고객사 미입력')}${d.updatedAt ? ' · ' + esc(fmtWhen(d.updatedAt)) + ' 수정' : ''}${LOCAL?.cur === d.id && LOCAL.dirty ? ' · <span class="lc">이 브라우저에 저장 안 된 변경 있음</span>' : ''}</small></button><button class="ic hx" type="button" data-act="h-del" data-v="${esc(d.id)}" aria-label="${esc(d.title || '제목 없음')} 삭제" title="삭제">✕</button></div>`).join('') : '<div class="hempty">저장된 포트폴리오가 없습니다</div>'}</div></div>`
   } else {
     if (HOME === 'list') HOME = 'start'
     const sub = GH.state === 'wait' ? '저장소 확인 중…' : !GH.ok ? '저장소에 연결되지 않았습니다' : !GH.listed ? '목록 불러오는 중…' : n ? `저장된 포트폴리오 ${n}건` : '아직 저장된 포트폴리오가 없습니다'
@@ -687,6 +695,19 @@ function renderHome() {
       <div class="hfoot">${LD ? `<span>저장 전 임시본 · ${esc(LD.f.title || LD.f.client)}</span><button class="lnk" type="button" data-act="h-local">이어서 쓰기</button><span aria-hidden="true">·</span>` : ''}<button class="lnk" type="button" data-act="h-ex">게시된 예시로 둘러보기</button></div></div>`
   }
   if (act) R.querySelector(`[data-act="${act}"]`)?.focus({ preventScroll: true })
+}
+
+async function deleteWork(id, btn) {
+  const row = btn.closest('.hrow'); row.querySelectorAll('button').forEach(x => x.disabled = true); btn.textContent = '삭제 중…'
+  try { await api(`/api/work?id=${id}`, { method: 'DELETE' }) }
+  catch (e) { if (e.status !== 404) { DEL = null; renderHome(); R.querySelector('.hl')?.insertAdjacentHTML('beforebegin', `<p class="herr" role="alert">삭제하지 못했습니다 · ${esc(e.message)}</p>`); return } }
+  /* 지운 항목의 브라우저 임시본도 비움 */
+  if (LOCAL?.cur === id) LOCAL = null
+  if (S.cur === id) { S.cur = null; S.sha = null; S.f = blank(); S.dirty = false; S.rev++ }
+  try { if (JSON.parse(localStorage.getItem('uplt-wf-draft') || 'null')?.cur === id) localStorage.removeItem('uplt-wf-draft') } catch (e) {}
+  await popOut(row)
+  S.list = S.list.filter(x => x.id !== id); DEL = null
+  if (S.view === 'home') { renderHome(); (R.querySelector('.hi') || R.querySelector('[data-act="h-back"]'))?.focus() }
 }
 
 /* ================= 기본 정보 3단계 ================= */
@@ -774,7 +795,10 @@ R.addEventListener('click', e => {
     return
   }
   if (a === 'del') { removeBlock(i); return }
-  if (a === 'h-list') { HOME = 'list'; renderHome(); viewIn(); R.querySelector('.hi')?.focus(); return }
+  if (a === 'h-del') { DEL = b.dataset.v; renderHome(); R.querySelector('[data-act="h-delno"]')?.focus(); return }
+  if (a === 'h-delno') { const id = DEL; DEL = null; renderHome(); R.querySelector(`[data-act="h-del"][data-v="${id}"]`)?.focus(); return }
+  if (a === 'h-delok') { deleteWork(b.dataset.v, b); return }
+  if (a === 'h-list') { DEL = null; HOME = 'list'; renderHome(); viewIn(); R.querySelector('.hi')?.focus(); return }
   if (a === 'h-back') { HOME = 'start'; renderHome(); viewIn(); R.querySelector('[data-act="h-list"]')?.focus(); return }
   if (a === 'h-new') { if (localOnly() && !confirm('저장 전 임시본이 있습니다. 버리고 새로 만들까요?')) return; if (fresh(blank(), '새 포트폴리오 · 목록 카드부터 채워 주세요', 'setup')) { LOCAL = null; viewIn(); $('i_client')?.focus() } return }
   if (a === 'h-ex') { if (fresh(EXAMPLE(), '예시: 게시된 KB국민은행 가계여신 · 저장하면 새 항목이 됩니다', 'body')) viewIn(); return }
