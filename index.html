@@ -91,6 +91,15 @@ body.nopv .row,body.nopv .intro{grid-template-columns:minmax(0,760px)}
 .dock-l{display:grid;gap:6px}
 .dock-l .btn{width:100%;justify-content:flex-start}
 .dock .dock-tg{display:none}
+/* 블록 추가 버튼에 올리면: 들어갈 자리를 블록 사이에 연하게 표시 */
+.ins{position:fixed;z-index:24;height:0;pointer-events:none;opacity:0;transition:opacity .16s}
+.ins.on{opacity:1}
+.ins::before{content:"";position:absolute;left:0;right:0;top:-1px;border-top:2px dashed rgba(91,120,255,.5)}
+.ins.edge::before{border-top-color:rgba(91,120,255,.22)}
+.ins-c{position:absolute;left:50%;top:0;transform:translate(-50%,-50%);display:flex;align-items:center;gap:8px;padding:4px 14px 4px 4px;border-radius:999px;background:rgba(14,20,44,.94);border:1px solid rgba(91,120,255,.45);color:#c9d3ff;font-size:13.5px;white-space:nowrap;box-shadow:0 6px 20px rgba(0,0,0,.4)}
+.ins-p{width:26px;height:26px;border-radius:50%;background:rgba(91,120,255,.85);color:#fff;display:grid;place-items:center;font-size:18px;line-height:1;font-weight:500}
+.ins.on .ins-c{animation:insPop .24s cubic-bezier(.2,.8,.2,1)}
+@keyframes insPop{from{transform:translate(-50%,-50%) scale(.85);opacity:.3}to{transform:translate(-50%,-50%) scale(1);opacity:1}}
 .dock.min{width:auto;padding:0;background:none;border:0;box-shadow:none;backdrop-filter:none}
 .dock.min>*{display:none}
 .dock.min .dock-tg{display:inline-flex;box-shadow:0 10px 30px rgba(0,0,0,.5)}
@@ -196,7 +205,7 @@ dialog::backdrop{background:rgba(0,0,0,.6)}
 .acts{display:flex;flex-wrap:wrap;gap:8px;justify-content:flex-end;margin-top:16px}
 @media(max-width:1080px){.row,.intro{grid-template-columns:minmax(0,1fr)}.row>.pv{position:static;max-height:none}}
 @media(max-width:640px){.top{position:static}.rows{padding:4px 10px 80px}.row{padding:16px 14px 20px;border-radius:16px}.intro{padding:14px 4px}.rh{flex-wrap:wrap}.rh h2{font-size:18px;margin-right:auto}.rh .to{order:5;flex-basis:100%;margin:0}.pick{min-width:0;flex:1 1 100%;max-width:none}}
-@media(prefers-reduced-motion:reduce){*{scroll-behavior:auto!important;transition:none!important}}
+@media(prefers-reduced-motion:reduce){*{scroll-behavior:auto!important;transition:none!important}.ins.on .ins-c{animation:none}}
 </style>
 </head>
 <body>
@@ -219,6 +228,7 @@ dialog::backdrop{background:rgba(0,0,0,.6)}
   <div class="fp-sc" id="fpSc"><div class="fp-wrap" id="fpWrap"><div class="fp-page" id="fpPage"><div id="fpTop"></div><div class="fp-body" id="fpBody"></div><div class="fp-end">upleat.com/work/<span id="fpSlug"></span></div></div></div></div>
 </div>
 <div class="toast" id="toast" role="status" hidden><span id="toastT"></span><button class="btn sm" id="toastUndo" type="button">되돌리기</button><span class="tbar" id="toastBar"></span></div>
+<div class="ins" id="ins" aria-hidden="true"><div class="ins-c"><span class="ins-p">+</span><span id="insT"></span></div></div>
 <aside class="dock" id="dock" aria-label="본문 블록 추가">
   <button class="btn pri dock-tg" id="dockOpen" type="button" aria-expanded="false" aria-controls="dock">+ 본문 블록 추가</button>
   <div class="dock-h"><b>본문 블록 추가</b><button class="ic" id="dockMin" type="button" aria-label="블록 추가 접기">–</button></div>
@@ -529,7 +539,7 @@ const fitRO = new ResizeObserver(es => { for (const e of es) fit(e.target.closes
 function fit(seg) {
   if (!seg) return
   const inn = seg.firstElementChild, vw = +seg.dataset.vw || 1920, h = inn.offsetHeight, W = seg.clientWidth
-  if (!W) return
+  if (!W || h < 2) return
   let s = W / vw
   if (seg.dataset.fit === 'contain') { s = Math.min(s, seg.clientHeight / Math.max(h, 1)); inn.style.left = Math.max(0, (W - vw * s) / 2) + 'px' }
   else seg.style.height = Math.ceil(h * s) + 'px'
@@ -581,10 +591,12 @@ function thumbs(root) { if (!UB) return; root.querySelectorAll('[data-dthumb]').
 const rowKeys = () => ['top', 'img', ...S.f.blocks.map(b => b.k), 'meta']
 const rowHTML = key => `<section class="row${['top', 'img', 'meta'].includes(key) ? '' : ' body'}" data-row="${key}" id="row-${key}"><div class="fm">${rowForm(key)}</div><div class="pv" aria-hidden="true"><div class="pvl"></div><div class="seg"><div class="seg-in"></div></div></div></section>`
 function renderAll() {
-  const y = scrollY, keys = rowKeys(), act = document.activeElement?.id
+  const y = scrollY, keys = rowKeys(), act = document.activeElement?.id, H = new Map()
+  document.querySelectorAll('.row').forEach(r => H.set(r.dataset.row, r.querySelector('.pv .seg')?.style.height))
   $('rows').innerHTML = `<div class="intro"><div><b>위에서부터 채우면 그대로 상세 페이지가 됩니다.</b> 게시된 22건이 모두 같은 흐름입니다: 상단 소개 → Project Approach → Outcome 한 줄 → 화면 섹션 여러 개 → Project Retrospective. 이미지 칸마다 이미지(파일·피그마)와 도식 중 고를 수 있고, 도식은 글자를 바꾸면 오른쪽에 바로 그려집니다.</div><div>오른쪽은 각 입력 칸과 같은 높이에서 따라 내려오는 그 구간의 미리보기입니다. 사이트 컴포넌트를 그대로 써서 1920 화면을 줄여 보여 줍니다. 위쪽 <b>미리보기</b>를 누르면 조립된 페이지 전체를 실제 여백 그대로 봅니다. <button class="btn sm" type="button" data-act="side" style="margin-left:6px">${document.body.classList.contains('nopv') ? '옆 미리보기 켜기' : '옆 미리보기 끄기'}</button></div></div>` +
-    keys.slice(0, -1).map(rowHTML).join('') + + rowHTML('meta')
+    keys.slice(0, -1).map(rowHTML).join('') + rowHTML('meta')
   UB?.sweep()
+  document.querySelectorAll('.row').forEach(r => { const h = H.get(r.dataset.row), sg = r.querySelector('.pv .seg'); if (h && sg) sg.style.height = h })
   document.querySelectorAll('.row .pv .seg').forEach(watch)
   keys.forEach(pv); thumbs($('rows')); dockAt()
   scrollTo(0, y); if (act) $(act)?.focus({ preventScroll: true })
@@ -635,7 +647,7 @@ R.addEventListener('click', e => {
     const j = a === 'up' ? i - 1 : i + 1; if (j < 0 || j >= B.length) return
     const k = B[i].k, before = tops();
     [B[i], B[j]] = [B[j], B[i]]
-    touch(); renderAll(); flip(before, k); lift($('row-' + k), a === 'up' ? -1 : 1)
+    touch(); renderAll(); flip(before); glow($('row-' + k))
     const row = $('row-' + k), f = row?.querySelector(`[data-act="${a}"]:not(:disabled)`) || row?.querySelector('[data-act="up"]:not(:disabled),[data-act="dn"]:not(:disabled)'); f?.focus({ preventScroll: true })
     return
   }
@@ -718,13 +730,15 @@ const tops = () => { const m = new Map(); document.querySelectorAll('.row').forE
 function flip(before, keep) {
   if (keep) { const r = $('row-' + keep); if (r && before.has(keep)) { const d = r.getBoundingClientRect().top - before.get(keep); if (Math.abs(d) > 1) scrollBy(0, d) } }
   if (RM.matches) return
-  document.querySelectorAll('.row').forEach(r => { const k = r.dataset.row, b = before.get(k); if (b == null || k === keep) return; const d = b - r.getBoundingClientRect().top; if (Math.abs(d) > 1) r.animate([{ transform: `translateY(${d}px)` }, { transform: 'none' }], { duration: 420, easing: EASE }) })
+  document.querySelectorAll('.row').forEach(r => { const k = r.dataset.row, b = before.get(k); if (b == null || k === keep) return; const d = b - r.getBoundingClientRect().top; if (Math.abs(d) > 1) r.animate([{ transform: `translateY(${d}px)` }, { transform: 'none' }], { duration: 460, easing: EASE }) })
 }
 /* 옮긴 블록: 살짝 들렸다 놓임 + 테두리 빛 */
 function lift(el, dir = 0, amp = 14) {
   if (!el || RM.matches) return
   el.animate([{ transform: `translateY(${dir * amp}px) scale(1.012)`, boxShadow: GLOW, offset: 0 }, { transform: 'scale(1.012)', boxShadow: GLOW, offset: .35 }, { transform: 'none', boxShadow: '0 0 0 0 rgba(91,120,255,0)' }], { duration: 640, easing: EASE })
 }
+/* 옮긴 블록 테두리 빛 (움직임은 flip이 맡음) */
+function glow(el) { if (!el || RM.matches) return; el.animate([{ boxShadow: GLOW }, { boxShadow: GLOW, offset: .5 }, { boxShadow: '0 0 0 0 rgba(91,120,255,0)' }], { duration: 900, easing: 'ease-out' }) }
 /* 새 블록: 아래에서 떠오르며 들어오고 파란 테두리가 한 번 퍼짐 */
 function enter(el) {
   if (!el || RM.matches) return
@@ -761,7 +775,7 @@ $('toastUndo').addEventListener('click', () => {
   if (!undo) return
   const { blk, i } = undo, before = tops(); undo = null; clearTimeout(toastT); $('toast').hidden = true
   S.f.blocks.splice(Math.min(i, S.f.blocks.length), 0, blk); touch(); renderAll(); flip(before)
-  const r = $('row-' + blk.k); r?.scrollIntoView({ block: 'center', behavior: RM.matches ? 'auto' : 'smooth' }); enter(r); dockAt(); say('되돌렸습니다 · 저장 안 됨')
+  enter($('row-' + blk.k)); dockAt(); say('되돌렸습니다 · 저장 안 됨')
 })
 
 /* ================= 본문 블록 추가 (오른쪽 고정) ================= */
@@ -781,11 +795,38 @@ function dockAt() {
 }
 let dockRaf = 0
 addEventListener('scroll', () => { if (!dockRaf) dockRaf = requestAnimationFrame(() => { dockRaf = 0; dockAt() }) }, { passive: true })
+/* 들어갈 자리 미리 표시 */
+let hoverT = null
+function gapY(i) {
+  const B = S.f.blocks, prev = i === 0 ? $('row-img') : $('row-' + B[i - 1]?.k), next = i < B.length ? $('row-' + B[i].k) : $('row-meta')
+  if (!prev || !next) return null
+  return (prev.getBoundingClientRect().bottom + next.getBoundingClientRect().top) / 2
+}
+function showIns(t) {
+  hoverT = t
+  const el = $('ins'), i = insertAt(t), rs = $('rows'), cs = getComputedStyle(rs), R0 = rs.getBoundingClientRect()
+  let y = gapY(i); if (y == null) return
+  const lo = $('top').getBoundingClientRect().bottom + 22, hi = innerHeight - 22; let dir = ''
+  if (y < lo) { y = lo; dir = '↑ 위쪽 · ' } else if (y > hi) { y = hi; dir = '↓ 아래쪽 · ' }
+  const pl = parseFloat(cs.paddingLeft), pr = parseFloat(cs.paddingRight)
+  el.style.left = R0.left + pl + 'px'; el.style.width = R0.width - pl - pr + 'px'; el.style.top = y + 'px'
+  $('insT').textContent = `${dir}${String(i + 1).padStart(2, '0')}번 자리에 ${BT[t].n} 추가`
+  el.classList.toggle('edge', !!dir)
+  if (!el.classList.contains('on')) { el.classList.remove('on'); void el.offsetWidth; el.classList.add('on') }
+}
+const hideIns = () => { hoverT = null; $('ins').classList.remove('on') }
+$('dockL').addEventListener('mouseover', e => { const b = e.target.closest('[data-add]'); if (b && b.dataset.add !== hoverT) { $('ins').classList.remove('on'); showIns(b.dataset.add) } })
+$('dockL').addEventListener('mouseleave', hideIns)
+$('dockL').addEventListener('focusin', e => { const b = e.target.closest('[data-add]'); if (b) { $('ins').classList.remove('on'); showIns(b.dataset.add) } })
+$('dockL').addEventListener('focusout', e => { if (!$('dockL').contains(e.relatedTarget)) hideIns() })
+addEventListener('scroll', () => { if (hoverT) showIns(hoverT) }, { passive: true })
+addEventListener('resize', () => { if (hoverT) showIns(hoverT) })
 $('dockL').addEventListener('click', e => {
   const b = e.target.closest('[data-add]'); if (!b) return
+  hideIns()
   const nbk = nb(b.dataset.add); S.f.blocks.splice(insertAt(b.dataset.add), 0, nbk)
   const before = tops(); touch(); renderAll(); flip(before)
-  const r = $('row-' + nbk.k); r?.scrollIntoView({ block: 'start', behavior: RM.matches ? 'auto' : 'smooth' }); enter(r); dockAt()
+  enter($('row-' + nbk.k)); dockAt()
   say(`${BT[nbk.t].n} 블록을 넣었습니다 · 저장 안 됨`)
 })
 const dockMin = on => { $('dock').classList.toggle('min', on); $('dockOpen').setAttribute('aria-expanded', String(!on)); try { localStorage.setItem('uplt-wf-dock', on ? 'min' : 'open') } catch (e) {} }
