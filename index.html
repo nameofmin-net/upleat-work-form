@@ -155,6 +155,30 @@ details.more summary{cursor:pointer;font-size:13px;color:var(--faint)}
 .serp .t{font-size:40px;color:#8ab4f8;margin:8px 0 10px}
 .serp .d{font-size:28px;color:#bdc1c6;line-height:1.55;max-width:1300px}
 /* 대화상자 */
+/* 전체 미리보기: 조립된 상세 페이지 전체 */
+.fp{position:fixed;inset:0;z-index:50;background:#000;display:none;flex-direction:column}
+.fp.on{display:flex}
+body.fpon{overflow:hidden}
+.fp-bar{display:flex;flex-wrap:wrap;align-items:center;gap:10px 14px;padding:10px 20px;background:#141414;border-bottom:1px solid var(--line2)}
+.fp-bar b{font-size:16px;font-weight:600;margin-right:auto}
+.fp-bar small{font-size:12.5px;color:var(--faint)}
+.fp-sc{flex:1;overflow:auto;overscroll-behavior:contain}
+.fp-wrap{position:relative;margin:0 auto;overflow:hidden}
+.fp-page{position:absolute;left:0;top:0;transform-origin:0 0;background:#101010;color:#E0E0E0;font-family:"IBM Plex Sans KR",sans-serif;container-type:inline-size;font-size:16px;line-height:1.5}
+.fp-hd{display:grid;grid-template-columns:33.333% 66.667%;padding:160px max(20px,12.5%) 140px}
+.fp-hd .ml{font:16px/1.7 "Geist Mono",monospace;color:#7a7a7a}
+.fp-hd .mv{font-size:clamp(16px,1.146cqw,22px);line-height:1.7;color:rgba(224,224,224,.87);margin-bottom:26px;white-space:pre-line}
+.fp-hd .tags{display:flex;flex-wrap:wrap;gap:16px;font:16px/1.7 "Geist Mono",monospace;color:#7a7a7a;margin-bottom:24px}
+.fp-hd h1{margin:0 0 24px;font-size:clamp(32px,3.333cqw,64px);line-height:1.1;font-weight:500;white-space:pre-line;letter-spacing:-.01em}
+.fp-hd p{margin:0;font-size:clamp(16px,1.146cqw,22px);line-height:1.7;color:rgba(224,224,224,.87);white-space:pre-line}
+.fp-hero{background:#1d1d1d}
+.fp-hero img{display:block;width:100%;height:auto}
+.fp-hero .ph{height:900px;display:grid;place-items:center;color:rgba(224,224,224,.4);font-size:32px;text-align:center;white-space:pre-line}
+.fp-body{width:calc(100% - 2 * max(20px,12.5%));margin:0 auto;padding-bottom:120px}
+.fp-body .ub-full{width:var(--pw)!important;margin-left:calc((100% - var(--pw)) / 2)}
+.fp-end{border-top:1px solid rgba(224,224,224,.12);padding:40px max(20px,12.5%) 60px;font:14px "Geist Mono",monospace;color:#7a7a7a}
+@container (min-width:1800px){.fp-hero img,.fp-hero .ph{height:900px;object-fit:cover}}
+@container (max-width:760px){.fp-body{width:calc(100% - 40px)}.fp-end{padding:32px 20px 48px}.fp-hd{grid-template-columns:1fr;padding:96px 20px 56px}.fp-hd .ml{font-size:13px}.fp-hd .mv{margin-bottom:14px}.fp-hd .tags{margin:18px 0 14px;font-size:13px}.fp-hero .ph{height:420px;font-size:20px}}
 dialog{background:var(--panel);color:var(--ink);border:1px solid var(--line2);border-radius:16px;padding:0;max-width:640px;width:calc(100% - 32px)}
 dialog::backdrop{background:rgba(0,0,0,.6)}
 .bx{padding:22px}
@@ -177,11 +201,17 @@ dialog::backdrop{background:rgba(0,0,0,.6)}
   <span class="grow"></span>
   <span class="save" id="save" role="status" aria-live="polite"></span>
   <button class="btn ghost" id="ghBtn" type="button"><span class="dot" id="ghDot"></span><span id="ghTxt">깃허브 연결</span></button>
-  <button class="btn ghost" id="pvBtn" type="button" aria-pressed="true">미리보기</button>
+  <button class="btn ghost" id="pvBtn" type="button" aria-haspopup="dialog">미리보기</button>
   <button class="btn ghost" id="exBtn" type="button">예시로 채우기</button>
   <button class="btn pri" id="saveBtn" type="button">저장 <kbd>⌘S</kbd></button>
 </div></header>
 <main class="rows" id="rows" aria-label="입력과 미리보기"></main>
+<div class="fp" id="fp" role="dialog" aria-modal="true" aria-labelledby="fpT">
+  <div class="fp-bar"><b id="fpT">미리보기 · 조립된 상세 페이지</b><small id="fpNote"></small>
+    <div class="tgs" role="group" aria-label="화면 폭" style="margin:0"><button class="tg" type="button" data-fw="1920" aria-pressed="true">데스크톱 1920</button><button class="tg" type="button" data-fw="1440" aria-pressed="false">노트북 1440</button><button class="tg" type="button" data-fw="390" aria-pressed="false">휴대폰 390</button></div>
+    <button class="btn" id="fpX" type="button">닫기 <kbd>Esc</kbd></button></div>
+  <div class="fp-sc" id="fpSc"><div class="fp-wrap" id="fpWrap"><div class="fp-page" id="fpPage"><div id="fpTop"></div><div class="fp-body" id="fpBody"></div><div class="fp-end">upleat.com/work/<span id="fpSlug"></span></div></div></div></div>
+</div>
 <aside class="dock" id="dock" aria-label="본문 블록 추가">
   <button class="btn pri dock-tg" id="dockOpen" type="button" aria-expanded="false" aria-controls="dock">+ 본문 블록 추가</button>
   <div class="dock-h"><b>본문 블록 추가</b><button class="ic" id="dockMin" type="button" aria-label="블록 추가 접기">–</button></div>
@@ -366,7 +396,7 @@ function imgUrl(m) {
   return ''
 }
 let paintT = 0
-function paintImages() { clearTimeout(paintT); paintT = setTimeout(() => { document.querySelectorAll('[data-thumb]').forEach(el => { const u = IMG.get(el.dataset.thumb); if (u) { el.style.backgroundImage = `url("${u}")`; el.textContent = '' } }); rowKeys().forEach(pv) }, 60) }
+function paintImages() { clearTimeout(paintT); paintT = setTimeout(() => { document.querySelectorAll('[data-thumb]').forEach(el => { const u = IMG.get(el.dataset.thumb); if (u) { el.style.backgroundImage = `url("${u}")`; el.textContent = '' } }); rowKeys().forEach(pv); if ($('fp').classList.contains('on')) renderFull() }, 60) }
 const dims = f => new Promise(ok => { const u = URL.createObjectURL(f), im = new Image(); im.onload = () => ok([im.naturalWidth, im.naturalHeight, u]); im.onerror = () => ok([0, 0, u]); im.src = u })
 const safeName = n => n.normalize('NFC').replace(/\s+/g, '-').replace(/[^\w.\-가-힣]/g, '_').slice(-80)
 const SINGLE = ['thumb', 'hero', 'logo']
@@ -499,7 +529,8 @@ function fit(seg) {
   inn.style.transform = `scale(${s})`
 }
 const watch = seg => { fitRO.observe(seg); fitRO.observe(seg.firstElementChild) }
-const sec = (b, over = {}) => { const [top, bottom, color] = SP[b.t]; return { c: 'CaseSection', p: { label: b.label || ' ', title: b.title || ' ', text: b.text || ' ', layout: 'split', top: 0, bottom, textColor: color, ...over } } }
+let REAL = false
+const sec = (b, over = {}) => { const [top, bottom, color] = SP[b.t]; return { c: 'CaseSection', p: { label: b.label || ' ', title: b.title || ' ', text: b.text || ' ', layout: 'split', top: REAL ? top : 0, bottom, textColor: color, ...over } } }
 const mediaSpec = (L, ph) => !L?.length ? [{ ph }] : L.map(m => m.type === 'diagram' ? { c: m.name, p: m.props } : m.type === 'figma' ? { ph: '피그마에서 가져올 이미지\n' + figShort(m.url), full: m.full } : (u => u ? { img: u, full: m.full } : { ph: '이미지 불러오는 중', full: m.full, ratio: m.w && m.h ? `${m.w}/${m.h}` : null })(imgUrl(m)))
 const gridItems = items => items.filter(x => x.t || x.d).map(x => [x.t || ' ', ...String(x.d || '').split('\n').filter(s => s.trim())].join('\n')).join('\n\n') || '칸 제목\n· 설명'
 function blockSpec(b) {
@@ -544,7 +575,7 @@ const rowKeys = () => ['top', 'img', ...S.f.blocks.map(b => b.k), 'meta']
 const rowHTML = key => `<section class="row${['top', 'img', 'meta'].includes(key) ? '' : ' body'}" data-row="${key}" id="row-${key}"><div class="fm">${rowForm(key)}</div><div class="pv" aria-hidden="true"><div class="pvl"></div><div class="seg"><div class="seg-in"></div></div></div></section>`
 function renderAll() {
   const y = scrollY, keys = rowKeys(), act = document.activeElement?.id
-  $('rows').innerHTML = `<div class="intro"><div><b>위에서부터 채우면 그대로 상세 페이지가 됩니다.</b> 게시된 22건이 모두 같은 흐름입니다: 상단 소개 → Project Approach → Outcome 한 줄 → 화면 섹션 여러 개 → Project Retrospective. 이미지 칸마다 이미지(파일·피그마)와 도식 중 고를 수 있고, 도식은 글자를 바꾸면 오른쪽에 바로 그려집니다.</div><div>오른쪽은 각 입력 칸과 같은 높이에서 따라 내려오는 그 구간의 미리보기입니다. 사이트 컴포넌트를 그대로 써서 1920 화면을 줄여 보여 줍니다.</div></div>` +
+  $('rows').innerHTML = `<div class="intro"><div><b>위에서부터 채우면 그대로 상세 페이지가 됩니다.</b> 게시된 22건이 모두 같은 흐름입니다: 상단 소개 → Project Approach → Outcome 한 줄 → 화면 섹션 여러 개 → Project Retrospective. 이미지 칸마다 이미지(파일·피그마)와 도식 중 고를 수 있고, 도식은 글자를 바꾸면 오른쪽에 바로 그려집니다.</div><div>오른쪽은 각 입력 칸과 같은 높이에서 따라 내려오는 그 구간의 미리보기입니다. 사이트 컴포넌트를 그대로 써서 1920 화면을 줄여 보여 줍니다. 위쪽 <b>미리보기</b>를 누르면 조립된 페이지 전체를 실제 여백 그대로 봅니다. <button class="btn sm" type="button" data-act="side" style="margin-left:6px">${document.body.classList.contains('nopv') ? '옆 미리보기 켜기' : '옆 미리보기 끄기'}</button></div></div>` +
     keys.slice(0, -1).map(rowHTML).join('') + + rowHTML('meta')
   UB?.sweep()
   document.querySelectorAll('.row .pv .seg').forEach(watch)
@@ -599,6 +630,7 @@ R.addEventListener('click', e => {
     else if (a === 'del') { if (!b.dataset.sure) { b.dataset.sure = '1'; b.textContent = '삭제?'; b.classList.add('wide'); b.setAttribute('aria-label', '한 번 더 누르면 삭제'); setTimeout(() => { if (b.isConnected) { delete b.dataset.sure; b.textContent = '✕'; b.classList.remove('wide') } }, 2500); return } B.splice(i, 1) }
     touch(); renderAll(); return
   }
+  if (a === 'side') { document.body.classList.toggle('nopv'); b.textContent = document.body.classList.contains('nopv') ? '옆 미리보기 켜기' : '옆 미리보기 끄기'; return }
   const key = p ? rowOfPath(p) : null
   if (a === 'mode') { MODE[p] = b.dataset.v; rerow(key); return }
   if (a === 'mopen') { OPEN[p] = true; rerow(key); return }
@@ -625,7 +657,33 @@ const fresh = (f, msg) => { if (S.dirty && !confirm('저장하지 않은 변경�
 $('newBtn').addEventListener('click', () => fresh(blank(), '새 포트폴리오 · 입력 후 저장하세요'))
 $('exBtn').addEventListener('click', () => fresh(EXAMPLE(), '예시: 게시된 KB국민은행 가계여신 · 저장하면 새 항목이 됩니다'))
 $('saveBtn').addEventListener('click', () => save())
-$('pvBtn').addEventListener('click', () => { const on = document.body.classList.toggle('nopv'); $('pvBtn').setAttribute('aria-pressed', String(!on)) })
+/* ---------- 전체 미리보기 ---------- */
+let FW = 1920
+const fpRO = new ResizeObserver(() => fitFull())
+function fitFull() {
+  const sc = $('fpSc'), pg = $('fpPage'), wr = $('fpWrap'); if (!$('fp').classList.contains('on')) return
+  const avail = sc.clientWidth - (FW < 1000 ? 40 : 0), s = Math.min(1, avail / FW)
+  pg.style.width = FW + 'px'; pg.style.setProperty('--pw', FW + 'px'); pg.style.transform = `scale(${s})`
+  wr.style.width = Math.floor(FW * s) + 'px'; wr.style.height = Math.ceil(pg.offsetHeight * s) + 'px'; wr.style.marginTop = FW < 1000 ? '20px' : '0'
+  $('fpNote').textContent = s < 1 ? `${FW}px 화면을 ${Math.round(s * 100)}%로 줄여 보여 줌` : `${FW}px 실제 크기`
+}
+function renderFull() {
+  const f = S.f, h = f.hero[0], hu = imgUrl(h)
+  $('fpTop').innerHTML = `<div class="fp-hd"><div><div class="ml">Client</div><div class="mv">${esc(f.client) || '<span class="empty">고객사</span>'}</div><div class="ml">Duration</div><div class="mv">${esc(f.duration) || '<span class="empty">기간</span>'}</div></div><div><div class="tags">${(f.tags.length ? f.tags : ['태그']).map(t => `<span>#${esc(tagName(t))}</span>`).join('')}</div><h1>${esc(f.title) || '<span class="empty">프로젝트 제목</span>'}</h1><p>${esc(f.summary) || '<span class="empty">소개 문장</span>'}</p></div></div>
+    <div class="fp-hero">${hu ? `<img alt="" src="${esc(hu)}">` : `<div class="ph">${h ? '피그마에서 가져올 상단 비주얼\n' + esc(figShort(h.url || '')) : '상단 비주얼 1920×900'}</div>`}</div>`
+  $('fpSlug').textContent = f.slug || 'slug'
+  REAL = true
+  const spec = [...S.f.blocks.flatMap(blockSpec), { c: 'CaseSection', p: { label: ' ', title: ' ', text: ' ', layout: 'split', top: 69, bottom: 0 } }]
+  REAL = false
+  if (UB) UB.render($('fpBody'), spec); else $('fpBody').innerHTML = '<div class="ub-ph">미리보기 부품을 불러오지 못했습니다</div>'
+  requestAnimationFrame(fitFull)
+}
+function openFull() { $('fp').classList.add('on'); document.body.classList.add('fpon'); renderFull(); fpRO.observe($('fpPage')); fpRO.observe($('fpSc')); $('fpSc').scrollTop = 0; $('fpX').focus() }
+function closeFull() { $('fp').classList.remove('on'); document.body.classList.remove('fpon'); fpRO.disconnect(); $('pvBtn').focus() }
+$('pvBtn').addEventListener('click', openFull)
+$('fpX').addEventListener('click', closeFull)
+$('fp').addEventListener('click', e => { const b = e.target.closest('[data-fw]'); if (!b) return; FW = +b.dataset.fw; $('fp').querySelectorAll('[data-fw]').forEach(x => x.setAttribute('aria-pressed', String(x === b))); $('fpSc').scrollTop = 0; requestAnimationFrame(fitFull) })
+addEventListener('keydown', e => { if (e.key === 'Escape' && $('fp').classList.contains('on')) closeFull() })
 $('ghBtn').addEventListener('click', () => openGh(''))
 $('ghClose').addEventListener('click', () => $('ghDlg').close())
 $('ghOut').addEventListener('click', () => { GH.token = ''; GH.ok = false; try { localStorage.removeItem('uplt-wf-token') } catch (e) {} ghState(); S.list = []; renderPick(); $('ghDlg').close(); say('깃허브 연결을 해제했습니다') })
