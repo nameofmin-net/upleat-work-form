@@ -280,7 +280,6 @@ body.v-setup .rows{padding-bottom:48px}
   <span class="crumb" id="crumb"></span>
   <span class="grow"></span>
   <span class="save" id="save" role="status" aria-live="polite"></span>
-  <a class="btn ghost" id="ghBtn" target="_blank" rel="noopener" title="저장소 nameofmin-net/upleat-work-data 열기"><span class="dot" id="ghDot"></span><span id="ghTxt">저장소 확인 중</span></a>
   <button class="btn ghost" id="pvBtn" type="button" aria-haspopup="dialog">미리보기</button>
   <button class="btn pri" id="saveBtn" type="button">저장 <kbd>⌘S</kbd></button>
 </div></header>
@@ -389,7 +388,7 @@ async function connect(quiet) {
     return false
   }
 }
-function ghState() { if (S.view === 'home') renderHome(); $('ghDot').className = 'dot' + (GH.ok ? ' on' : ''); $('ghTxt').textContent = GH.ok ? '깃허브 저장 연결됨' : GH.state === 'wait' ? '저장소 확인 중' : GH.state === 'notoken' ? '저장 서버 준비 중' : '저장소 연결 안 됨' }
+function ghState() { if (S.view === 'home') renderHome() }
 const newId = () => { const d = new Date(), p = n => String(n).padStart(2, '0'); return `w${String(d.getFullYear()).slice(2)}${p(d.getMonth() + 1)}${p(d.getDate())}-${uid().slice(0, 5)}` }
 const ensureId = () => { if (!S.cur) S.cur = newId() }
 
@@ -559,7 +558,7 @@ function rowForm(key) {
   const i = S.f.blocks.findIndex(b => b.k === key)
   return blockForm(S.f.blocks[i], i, S.f.blocks.length)
 }
-const whereHTML = () => S.cur && S.sha ? `저장 위치 · <a href="${REPO_URL}/tree/${REPO.branch}/works/${esc(S.cur)}" target="_blank" rel="noopener">works/${esc(S.cur)}</a>` : '아직 저장 전입니다.'
+const whereHTML = () => S.cur && S.sha ? '저장되어 있습니다.' : '아직 저장 전입니다.'
 function missing() {
   const f = S.f, m = []
   for (const [k, l] of [['client', '고객사'], ['title', '제목'], ['summary', '소개'], ['duration', '기간'], ['date', '정렬 기준 달'], ['industry', '업종']]) if (!String(f[k] || '').trim()) m.push(l)
@@ -685,7 +684,7 @@ function renderHome() {
       <p class="lead">목록 카드 → 상세 상단 → 대표 이미지를 차례로 채운 뒤 본문을 씁니다. 단계를 넘길 때마다 비공개 저장소에 저장됩니다.</p>
       <div class="hacts"><button class="hb" type="button" data-act="h-list" ${GH.ok && n ? '' : 'disabled'}><b>이어서 하기</b><span>${sub}</span><span class="ar" aria-hidden="true">→</span></button>
       <button class="hb pri" type="button" data-act="h-new"><b>새로 만들기</b><span>목록 카드부터 차례로 채웁니다</span><span class="ar" aria-hidden="true">→</span></button></div>
-      <div class="hfoot">${LD ? `<span>저장 전 임시본 · ${esc(LD.f.title || LD.f.client)}</span><button class="lnk" type="button" data-act="h-local">이어서 쓰기</button><span aria-hidden="true">·</span>` : ''}<button class="lnk" type="button" data-act="h-ex">게시된 예시로 둘러보기</button><span aria-hidden="true">·</span><a class="lnk" href="${REPO_URL}" target="_blank" rel="noopener"><span class="dot${GH.ok ? ' on' : ''}"></span>저장소 열기</a></div></div>`
+      <div class="hfoot">${LD ? `<span>저장 전 임시본 · ${esc(LD.f.title || LD.f.client)}</span><button class="lnk" type="button" data-act="h-local">이어서 쓰기</button><span aria-hidden="true">·</span>` : ''}<button class="lnk" type="button" data-act="h-ex">게시된 예시로 둘러보기</button></div></div>`
   }
   if (act) R.querySelector(`[data-act="${act}"]`)?.focus({ preventScroll: true })
 }
@@ -842,7 +841,6 @@ $('cfLoad').addEventListener('click', () => { $('cfDlg').close(); S.dirty = fals
 addEventListener('keydown', e => { if ((e.metaKey || e.ctrlKey) && e.key.toLowerCase() === 's') { e.preventDefault(); if (S.view !== 'home') save() } })
 addEventListener('beforeunload', e => { if (S.dirty) { e.preventDefault(); e.returnValue = '' } })
 new ResizeObserver(() => document.documentElement.style.setProperty('--hh', $('top').offsetHeight + 'px')).observe($('top'))
-$('ghBtn').href = REPO_URL
 
 /* ================= 마이크로 인터랙션 ================= */
 const RM = matchMedia('(prefers-reduced-motion: reduce)')
