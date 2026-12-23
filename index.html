@@ -70,7 +70,7 @@ body.nopv .row,body.nopv .intro{grid-template-columns:minmax(0,760px)}
 .req{color:var(--blue2);font-weight:400;font-size:12.5px}
 .to{font-size:12.5px;color:var(--faint);font-weight:400}
 .hint{font-size:13px;color:var(--faint);margin-top:6px}
-.row2{display:grid;grid-template-columns:repeat(auto-fit,minmax(200px,1fr));gap:12px}
+.row2{display:grid;grid-template-columns:repeat(auto-fit,minmax(200px,1fr));gap:14px 12px;margin-bottom:16px}.row2:last-child{margin-bottom:0}.row2>.f{margin-bottom:0}
 .chips{display:flex;flex-wrap:wrap;gap:8px}
 .chip{position:relative}
 .chip input{position:absolute;opacity:0;inset:0;cursor:pointer;margin:0}
@@ -161,7 +161,7 @@ details.more summary{cursor:pointer;font-size:13px;color:var(--faint)}
 .hero{height:900px;background:#1d1d1d center/cover no-repeat;display:grid;place-items:center;color:rgba(224,224,224,.4);font-size:32px;text-align:center;white-space:pre-line}
 .cardrow{display:flex;gap:40px;padding:100px 240px 120px;align-items:flex-start}
 .card{width:580px}
-.card .ci{width:580px;height:720px;background:#1d1d1d center/cover no-repeat;display:grid;place-items:center;color:rgba(224,224,224,.4);font-size:26px}
+.card .ci{width:580px;height:720px;background:#1d1d1d center/cover no-repeat;display:grid;place-items:center;color:rgba(224,224,224,.4);font-size:26px;text-align:center;white-space:pre-line}
 .card .ct{font:16px "Geist Mono",monospace;color:#7a7a7a;margin:24px 0 10px}
 .card h3{margin:0;font-size:28px;font-weight:500;line-height:1.35}
 .cardnote{font-size:24px;color:rgba(224,224,224,.45);padding-top:8px;line-height:1.6}
@@ -203,6 +203,72 @@ dialog::backdrop{background:rgba(0,0,0,.6)}
 .bx li{margin-bottom:6px}
 .bx li b{color:var(--ink);font-weight:500}
 .acts{display:flex;flex-wrap:wrap;gap:8px;justify-content:flex-end;margin-top:16px}
+/* 처음 화면 */
+button.brand{background:none;border:0;padding:4px 0;text-align:left;cursor:pointer;color:var(--ink)}
+button.brand:focus-visible{outline:2px solid var(--blue2);outline-offset:3px;border-radius:6px}
+.crumb{font-size:14px;color:var(--dim);white-space:nowrap;overflow:hidden;text-overflow:ellipsis;max-width:42vw;padding-left:12px;border-left:1px solid var(--line)}
+body.v-home .top{display:none}
+body:not(.v-body) .dock,body:not(.v-body) .ins,body:not(.v-body) #pvBtn{display:none}
+body.v-home .rows{min-height:100vh;display:grid;place-items:center;padding:40px 20px}
+body.v-setup .rows{padding-bottom:48px}
+.home{width:min(720px,100%);text-align:center}
+.home .eb{font:13px "Geist Mono",monospace;color:var(--faint);letter-spacing:.08em}
+.home h1{margin:12px 0;font-size:clamp(32px,5vw,52px);font-weight:500;line-height:1.15;letter-spacing:-.01em}
+.home .lead{margin:0 auto 36px;max-width:520px;color:var(--dim)}
+.hacts{display:grid;grid-template-columns:1fr 1fr;gap:14px}
+.hb{display:flex;flex-direction:column;align-items:flex-start;gap:6px;text-align:left;padding:24px 24px 22px;min-height:156px;border-radius:20px;border:1px solid rgba(224,224,224,.14);background:var(--card);cursor:pointer;color:var(--ink);transition:transform .14s cubic-bezier(.2,.8,.2,1),border-color .15s}
+.hb:hover:not(:disabled){border-color:rgba(224,224,224,.4)}
+.hb:active:not(:disabled){transform:scale(.97)}
+.hb:disabled{opacity:.5;cursor:default}
+.hb b{font-size:22px;font-weight:600}
+.hb span{font-size:14px;color:var(--dim)}
+.hb .ar{margin-top:auto;font-size:22px;line-height:1;color:inherit}
+.hb.pri{background:var(--blue);border-color:var(--blue);color:#fff}
+.hb.pri span{color:rgba(255,255,255,.82)}
+.hb.pri:hover{border-color:#5B78FF}
+.hfoot{margin-top:22px;font-size:13.5px;color:var(--faint);display:flex;flex-wrap:wrap;gap:4px 12px;justify-content:center;align-items:center}
+.lnk{background:none;border:0;padding:8px 2px;color:var(--blue2);cursor:pointer;text-decoration:underline;text-underline-offset:3px;font-size:13.5px;display:inline-flex;align-items:center;gap:6px}
+.hlist{text-align:left}
+.hlist-h{display:flex;align-items:center;flex-wrap:wrap;gap:10px;margin-bottom:14px}
+.hlist-h h2{margin:0 auto 0 0;font-size:22px;font-weight:600}
+.hl{display:grid;gap:8px;max-height:min(62vh,600px);overflow:auto;padding:3px}
+.hi{display:grid;grid-template-columns:1fr auto;gap:4px 12px;align-items:center;width:100%;text-align:left;padding:16px 18px;border-radius:14px;border:1px solid rgba(224,224,224,.12);background:var(--card);cursor:pointer;color:var(--ink);transition:border-color .15s,transform .12s}
+.hi:hover{border-color:rgba(224,224,224,.36)}
+.hi:active{transform:scale(.985)}
+.hi b{font-size:16.5px;font-weight:500}
+.hi small{font-size:13px;color:var(--faint)}
+.hi .st{grid-row:1/3;grid-column:2;font-size:12.5px;padding:4px 10px;border-radius:999px;border:1px solid var(--line2);color:var(--dim)}
+.hi .st.ready{border-color:var(--blue2);color:#c9d3ff}.hi .st.done{border-color:rgba(127,210,155,.5);color:var(--ok)}
+.hi .lc{color:var(--warn)}
+.hb:focus-visible,.hi:focus-visible,.stp:focus-visible,.lnk:focus-visible{outline:2px solid var(--blue2);outline-offset:3px}
+/* 기본 정보 3단계 */
+.wz{max-width:1760px;margin:0 auto}
+.steps{list-style:none;display:flex;gap:8px;margin:14px 0 16px;padding:0;flex-wrap:wrap}
+.steps li{flex:1 1 170px}
+.stp{width:100%;display:flex;align-items:center;gap:10px;padding:12px 14px;border-radius:14px;border:1px solid var(--line);background:none;color:var(--faint);text-align:left;cursor:pointer;font-size:14.5px;transition:border-color .15s,background-color .15s}
+.stp:hover:not(:disabled){border-color:var(--line2)}
+.stp:disabled{cursor:default}
+.stp i{font:normal 13px "Geist Mono",monospace;width:28px;height:28px;border-radius:50%;display:inline-grid;place-items:center;border:1px solid var(--line2);flex:none}
+.stp small{display:block;font-size:12px;color:var(--faint)}
+.stp.done{color:var(--dim)}.stp.done i{background:rgba(127,210,155,.14);border-color:rgba(127,210,155,.5);color:var(--ok)}
+.stp.cur{color:var(--ink);border-color:rgba(91,120,255,.6);background:rgba(0,41,210,.14)}.stp.cur i{background:var(--blue);border-color:var(--blue);color:#fff}
+.wz-foot{position:sticky;bottom:16px;z-index:20;display:flex;align-items:center;gap:10px;flex-wrap:wrap;padding:12px 12px 12px 16px;border-radius:18px;background:rgba(26,26,26,.94);backdrop-filter:blur(8px);border:1px solid rgba(224,224,224,.14);box-shadow:0 14px 40px rgba(0,0,0,.45)}
+.wz-miss{margin-right:auto;font-size:14px;color:var(--dim)}
+.wz-miss.bad{color:var(--warn)}.wz-miss.ok{color:var(--ok)}
+.f.bad>.lab,.f.bad>.lab .req{color:var(--warn)}
+.f.bad input,.f.bad select,.f.bad textarea,.f.bad .drop{border-color:var(--warn)!important}
+.f.bad .chip span{border-color:var(--warn)}
+/* 본문 화면 맨 위: 기본 정보 고정 카드 */
+.row.head{background:var(--card)}
+.kv{display:grid;grid-template-columns:104px minmax(0,1fr);gap:9px 14px;font-size:14.5px;margin:0}
+.kv dt{color:var(--faint)}
+.kv dd{margin:0;white-space:pre-line}
+.kv .clamp{display:-webkit-box;-webkit-line-clamp:3;-webkit-box-orient:vertical;overflow:hidden}
+.ths{display:flex;gap:10px;align-items:flex-end}
+.th2{width:128px;height:60px;border-radius:8px;background:#1d1d1d center/cover no-repeat;display:grid;place-items:center;font-size:12px;color:var(--faint);outline:1px solid var(--line)}
+.th2.v{width:52px;height:64px}
+.lock{font-size:12.5px;color:var(--faint);border:1px solid var(--line);border-radius:999px;padding:3px 10px}
+@media(max-width:640px){.hacts{grid-template-columns:1fr}.hb{min-height:120px}.crumb{display:none}.steps{flex-wrap:nowrap;overflow-x:auto;margin:10px -10px 12px;padding:0 10px 2px;scrollbar-width:none}.steps li{flex:0 0 auto}.stp{padding:8px 12px 8px 8px;gap:8px;white-space:nowrap}.stp small{display:none}.wz-foot{display:grid;grid-template-columns:auto 1fr;gap:8px;padding:10px;bottom:10px}.wz-miss{grid-column:1/-1;grid-row:1;font-size:13px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;margin:0 4px}.wz-foot .btn.pri{justify-self:end}}
 @media(max-width:1080px){.row,.intro{grid-template-columns:minmax(0,1fr)}.row>.pv{position:static;max-height:none}}
 @media(max-width:640px){.top{position:static}.rows{padding:4px 10px 80px}.row{padding:16px 14px 20px;border-radius:16px}.intro{padding:14px 4px}.rh{flex-wrap:wrap}.rh h2{font-size:18px;margin-right:auto}.rh .to{order:5;flex-basis:100%;margin:0}.pick{min-width:0;flex:1 1 100%;max-width:none}}
 @media(prefers-reduced-motion:reduce){*{scroll-behavior:auto!important;transition:none!important}.ins.on .ins-c{animation:none}}
@@ -210,14 +276,12 @@ dialog::backdrop{background:rgba(0,0,0,.6)}
 </head>
 <body>
 <header class="top" id="top"><div class="in">
-  <div class="brand">Work 상세 입력 폼<small>upleat.com/work 상세 · Portfolio CMS</small></div>
-  <select id="pick" class="pick" aria-label="저장된 포트폴리오 열기"></select>
-  <button class="btn" id="newBtn" type="button">새 포트폴리오</button>
+  <button class="brand" id="homeBtn" type="button" title="처음 화면으로 (지금까지 쓴 내용은 저장됩니다)">Work 상세 입력 폼<small>← 처음 화면</small></button>
+  <span class="crumb" id="crumb"></span>
   <span class="grow"></span>
   <span class="save" id="save" role="status" aria-live="polite"></span>
   <a class="btn ghost" id="ghBtn" target="_blank" rel="noopener" title="저장소 nameofmin-net/upleat-work-data 열기"><span class="dot" id="ghDot"></span><span id="ghTxt">저장소 확인 중</span></a>
   <button class="btn ghost" id="pvBtn" type="button" aria-haspopup="dialog">미리보기</button>
-  <button class="btn ghost" id="exBtn" type="button">예시로 채우기</button>
   <button class="btn pri" id="saveBtn" type="button">저장 <kbd>⌘S</kbd></button>
 </div></header>
 <main class="rows" id="rows" aria-label="입력과 미리보기"></main>
@@ -288,8 +352,9 @@ const EXAMPLE_DATA = {"client": "KB국민은행", "title": "KB국민은행 가�
 const EXAMPLE = () => { const e = JSON.parse(JSON.stringify(EXAMPLE_DATA)); e.blocks.forEach(b => { b.k = uid(); (b.media || []).forEach(m => { if (m.type === 'diagram' && UB) m.props = { ...UB.defaults(m.name), ...m.props } }) }); return norm(e) }
 
 /* ================= 상태 ================= */
-const S = { cur: null, sha: null, f: blank(), dirty: false, rev: 0, list: [] }
-const GH = { ok: false, state: 'wait' }
+const S = { cur: null, sha: null, f: blank(), dirty: false, rev: 0, list: [], view: 'home', step: 0, back: false }
+let LOCAL = null, HOME = 'start', TRIED = {}
+const GH = { ok: false, state: 'wait', listed: false }
 try { localStorage.removeItem('uplt-wf-token') } catch (e) {}
 let saving = false, again = false
 const MODE = {}, OPEN = {}
@@ -310,7 +375,7 @@ async function api(path, { method = 'GET', body, raw } = {}) {
   return raw ? r : r.json()
 }
 const fileB64 = f => new Promise((ok, no) => { const r = new FileReader(); r.onload = () => ok(String(r.result).split(',')[1]); r.onerror = no; r.readAsDataURL(f) })
-async function loadList() { S.list = (await api('/api/list')).works || [] }
+async function loadList() { S.list = (await api('/api/list')).works || []; GH.listed = true }
 async function connect(quiet) {
   GH.state = 'wait'; ghState()
   try {
@@ -324,13 +389,14 @@ async function connect(quiet) {
     return false
   }
 }
-function ghState() { $('ghDot').className = 'dot' + (GH.ok ? ' on' : ''); $('ghTxt').textContent = GH.ok ? '깃허브 저장 연결됨' : GH.state === 'wait' ? '저장소 확인 중' : GH.state === 'notoken' ? '저장 서버 준비 중' : '저장소 연결 안 됨' }
+function ghState() { if (S.view === 'home') renderHome(); $('ghDot').className = 'dot' + (GH.ok ? ' on' : ''); $('ghTxt').textContent = GH.ok ? '깃허브 저장 연결됨' : GH.state === 'wait' ? '저장소 확인 중' : GH.state === 'notoken' ? '저장 서버 준비 중' : '저장소 연결 안 됨' }
 const newId = () => { const d = new Date(), p = n => String(n).padStart(2, '0'); return `w${String(d.getFullYear()).slice(2)}${p(d.getMonth() + 1)}${p(d.getDate())}-${uid().slice(0, 5)}` }
 const ensureId = () => { if (!S.cur) S.cur = newId() }
 
 async function save(why = '', force = false) {
   if (!GH.ok) { say('저장소에 연결되지 않아 저장하지 못했습니다 · 입력은 이 브라우저에 남아 있습니다', 'err'); connect(true); return false }
   if (saving) { again = true; return false }
+  if (!S.cur && !String(S.f.client || S.f.title || '').trim()) { say('고객사나 제목을 넣은 뒤 저장할 수 있습니다', 'err'); return false }
   ensureId()
   const rev = S.rev, title = S.f.title || S.f.client || S.cur
   saving = true; say('저장 중…'); $('saveBtn').disabled = true
@@ -355,14 +421,17 @@ async function save(why = '', force = false) {
   }
 }
 async function openWork(id) {
-  if (S.dirty && !confirm('저장하지 않은 변경이 있습니다. 버리고 다른 포트폴리오를 열까요?')) { renderPick(); return }
+  if (S.dirty && !confirm('저장하지 않은 변경이 있습니다. 버리고 다른 포트폴리오를 열까요?')) return
+  if (LOCAL && LOCAL.cur === id && LOCAL.dirty && LOCAL.f) { S.cur = id; S.sha = LOCAL.sha || null; S.f = norm(LOCAL.f); S.dirty = true; S.rev++; LOCAL = null; return afterOpen('저장 안 된 변경을 이어서 엽니다 · ⌘S') }
   say('불러오는 중…')
   try {
     const r = await api(`/api/work?id=${id}`), d = r.doc || {}
     S.cur = id; S.sha = r.sha; S.f = norm(d.data); S.dirty = false; S.rev++
-    renderAll(); renderPick(); draft(); say('불러옴', 'ok'); scrollTo(0, 0)
-  } catch (e) { say('불러오지 못했습니다 · ' + e.message, 'err'); renderPick() }
+    afterOpen('불러옴', 'ok')
+  } catch (e) { say('불러오지 못했습니다 · ' + e.message, 'err'); if (S.view === 'home') renderHome() }
 }
+/* 연 뒤: 기본 정보가 다 차 있으면 본문, 아니면 비어 있는 단계부터 */
+function afterOpen(msg, cls = '') { S.view = setupDone() ? 'body' : 'setup'; S.step = firstOpen(); S.back = false; TRIED = {}; renderAll(); draft(); say(msg, cls); scrollTo(0, 0); viewIn() }
 
 /* ================= 이미지 ================= */
 function imgUrl(m) {
@@ -462,14 +531,20 @@ function blockForm(b, i, n) {
 }
 function rowForm(key) {
   const f = S.f
-  if (key === 'top') return `<div class="rh"><h2>목록 카드 · 상세 상단</h2></div><p class="sub-h">Work 목록 카드와 상세 페이지 맨 위에 나오는 정보입니다.</p>
-    <div class="row2">${fld('client', '고객사', 'Client name', inp('client', 'KB국민은행'), '', true)}${fld('duration', '기간 표기', 'Project duration', inp('duration', '2021 또는 2025.03 – 2025.12'), '상단 Duration에 그대로 나옵니다.', true)}</div>
+  const tagChips = () => `<div class="chips" role="group" aria-label="카드 태그">${TAGS.map(([v, l]) => `<label class="chip"><input type="checkbox" data-tag="${v}" ${f.tags.includes(v) ? 'checked' : ''}><span>${l}</span></label>`).join('')}</div>`
+  if (key === 'card') return `<div class="rh"><span class="no">1 / 3</span><h2>목록 카드</h2></div><p class="sub-h">Work 목록에 보이는 카드 정보입니다. 필수 칸을 모두 채우면 다음 단계로 넘어갑니다.</p>
+    <div class="row2">${fld('client', '고객사', 'Client name', inp('client', 'KB국민은행'), '', true)}${fld('industry', '업종', 'Industry · /work 탭', `<select id="${idOf('industry')}" data-p="industry"><option value="">고르기</option>${INDUSTRY.map(x => `<option ${f.industry === x ? 'selected' : ''}>${x}</option>`).join('')}</select>`, '목록의 어느 탭에 나올지 정합니다.', true)}</div>
     ${fld('title', '프로젝트 제목', 'Project Intro', inp('title', 'KB국민은행 가계여신 시스템 구축'), '고객사 이름을 앞에 붙이는 형식이 기본입니다.', true)}
-    ${fld('summary', '소개', 'Short description', ta('summary', '무엇을, 왜, 어떻게 했는지 2~4문장', 4), '', true)}
-    <div class="row2">${fld('date', '정렬 기준 달', 'Project date', inp('date', '', 'month'), '목록은 최신 순입니다.', true)}${fld('industry', '업종', 'Industry · /work 탭', `<select id="${idOf('industry')}" data-p="industry"><option value="">고르기</option>${INDUSTRY.map(x => `<option ${f.industry === x ? 'selected' : ''}>${x}</option>`).join('')}</select>`, '', true)}</div>
-    ${fld('', '카드 태그', 'Categories', `<div class="chips" role="group" aria-label="카드 태그">${TAGS.map(([v, l]) => `<label class="chip"><input type="checkbox" data-tag="${v}" ${f.tags.includes(v) ? 'checked' : ''}><span>${l}</span></label>`).join('')}</div>`, '목록 카드와 상세 상단의 # 태그입니다.')}
+    ${fld('', '카드 태그', 'Categories', tagChips(), '하나 이상. 목록 카드와 상세 상단에 # 태그로 나옵니다.', true)}
+    ${fld('date', '정렬 기준 달', 'Project date', inp('date', '', 'month'), '목록은 이 달 기준 최신 순입니다.', true)}`
+  if (key === 'top') return `<div class="rh"><span class="no">2 / 3</span><h2>상세 상단</h2></div><p class="sub-h">상세 페이지 맨 위, 고객사·기간 옆에 큰 제목과 함께 나오는 소개입니다.</p>
+    ${fld('duration', '기간 표기', 'Project duration', inp('duration', '2021 또는 2025.03 – 2025.12'), '상단 Duration에 그대로 나옵니다.', true)}
+    ${fld('summary', '소개', 'Short description', ta('summary', '무엇을, 왜, 어떻게 했는지 2~4문장', 5), '', true)}
     ${fld('slug', '주소(선택)', 'slug', inp('slug', 'kb-loan-system-2021'), '비우면 고객사·연도로 만듭니다. 영문 소문자와 하이픈만.')}`
-  if (key === 'img') return `<div class="rh"><h2>대표 이미지</h2></div><p class="sub-h">파일을 올리거나 피그마 프레임 링크를 붙입니다.</p>
+  if (key === 'head') { const th = (m, l, v) => { const u = imgUrl(m); return `<div class="th2${v ? ' v' : ''}" ${m?.path ? `data-thumb="${esc(m.path)}"` : ''} style="${u ? `background-image:url('${esc(u)}')` : ''}" title="${l}">${u ? '' : m?.type === 'figma' ? 'Figma' : esc(l)}</div>` }
+    return `<div class="rh"><h2>기본 정보</h2><span class="lock">1~3단계에서 넣은 값</span><span class="grow"></span><button class="btn sm" type="button" data-act="edit-top">수정하기</button></div>
+    <dl class="kv"><dt>고객사</dt><dd>${esc(f.client)}</dd><dt>제목</dt><dd>${esc(f.title)}</dd><dt>업종 · 태그</dt><dd>${esc(f.industry)} · ${f.tags.map(x => '#' + esc(tagName(x))).join(' ')}</dd><dt>기간</dt><dd>${esc(f.duration)}</dd><dt>정렬 기준 달</dt><dd>${esc(String(f.date).replace('-', '.'))}</dd><dt>소개</dt><dd class="clamp">${esc(f.summary)}</dd><dt>대표 이미지</dt><dd><div class="ths">${th(f.hero[0], '상단 비주얼')}${th(f.thumb[0], '썸네일', true)}${f.logo[0] ? th(f.logo[0], '로고', true) : ''}</div></dd></dl>` }
+  if (key === 'img') return `<div class="rh"><span class="no">3 / 3</span><h2>대표 이미지</h2></div><p class="sub-h">파일을 올리거나 피그마 프레임 링크를 붙입니다. 올리면 바로 저장소에 저장됩니다.</p>
     ${fld('', '상세 상단 비주얼', 'Detail Image · 1920×900', mediaUI('hero', { single: true, diagram: false }), '태블릿에서는 가운데 부분만 보이므로 중요한 것은 가운데에 둡니다.', true)}
     ${fld('', '목록 썸네일', 'Main image · 580×720', mediaUI('thumb', { single: true, diagram: false }), '세로형. Work 목록 카드에 들어갑니다.', true)}
     ${fld('', '고객사 로고(선택)', 'Client logo', mediaUI('logo', { single: true, diagram: false }))}
@@ -488,7 +563,7 @@ const whereHTML = () => S.cur && S.sha ? `저장 위치 · <a href="${REPO_URL}/
 function missing() {
   const f = S.f, m = []
   for (const [k, l] of [['client', '고객사'], ['title', '제목'], ['summary', '소개'], ['duration', '기간'], ['date', '정렬 기준 달'], ['industry', '업종']]) if (!String(f[k] || '').trim()) m.push(l)
-  if (!f.hero.length) m.push('상단 비주얼'); if (!f.thumb.length) m.push('썸네일')
+  if (!f.tags.length) m.push('카드 태그'); if (!f.hero.length) m.push('상단 비주얼'); if (!f.thumb.length) m.push('썸네일')
   f.blocks.forEach((b, i) => { const n = String(i + 1).padStart(2, '0')
     if (b.t === 'approach' && !(b.title && b.text)) m.push(n + ' Approach')
     if (b.t === 'outcome' && !b.text) m.push(n + ' Outcome')
@@ -496,6 +571,16 @@ function missing() {
     if (b.t === 'retro' && !(b.title && b.qa.some(x => x.q && x.a))) m.push(n + ' 회고') })
   return m
 }
+/* 기본 정보 3단계: 목록 카드 → 상세 상단 → 대표 이미지 */
+const STEPS = [
+  { key: 'card', n: '목록 카드', d: 'Work 목록에 보이는 정보', req: [['client', '고객사'], ['title', '프로젝트 제목'], ['industry', '업종'], ['tags', '카드 태그'], ['date', '정렬 기준 달']] },
+  { key: 'top', n: '상세 상단', d: '상세 페이지 맨 위 소개', req: [['duration', '기간 표기'], ['summary', '소개']] },
+  { key: 'img', n: '대표 이미지', d: '상단 비주얼 · 목록 썸네일', req: [['hero', '상단 비주얼'], ['thumb', '목록 썸네일']] },
+]
+const filled = k => Array.isArray(S.f[k]) ? S.f[k].length > 0 : String(S.f[k] ?? '').trim() !== ''
+const stepMissing = i => STEPS[i].req.filter(([k]) => !filled(k))
+const setupDone = () => STEPS.every((_, i) => !stepMissing(i).length)
+const firstOpen = () => { const i = STEPS.findIndex((_, k) => stepMissing(k).length); return i < 0 ? 0 : i }
 
 /* ================= 미리보기 (사이트 실제 컴포넌트, 1920 화면을 줄여 표시) ================= */
 const fitRO = new ResizeObserver(es => { for (const e of es) fit(e.target.closest('.seg')) })
@@ -526,18 +611,24 @@ function blockSpec(b) {
 }
 function pvLabel(key) {
   if (key === 'top') return ['상세 상단', '1920 화면 기준']
+  if (key === 'card') return ['Work 목록 카드', '1920 화면 기준']
+  if (key === 'head') return ['상세 페이지 맨 위', '입력한 값 그대로 · 1920 화면 기준']
   if (key === 'img') return ['상단 비주얼 · 목록 카드', '']
   if (key === 'meta') return ['검색 결과', '']
   const i = S.f.blocks.findIndex(b => b.k === key), b = S.f.blocks[i]
   return [`본문 ${String(i + 1).padStart(2, '0')} · ${BT[b.t].n}`, `실제 위 여백 ${SP[b.t][0]}px · 미리보기에선 줄여서 붙임`]
 }
+const hdHTML = f => `<div class="hd"><div><div class="ml">Client</div><div class="mv">${esc(f.client) || '<span class="empty">고객사</span>'}</div><div class="ml">Duration</div><div class="mv">${esc(f.duration) || '<span class="empty">기간</span>'}</div></div><div><div class="tags">${(f.tags.length ? f.tags : ['태그']).map(t => `<span>#${esc(tagName(t))}</span>`).join('')}</div><h1>${esc(f.title) || '<span class="empty">프로젝트 제목</span>'}</h1><p>${esc(f.summary) || '<span class="empty">소개 문장</span>'}</p></div></div>`
+const heroHTML = f => { const h = f.hero[0], hu = imgUrl(h); return `<div class="hero" style="${hu ? `background-image:url('${esc(hu)}')` : ''}">${hu ? '' : h ? '피그마에서 가져올 상단 비주얼\n' + esc(figShort(h.url || '')) : '상단 비주얼 1920×900'}</div>` }
+const cardHTML = (f, later) => { const t = f.thumb[0], tu = imgUrl(t)
+  return `<div class="cardrow"><div class="card"><div class="ci" style="${tu ? `background-image:url('${esc(tu)}')` : ''}">${tu ? '' : t ? '피그마 썸네일' : later ? '썸네일 580×720\n3단계에서 넣습니다' : '썸네일 580×720'}</div><div class="ct">${(f.tags.length ? f.tags : ['태그']).map(x => '#' + esc(tagName(x))).join('&nbsp;&nbsp;')}</div><h3>${esc(f.title) || '<span class="empty">프로젝트 제목</span>'}</h3></div><div class="cardnote">← Work 목록 카드<br>${esc(f.industry || '업종')} 탭에 나옵니다.${f.date ? `<br>${esc(String(f.date).replace('-', '.'))} 기준 최신 순` : ''}</div></div>` }
 function pv(key) {
   const row = document.querySelector(`.row[data-row="${key}"]`); if (!row) return
   const inn = row.querySelector('.pv .seg-in'), f = S.f
-  if (key === 'top') inn.innerHTML = `<div class="hd"><div><div class="ml">Client</div><div class="mv">${esc(f.client) || '<span class="empty">고객사</span>'}</div><div class="ml">Duration</div><div class="mv">${esc(f.duration) || '<span class="empty">기간</span>'}</div></div><div><div class="tags">${(f.tags.length ? f.tags : ['태그']).map(t => `<span>#${esc(tagName(t))}</span>`).join('')}</div><h1>${esc(f.title) || '<span class="empty">프로젝트 제목</span>'}</h1><p>${esc(f.summary) || '<span class="empty">소개 문장</span>'}</p></div></div>`
-  else if (key === 'img') { const h = f.hero[0], t = f.thumb[0], hu = imgUrl(h), tu = imgUrl(t)
-    inn.innerHTML = `<div class="hero" style="${hu ? `background-image:url('${esc(hu)}')` : ''}">${hu ? '' : h ? '피그마에서 가져올 상단 비주얼\n' + esc(figShort(h.url || '')) : '상단 비주얼 1920×900'}</div>
-    <div class="cardrow"><div class="card"><div class="ci" style="${tu ? `background-image:url('${esc(tu)}')` : ''}">${tu ? '' : t ? '피그마 썸네일' : '썸네일 580×720'}</div><div class="ct">${(f.tags.length ? f.tags : ['태그']).map(x => '#' + esc(tagName(x))).join('&nbsp;&nbsp;')}</div><h3>${esc(f.title) || '<span class="empty">프로젝트 제목</span>'}</h3></div><div class="cardnote">← Work 목록 카드<br>${esc(f.industry || '업종')} 탭에 나옵니다.</div></div>` }
+  if (key === 'top') inn.innerHTML = hdHTML(f)
+  else if (key === 'img') inn.innerHTML = heroHTML(f) + cardHTML(f)
+  else if (key === 'card') inn.innerHTML = cardHTML(f, true)
+  else if (key === 'head') inn.innerHTML = hdHTML(f) + heroHTML(f)
   else if (key === 'meta') { const t = f.metaTitle || ((f.title || '프로젝트 제목') + ' | 유플리트'), d = f.metaDesc || String(f.summary || '소개 문장').split(/(?<=[.다])\s/).slice(0, 2).join(' ')
     inn.innerHTML = `<div class="serp"><div class="u">upleat.com › work › ${esc(f.slug || 'slug')}</div><div class="t">${esc(t)}</div><div class="d">${esc(d.slice(0, 160))}</div></div>` }
   else {
@@ -551,12 +642,15 @@ function pv(key) {
 const pvT = {}
 const pvLater = key => { clearTimeout(pvT[key]); pvT[key] = setTimeout(() => pv(key), 90) }
 function thumbs(root) { if (!UB) return; root.querySelectorAll('[data-dthumb]').forEach(el => { UB.render(el, [{ c: el.dataset.dthumb, p: {} }]); watch(el.parentElement) }) }
-const rowKeys = () => ['top', 'img', ...S.f.blocks.map(b => b.k), 'meta']
-const rowHTML = key => `<section class="row${['top', 'img', 'meta'].includes(key) ? '' : ' body'}" data-row="${key}" id="row-${key}"><div class="fm">${rowForm(key)}</div><div class="pv" aria-hidden="true"><div class="pvl"></div><div class="seg"><div class="seg-in"></div></div></div></section>`
+const rowKeys = () => S.view === 'body' ? ['head', ...S.f.blocks.map(b => b.k), 'meta'] : S.view === 'setup' ? [STEPS[S.step].key] : []
+const rowHTML = key => `<section class="row${key === 'head' ? ' head' : ['top', 'img', 'meta', 'card'].includes(key) ? '' : ' body'}" data-row="${key}" id="row-${key}"><div class="fm">${rowForm(key)}</div><div class="pv" aria-hidden="true"><div class="pvl"></div><div class="seg"><div class="seg-in"></div></div></div></section>`
 function renderAll() {
+  setView(); crumb()
+  if (S.view === 'home') return renderHome()
+  if (S.view === 'setup') return renderSetup()
   const y = scrollY, keys = rowKeys(), act = document.activeElement?.id, H = new Map()
   document.querySelectorAll('.row').forEach(r => H.set(r.dataset.row, r.querySelector('.pv .seg')?.style.height))
-  $('rows').innerHTML = `<div class="intro"><div><b>위에서부터 채우면 그대로 상세 페이지가 됩니다.</b> 게시된 22건이 모두 같은 흐름입니다: 상단 소개 → Project Approach → Outcome 한 줄 → 화면 섹션 여러 개 → Project Retrospective. 이미지 칸마다 이미지(파일·피그마)와 도식 중 고를 수 있고, 도식은 글자를 바꾸면 오른쪽에 바로 그려집니다.</div><div>오른쪽은 각 입력 칸과 같은 높이에서 따라 내려오는 그 구간의 미리보기입니다. 사이트 컴포넌트를 그대로 써서 1920 화면을 줄여 보여 줍니다. 위쪽 <b>미리보기</b>를 누르면 조립된 페이지 전체를 실제 여백 그대로 봅니다. <button class="btn sm" type="button" data-act="side" style="margin-left:6px">${document.body.classList.contains('nopv') ? '옆 미리보기 켜기' : '옆 미리보기 끄기'}</button></div></div>` +
+  $('rows').innerHTML = `<div class="intro"><div><b>기본 정보는 맨 위 카드에 고정됩니다.</b> 바꾸려면 <b>수정하기</b>를 누르세요. 지금까지 쓴 내용을 먼저 저장하고 1단계로 갑니다. 그 아래로 본문 블록을 채우면 그대로 상세 페이지가 됩니다: Project Approach → Outcome 한 줄 → 화면 섹션 여러 개 → Project Retrospective.</div><div>오른쪽은 각 입력 칸과 같은 높이에서 따라 내려오는 그 구간의 미리보기입니다. 위쪽 <b>미리보기</b>를 누르면 조립된 페이지 전체를 실제 여백 그대로 봅니다. 블록은 오른쪽 아래 패널에서 추가합니다. <button class="btn sm" type="button" data-act="side" style="margin-left:6px">${document.body.classList.contains('nopv') ? '옆 미리보기 켜기' : '옆 미리보기 끄기'}</button></div></div>` +
     keys.slice(0, -1).map(rowHTML).join('') + rowHTML('meta')
   UB?.sweep()
   document.querySelectorAll('.row').forEach(r => { const h = H.get(r.dataset.row), sg = r.querySelector('.pv .seg'); if (h && sg) sg.style.height = h })
@@ -567,34 +661,100 @@ function renderAll() {
 function rerow(key) {
   const row = document.querySelector(`.row[data-row="${key}"]`); if (!row) return renderAll()
   const act = document.activeElement?.id
-  row.querySelector('.fm').innerHTML = rowForm(key); UB?.sweep(); thumbs(row); pv(key)
+  row.querySelector('.fm').innerHTML = rowForm(key); UB?.sweep(); thumbs(row); pv(key); wzPaint()
   if (act) $(act)?.focus({ preventScroll: true })
 }
 const rowOfPath = p => p.startsWith('blocks.') ? S.f.blocks[+p.split('.')[1]]?.k : ['thumb', 'hero', 'logo', 'figma'].includes(p.split('.')[0]) ? 'img' : ['metaTitle', 'metaDesc', 'memo', 'status'].includes(p) ? 'meta' : 'top'
-function renderPick() {
-  const st = Object.fromEntries(STATUS), L = S.list.slice().sort((a, b) => String(b.updatedAt).localeCompare(String(a.updatedAt)))
-  const mine = S.cur && !L.some(x => x.id === S.cur)
-  $('pick').innerHTML = (S.cur ? '' : `<option value="" selected>새 포트폴리오 (저장 전)</option>`) + (mine ? `<option value="${esc(S.cur)}" selected>${esc(S.f.title || S.cur)} · 저장 전</option>` : '') +
-    L.map(d => `<option value="${esc(d.id)}" ${d.id === S.cur ? 'selected' : ''}>${esc(d.title || d.client || d.id)} · ${esc(st[d.status] || '작성 중')}${d.updatedAt ? ' · ' + esc(d.updatedAt.slice(5, 10).replace('-', '/')) : ''}</option>`).join('') + (GH.ok ? '' : '<option disabled>저장소에 연결되면 저장된 목록이 보입니다</option>')
+function renderPick() { if (S.view === 'home') renderHome() }
+const setView = () => ['home', 'setup', 'body'].forEach(v => document.body.classList.toggle('v-' + v, S.view === v))
+const crumb = () => { $('crumb').textContent = S.view === 'home' ? '' : `${S.f.title || S.f.client || '새 포트폴리오'} · ${S.view === 'setup' ? `기본 정보 ${S.step + 1}/3` : '본문'}` }
+const fmtWhen = s => { const d = new Date(s); return isNaN(d) ? '' : d.toLocaleString('ko-KR', { month: 'numeric', day: 'numeric', hour: '2-digit', minute: '2-digit' }) }
+const localOnly = () => LOCAL && !LOCAL.cur && LOCAL.f && String(LOCAL.f.client || LOCAL.f.title || '').trim() ? LOCAL : null
+
+/* ================= 처음 화면 ================= */
+function renderHome() {
+  const act = document.activeElement?.dataset?.act, n = S.list.length, st = Object.fromEntries(STATUS), LD = localOnly()
+  if (HOME === 'list' && GH.ok) {
+    const L = S.list.slice().sort((a, b) => String(b.updatedAt).localeCompare(String(a.updatedAt)))
+    R.innerHTML = `<div class="home hlist"><div class="hlist-h"><button class="btn sm ghost" type="button" data-act="h-back">← 뒤로</button><h2>이어서 할 포트폴리오</h2><span class="to">${n}건 · 최근 수정 순 · 저장소에 저장된 것만</span></div>
+      <div class="hl">${L.length ? L.map(d => `<button class="hi" type="button" data-act="h-open" data-v="${esc(d.id)}"><b>${esc(d.title || '제목 없음')}</b><span class="st ${esc(d.status)}">${esc(st[d.status] || '작성 중')}</span><small>${esc(d.client || '고객사 미입력')}${d.updatedAt ? ' · ' + esc(fmtWhen(d.updatedAt)) + ' 수정' : ''}${LOCAL?.cur === d.id && LOCAL.dirty ? ' · <span class="lc">이 브라우저에 저장 안 된 변경 있음</span>' : ''}</small></button>`).join('') : '<div class="hempty">저장된 포트폴리오가 없습니다</div>'}</div></div>`
+  } else {
+    if (HOME === 'list') HOME = 'start'
+    const sub = GH.state === 'wait' ? '저장소 확인 중…' : !GH.ok ? '저장소에 연결되지 않았습니다' : !GH.listed ? '목록 불러오는 중…' : n ? `저장된 포트폴리오 ${n}건` : '아직 저장된 포트폴리오가 없습니다'
+    R.innerHTML = `<div class="home"><div class="eb">UPLEAT · WORK DETAIL</div><h1>포트폴리오 상세 입력</h1>
+      <p class="lead">목록 카드 → 상세 상단 → 대표 이미지를 차례로 채운 뒤 본문을 씁니다. 단계를 넘길 때마다 비공개 저장소에 저장됩니다.</p>
+      <div class="hacts"><button class="hb" type="button" data-act="h-list" ${GH.ok && n ? '' : 'disabled'}><b>이어서 하기</b><span>${sub}</span><span class="ar" aria-hidden="true">→</span></button>
+      <button class="hb pri" type="button" data-act="h-new"><b>새로 만들기</b><span>목록 카드부터 차례로 채웁니다</span><span class="ar" aria-hidden="true">→</span></button></div>
+      <div class="hfoot">${LD ? `<span>저장 전 임시본 · ${esc(LD.f.title || LD.f.client)}</span><button class="lnk" type="button" data-act="h-local">이어서 쓰기</button><span aria-hidden="true">·</span>` : ''}<button class="lnk" type="button" data-act="h-ex">게시된 예시로 둘러보기</button><span aria-hidden="true">·</span><a class="lnk" href="${REPO_URL}" target="_blank" rel="noopener"><span class="dot${GH.ok ? ' on' : ''}"></span>저장소 열기</a></div></div>`
+  }
+  if (act) R.querySelector(`[data-act="${act}"]`)?.focus({ preventScroll: true })
 }
+
+/* ================= 기본 정보 3단계 ================= */
+function renderSetup() {
+  const st = STEPS[S.step]
+  R.innerHTML = `<div class="wz"><ol class="steps" aria-label="기본 정보 단계">${STEPS.map((x, i) => `<li><button class="stp${i === S.step ? ' cur' : ''}" type="button" data-act="wz-step" data-i="${i}" ${i === S.step ? 'aria-current="step"' : ''}><i>${i + 1}</i><span>${x.n}<small>${x.d}</small></span></button></li>`).join('')}<li><button class="stp" type="button" data-act="wz-body"><i>4</i><span>본문 작성<small></small></span></button></li></ol>
+    ${rowHTML(st.key)}
+    <div class="wz-foot"><button class="btn" type="button" data-act="wz-prev">${S.step ? '← 이전' : S.back ? '← 본문으로' : '← 처음 화면'}</button><span class="wz-miss" id="wzMiss" aria-live="polite"></span><button class="btn pri" type="button" data-act="wz-next">${S.step < STEPS.length - 1 ? `다음 · ${STEPS[S.step + 1].n} →` : S.back ? '저장하고 본문으로 →' : '본문 쓰러 가기 →'}</button></div></div>`
+  UB?.sweep(); R.querySelectorAll('.row .pv .seg').forEach(watch); pv(st.key); thumbs(R); wzPaint()
+}
+const fieldEl = k => k === 'tags' ? R.querySelector('[data-tag]') : (k === 'hero' || k === 'thumb') ? R.querySelector(`[data-act="mfile"][data-p="${k}"]`) : R.querySelector(`[data-p="${k}"]`)
+function wzPaint(focus) {
+  if (S.view !== 'setup') return
+  const st = STEPS[S.step], m = stepMissing(S.step), n = st.req.length, el = $('wzMiss')
+  const done = STEPS.map((_, i) => !stepMissing(i).length), all = done.every(Boolean)
+  R.querySelectorAll('.steps [data-act="wz-step"]').forEach(b => { const i = +b.dataset.i, d = done[i] && i !== S.step; b.classList.toggle('done', d); b.querySelector('i').textContent = d ? '✓' : i + 1; b.disabled = i === S.step || !(i < S.step || done.slice(0, i).every(Boolean)) })
+  const b4 = R.querySelector('.steps [data-act="wz-body"]'); if (b4) { b4.disabled = !all; b4.classList.toggle('done', all); b4.querySelector('small').textContent = all ? '기본 정보 완료 · 바로 가기' : '1~3단계를 마치면 열립니다' }
+  if (el) { el.className = 'wz-miss' + (m.length ? (TRIED[S.step] ? ' bad' : '') : ' ok'); el.textContent = m.length ? `필수 ${n - m.length}/${n} · 남은 칸: ${m.map(x => x[1]).join(', ')}` : `필수 ${n}칸을 모두 채웠습니다` }
+  R.querySelectorAll('.f.bad').forEach(x => x.classList.remove('bad'))
+  if (!TRIED[S.step]) return
+  let first = null
+  for (const [k] of m) { const t = fieldEl(k), f = t?.closest('.f'); if (f) { f.classList.add('bad'); first = first || t } }
+  if (focus && first) { first.focus(); if (!RM.matches) first.closest('.f').animate([{ transform: 'none' }, { transform: 'translateX(-7px)' }, { transform: 'translateX(6px)' }, { transform: 'translateX(-3px)' }, { transform: 'none' }], { duration: 340, easing: 'ease-out' }) }
+}
+/* 다른 화면으로 가기 전에 지금까지 쓴 것 저장 */
+let navBusy = false
+async function nav(why, fn) {
+  if (navBusy) return; navBusy = true
+  const bs = [...R.querySelectorAll('.wz-foot .btn, .steps .stp, [data-act="edit-top"]')], was = bs.map(b => b.disabled); bs.forEach(b => b.disabled = true)
+  try { if (S.dirty && (S.cur || String(S.f.client || S.f.title || '').trim())) await save(why) } finally { navBusy = false; bs.forEach((b, i) => b.disabled = was[i]) }
+  fn()
+}
+const slideIn = d => { if (RM.matches) return; R.querySelector('.wz .row')?.animate([{ opacity: 0, transform: `translateX(${d * 32}px)` }, { opacity: 1, transform: 'none' }], { duration: 340, easing: EASE }) }
+const viewIn = () => { if (RM.matches) return; R.firstElementChild?.animate([{ opacity: 0, transform: 'translateY(14px)' }, { opacity: 1, transform: 'none' }], { duration: 360, easing: EASE }) }
+function wzGo(i) {
+  if (i === S.step) return
+  if (i > S.step) for (let k = S.step; k < i; k++) if (stepMissing(k).length) { TRIED[k] = true; if (k !== S.step) { S.step = k; renderAll() } wzPaint(true); return }
+  const d = i > S.step ? 1 : -1
+  nav(STEPS[S.step].n, () => { S.step = i; renderAll(); scrollTo(0, 0); slideIn(d); R.querySelector('.wz .fm input, .wz .fm select, .wz .fm textarea, .wz .fm [data-act="mfile"]')?.focus({ preventScroll: true }) })
+}
+function wzNext() { if (stepMissing(S.step).length) { TRIED[S.step] = true; wzPaint(true); return } S.step < STEPS.length - 1 ? wzGo(S.step + 1) : toBody() }
+function toBody() {
+  const k = STEPS.findIndex((_, i) => stepMissing(i).length)
+  if (k >= 0) { TRIED[k] = true; if (S.view !== 'setup' || S.step !== k) { S.view = 'setup'; S.step = k; renderAll() } wzPaint(true); return }
+  nav(S.view === 'setup' ? STEPS[S.step].n : '', () => { S.view = 'body'; S.back = false; renderAll(); scrollTo(0, 0); viewIn() })
+}
+const editTop = () => nav('본문', () => { S.view = 'setup'; S.step = 0; S.back = true; TRIED = {}; renderAll(); scrollTo(0, 0); slideIn(-1); $('i_client')?.focus({ preventScroll: true }) })
+const goHome = () => nav('중간 저장', () => { S.view = 'home'; HOME = 'start'; renderAll(); scrollTo(0, 0); viewIn(); if (GH.ok) loadList().then(renderPick).catch(() => {}) })
 
 /* ================= 상태 저장(브라우저 임시본) ================= */
 const say = (t, c = '') => { const e = $('save'); e.textContent = t; e.className = 'save ' + c }
 let draftT = 0
 const draft = () => { clearTimeout(draftT); draftT = setTimeout(() => { try { localStorage.setItem('uplt-wf-draft', JSON.stringify({ cur: S.cur, sha: S.sha, f: S.f, dirty: S.dirty })) } catch (e) {} }, 300) }
-const touch = () => { S.dirty = true; S.rev++; say('저장 안 됨 · ⌘S'); draft(); const ml = $('missLine'); if (ml) { const m = missing(); ml.className = 'miss' + (m.length ? '' : ' ok'); ml.textContent = m.length ? `필수 ${m.length}칸 남음 · ${m.join(', ')}` : '필수 칸을 모두 채웠습니다.' } }
+const touch = () => { S.dirty = true; S.rev++; say('저장 안 됨 · ⌘S'); draft(); crumb(); wzPaint(); const ml = $('missLine'); if (ml) { const m = missing(); ml.className = 'miss' + (m.length ? '' : ' ok'); ml.textContent = m.length ? `필수 ${m.length}칸 남음 · ${m.join(', ')}` : '필수 칸을 모두 채웠습니다.' } }
 
 /* ================= 이벤트 ================= */
 const R = $('rows')
 const valOf = t => t.type === 'checkbox' ? t.checked : (t.type === 'number' || t.dataset.num) ? (t.value === '' ? '' : +t.value) : t.value
 R.addEventListener('input', e => {
   const t = e.target
-  if (t.dataset.tag) { const v = t.dataset.tag; S.f.tags = t.checked ? [...new Set([...S.f.tags, v])] : S.f.tags.filter(x => x !== v); touch(); pvLater('top'); pvLater('img'); return }
+  if (t.dataset.tag) { const v = t.dataset.tag; S.f.tags = t.checked ? [...new Set([...S.f.tags, v])] : S.f.tags.filter(x => x !== v); touch(); rowKeys().forEach(pvLater); return }
   const p = t.dataset.p; if (!p) return
   if (t.dataset.re && t.tagName !== 'INPUT') return
   set(S.f, p, valOf(t)); touch()
   const k = rowOfPath(p); pvLater(k)
   if (p === 'title' || p === 'summary' || p === 'slug') pvLater('img'), pvLater('meta')
+  if (S.view === 'setup') pvLater(STEPS[S.step].key)
 })
 R.addEventListener('change', e => {
   const t = e.target, p = t.dataset.p
@@ -615,6 +775,17 @@ R.addEventListener('click', e => {
     return
   }
   if (a === 'del') { removeBlock(i); return }
+  if (a === 'h-list') { HOME = 'list'; renderHome(); viewIn(); R.querySelector('.hi')?.focus(); return }
+  if (a === 'h-back') { HOME = 'start'; renderHome(); viewIn(); R.querySelector('[data-act="h-list"]')?.focus(); return }
+  if (a === 'h-new') { if (localOnly() && !confirm('저장 전 임시본이 있습니다. 버리고 새로 만들까요?')) return; if (fresh(blank(), '새 포트폴리오 · 목록 카드부터 채워 주세요', 'setup')) { LOCAL = null; viewIn(); $('i_client')?.focus() } return }
+  if (a === 'h-ex') { if (fresh(EXAMPLE(), '예시: 게시된 KB국민은행 가계여신 · 저장하면 새 항목이 됩니다', 'body')) viewIn(); return }
+  if (a === 'h-open') { openWork(b.dataset.v); return }
+  if (a === 'h-local') { const L0 = localOnly(); if (!L0) return; S.cur = null; S.sha = null; S.f = norm(L0.f); S.dirty = true; S.rev++; LOCAL = null; afterOpen('저장 전 임시본을 이어서 씁니다'); return }
+  if (a === 'wz-next') { wzNext(); return }
+  if (a === 'wz-prev') { S.step ? wzGo(S.step - 1) : S.back ? toBody() : goHome(); return }
+  if (a === 'wz-step') { wzGo(+b.dataset.i); return }
+  if (a === 'wz-body') { toBody(); return }
+  if (a === 'edit-top') { editTop(); return }
   if (a === 'side') { document.body.classList.toggle('nopv'); b.textContent = document.body.classList.contains('nopv') ? '옆 미리보기 켜기' : '옆 미리보기 끄기'; return }
   const key = p ? rowOfPath(p) : null
   if (a === 'mode') { MODE[p] = b.dataset.v; rerow(key); return }
@@ -636,10 +807,8 @@ R.addEventListener('click', e => {
 R.addEventListener('dragover', e => { const d = e.target.closest('[data-drop]'); if (d) { e.preventDefault(); d.classList.add('on') } })
 R.addEventListener('dragleave', e => e.target.closest('[data-drop]')?.classList.remove('on'))
 R.addEventListener('drop', e => { const d = e.target.closest('[data-drop]'); if (!d) return; e.preventDefault(); d.classList.remove('on'); upload(d.dataset.drop, [...e.dataTransfer.files]) })
-$('pick').addEventListener('change', e => { const v = e.target.value; if (v && v !== S.cur) openWork(v) })
-const fresh = (f, msg) => { if (S.dirty && !confirm('저장하지 않은 변경이 있습니다. 버릴까요?')) return; S.cur = null; S.sha = null; S.f = f; S.dirty = false; S.rev++; renderAll(); renderPick(); draft(); say(msg); scrollTo(0, 0) }
-$('newBtn').addEventListener('click', () => fresh(blank(), '새 포트폴리오 · 입력 후 저장하세요'))
-$('exBtn').addEventListener('click', () => fresh(EXAMPLE(), '예시: 게시된 KB국민은행 가계여신 · 저장하면 새 항목이 됩니다'))
+const fresh = (f, msg, view) => { if (S.dirty && !confirm('저장하지 않은 변경이 있습니다. 버릴까요?')) return false; S.cur = null; S.sha = null; S.f = f; S.dirty = false; S.rev++; S.view = view; S.step = 0; S.back = false; TRIED = {}; renderAll(); draft(); say(msg); scrollTo(0, 0); return true }
+$('homeBtn').addEventListener('click', () => goHome())
 $('saveBtn').addEventListener('click', () => save())
 /* ---------- 전체 미리보기 ---------- */
 let FW = 1920
@@ -670,7 +839,7 @@ $('fp').addEventListener('click', e => { const b = e.target.closest('[data-fw]')
 addEventListener('keydown', e => { if (e.key === 'Escape' && $('fp').classList.contains('on')) closeFull() })
 $('cfMine').addEventListener('click', () => { $('cfDlg').close(); save('덮어쓰기', true) })
 $('cfLoad').addEventListener('click', () => { $('cfDlg').close(); S.dirty = false; openWork(S.cur) })
-addEventListener('keydown', e => { if ((e.metaKey || e.ctrlKey) && e.key.toLowerCase() === 's') { e.preventDefault(); save() } })
+addEventListener('keydown', e => { if ((e.metaKey || e.ctrlKey) && e.key.toLowerCase() === 's') { e.preventDefault(); if (S.view !== 'home') save() } })
 addEventListener('beforeunload', e => { if (S.dirty) { e.preventDefault(); e.returnValue = '' } })
 new ResizeObserver(() => document.documentElement.style.setProperty('--hh', $('top').offsetHeight + 'px')).observe($('top'))
 $('ghBtn').href = REPO_URL
@@ -751,7 +920,7 @@ addEventListener('scroll', () => { if (!dockRaf) dockRaf = requestAnimationFrame
 /* 들어갈 자리 미리 표시 */
 let hoverT = null
 function gapY(i) {
-  const B = S.f.blocks, prev = i === 0 ? $('row-img') : $('row-' + B[i - 1]?.k), next = i < B.length ? $('row-' + B[i].k) : $('row-meta')
+  const B = S.f.blocks, prev = i === 0 ? $('row-head') : $('row-' + B[i - 1]?.k), next = i < B.length ? $('row-' + B[i].k) : $('row-meta')
   if (!prev || !next) return null
   return (prev.getBoundingClientRect().bottom + next.getBoundingClientRect().top) / 2
 }
@@ -788,11 +957,10 @@ $('dockOpen').addEventListener('click', () => { dockMin(false); $('dockL').query
 { let st = null; try { st = localStorage.getItem('uplt-wf-dock') } catch (e) {} dockMin(st ? st === 'min' : innerWidth < 1080) }
 
 /* ================= 시작 ================= */
-try { const d = JSON.parse(localStorage.getItem('uplt-wf-draft') || 'null'); if (d?.f) { S.cur = d.cur || null; S.sha = d.sha || null; S.f = norm(d.f); S.dirty = !!d.dirty } } catch (e) {}
-renderAll(); renderPick(); ghState()
-say(S.dirty ? '저장 안 된 변경을 이어서 엽니다 · ⌘S' : '')
+try { const d = JSON.parse(localStorage.getItem('uplt-wf-draft') || 'null'); if (d?.f) LOCAL = d } catch (e) {}
+renderAll(); ghState()
 if (!UB) say('미리보기 부품(blocks.js)을 불러오지 못했습니다', 'err')
-connect(true).then(ok => { if (ok) { renderPick(); rowKeys().forEach(pv); if (!S.dirty) say('저장소 연결됨', 'ok') } })
+connect(true).then(ok => { renderPick(); if (ok && !S.dirty) say('저장소 연결됨', 'ok') })
 }
 </script>
 </body>
