@@ -18,7 +18,7 @@ a{color:var(--blue2)}
 .mono{font-family:"Geist Mono",ui-monospace,monospace}
 /* 상단 바 */
 .top{position:sticky;top:0;z-index:30;background:rgba(16,16,16,.95);backdrop-filter:blur(8px);border-bottom:1px solid var(--line)}
-.top .in{max-width:1760px;margin:0 auto;padding:10px 20px;display:flex;flex-wrap:wrap;gap:8px 12px;align-items:center}
+.top .in{padding:10px 24px;display:flex;flex-wrap:wrap;gap:8px 12px;align-items:center}
 .brand{font-weight:600;font-size:17px;line-height:1.25;margin-right:4px;white-space:nowrap}
 .brand small{display:block;font-weight:400;font-size:12.5px;color:var(--faint)}
 .grow{flex:1}
@@ -46,10 +46,10 @@ select:focus,input:focus,textarea:focus{border-color:var(--blue2);box-shadow:0 0
 .dot.on{background:var(--ok)}
 kbd{font:12px "Geist Mono",monospace;padding:1px 5px;border:1px solid rgba(255,255,255,.35);border-radius:5px;opacity:.8}
 /* 행: 왼쪽 입력, 오른쪽 그 구간 미리보기 (윗선 맞춤) */
-.rows{max-width:1760px;margin:0 auto;padding:8px 20px 380px}
-.intro{display:grid;grid-template-columns:minmax(0,600px) minmax(0,1fr);gap:28px;padding:18px 24px 22px;font-size:14px;color:var(--dim)}
+.rows{padding:8px 24px 380px}
+.intro{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.1fr);gap:28px;padding:18px 24px 22px;font-size:14px;color:var(--dim)}
 .intro b{color:var(--ink);font-weight:500}
-.row{display:grid;grid-template-columns:minmax(0,600px) minmax(0,1fr);gap:28px;align-items:start;margin:0 0 20px;padding:24px 24px 28px;background:var(--card);border:1px solid rgba(224,224,224,.1);border-radius:20px;transition:border-color .15s}
+.row{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.1fr);gap:28px;align-items:start;margin:0 0 20px;padding:24px 24px 28px;background:var(--card);border:1px solid rgba(224,224,224,.1);border-radius:20px;transition:border-color .15s}
 .row:focus-within{border-color:rgba(91,120,255,.55)}
 .row.body{background:var(--card2)}
 .row>.pv{position:sticky;top:calc(var(--hh) + 14px);max-height:calc(100vh - var(--hh) - 28px);overflow:auto;scrollbar-width:thin}
@@ -58,7 +58,7 @@ kbd{font:12px "Geist Mono",monospace;padding:1px 5px;border:1px solid rgba(255,2
 .seg{position:relative;overflow:hidden;border-radius:10px;background:#101010;outline:1px solid var(--line);min-height:40px}
 .seg-in{position:absolute;left:0;top:0;width:1920px;transform-origin:0 0;color:#E0E0E0;font-family:"IBM Plex Sans KR",sans-serif;font-size:16px;line-height:1.5}
 body.nopv .row>.pv{display:none}
-body.nopv .row,body.nopv .intro{grid-template-columns:minmax(0,760px)}
+body.nopv .row,body.nopv .intro{grid-template-columns:minmax(0,1fr)}
 .rh{display:flex;align-items:center;gap:8px;margin-bottom:16px}
 .rh h2{margin:0;font-size:20px;font-weight:600;line-height:1.3}
 .rh .no{font:13px "Geist Mono",monospace;color:#fff;background:var(--blue);border-radius:999px;min-width:34px;height:26px;display:inline-grid;place-items:center;padding:0 8px}
@@ -83,11 +83,25 @@ body.nopv .row,body.nopv .intro{grid-template-columns:minmax(0,760px)}
 .addbar{display:flex;flex-wrap:wrap;gap:8px;align-items:center;border-top:1px solid var(--line2);padding:20px 0 24px}
 .addbar span{font-size:14px;color:var(--faint);margin-right:4px}
 /* 본문 화면: 왼쪽 메뉴(섹션·도식) + 오른쪽 작성 */
-.shell{max-width:1760px;margin:0 auto}
+:root{--lw:288px;--slide:.34s cubic-bezier(.2,.8,.2,1)}
 .lnb,.lnb-open{display:none}
-body.v-body .shell{display:grid;grid-template-columns:276px minmax(0,1fr);align-items:start;padding-left:20px}
-body.v-body .lnb{display:flex;flex-direction:column}
-.lnb{position:sticky;top:calc(var(--hh) + 14px);height:calc(100vh - var(--hh) - 28px);z-index:20;background:var(--panel);border:1px solid rgba(224,224,224,.12);border-radius:20px;overflow:hidden}
+body:not(.v-body) .lnb-tg{display:none}
+/* 넓은 화면: 왼쪽 끝에 붙어 있고, 여닫으면 오른쪽 내용이 밀렸다가 다시 100%로 참 */
+body.v-body .shell{display:flex;align-items:flex-start}
+body.v-body .shell>.rows{flex:1;min-width:0}
+body.v-body .lnb{display:block}
+.lnb{position:sticky;top:var(--hh);flex:none;width:var(--lw);height:calc(100vh - var(--hh));z-index:20;overflow:hidden;background:var(--panel);transition:width var(--slide),visibility 0s}
+.lnb-in{position:absolute;top:0;right:0;bottom:0;width:var(--lw);display:flex;flex-direction:column;border-right:1px solid var(--line)}
+body.lnbmin .lnb{width:0;visibility:hidden;transition:width var(--slide),visibility 0s .34s}
+.lnb-tg{display:inline-flex;align-items:center;gap:8px;min-height:44px;padding:0 14px 0 12px;margin-right:4px;border-radius:12px;border:1px solid var(--line2);background:var(--panel2);color:var(--ink);font-size:14.5px;white-space:nowrap;cursor:pointer;transition:border-color .15s,background-color .15s,transform .12s}
+.lnb-tg svg{width:20px;height:20px;flex:none}
+.lnb-tg svg .p{fill:currentColor;opacity:0;transition:opacity .2s}
+.lnb-tg[aria-expanded=true]{border-color:rgba(91,120,255,.6);background:rgba(0,41,210,.2)}
+.lnb-tg[aria-expanded=true] svg .p{opacity:.9}
+.lnb-tg:hover{border-color:var(--blue2)}
+.lnb-tg:active{transform:scale(.97)}
+.lnb-tg:focus-visible{outline:2px solid var(--blue2);outline-offset:2px}
+#lnbMin{display:none}
 .lnb-h{display:flex;align-items:center;gap:8px;padding:14px 12px 0 16px}
 .lnb-h b{font-size:16px;font-weight:600;margin-right:auto}
 .lnb-at{margin:2px 16px 12px;font-size:12.5px;line-height:1.5;color:var(--faint)}
@@ -122,11 +136,6 @@ body.v-body .lnb{display:flex;flex-direction:column}
 .pkb span{flex:1}
 .lnb.picking #lnbS,.lnb.picking #lnbSh{opacity:.35}
 .lnb-open{position:fixed;left:20px;bottom:20px;z-index:25;box-shadow:0 10px 30px rgba(0,0,0,.5)}
-body.v-body.lnbmin .shell{grid-template-columns:minmax(0,1fr);padding-left:0}
-body.v-body.lnbmin .lnb{display:none}
-body.v-body.lnbmin .lnb-open{display:inline-flex}
-body.v-body:not(.lnbmin) .row,body.v-body:not(.lnbmin) .intro{grid-template-columns:minmax(0,min(600px,52%)) minmax(0,1fr)}
-body.v-body.nopv .row,body.v-body.nopv .intro{grid-template-columns:minmax(0,760px)}
 /* 끌고 있는 조각 */
 .dragpiece{position:fixed;left:0;top:0;z-index:60;pointer-events:none;filter:drop-shadow(0 18px 36px rgba(0,0,0,.6))}
 .dragpiece>*{border-color:var(--blue2)!important;background:#23252f!important;transform:rotate(-1.5deg) scale(1.03)}
@@ -287,7 +296,6 @@ body.v-setup .rows{padding-bottom:48px}
 .hi .lc{color:var(--warn)}
 .hb:focus-visible,.hi:focus-visible,.stp:focus-visible,.lnk:focus-visible{outline:2px solid var(--blue2);outline-offset:3px}
 /* 기본 정보 3단계 */
-.wz{max-width:1760px;margin:0 auto}
 .steps{list-style:none;display:flex;gap:8px;margin:14px 0 16px;padding:0;flex-wrap:wrap}
 .steps li{flex:1 1 170px}
 .stp{width:100%;display:flex;align-items:center;gap:10px;padding:12px 14px;border-radius:14px;border:1px solid var(--line);background:none;color:var(--faint);text-align:left;cursor:pointer;font-size:14.5px;transition:border-color .15s,background-color .15s}
@@ -314,15 +322,25 @@ body.v-setup .rows{padding-bottom:48px}
 .th2.v{width:52px;height:64px}
 .lock{font-size:12.5px;color:var(--faint);border:1px solid var(--line);border-radius:999px;padding:3px 10px}
 @media(max-width:640px){.hacts{grid-template-columns:1fr}.hb{min-height:120px}.crumb{display:none}.steps{flex-wrap:nowrap;overflow-x:auto;margin:10px -10px 12px;padding:0 10px 2px;scrollbar-width:none}.steps li{flex:0 0 auto}.stp{padding:8px 12px 8px 8px;gap:8px;white-space:nowrap}.stp small{display:none}.wz-foot{display:grid;grid-template-columns:auto 1fr;gap:8px;padding:10px;bottom:10px}.wz-miss{grid-column:1/-1;grid-row:1;font-size:13px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;margin:0 4px}.wz-foot .btn.pri{justify-self:end}}
-@media(max-width:1180px){body.v-body:not(.lnbmin) .row,body.v-body:not(.lnbmin) .intro{grid-template-columns:minmax(0,1fr)}body.v-body:not(.lnbmin) .row>.pv{position:static;max-height:none}}
-@media(max-width:1080px){.row,.intro{grid-template-columns:minmax(0,1fr)}.row>.pv{position:static;max-height:none}}
-@media(max-width:900px){body.v-body .shell{display:block;padding-left:0}body.v-body .lnb{position:fixed;left:10px;top:10px;bottom:10px;height:auto;width:min(300px,calc(100vw - 20px));z-index:40;box-shadow:0 20px 60px rgba(0,0,0,.7)}body.dragging .lnb{opacity:0}}
+/* 1320 이하: 내용은 그대로 100%, 메뉴는 그 위에 떠서 열림 */
+@media(max-width:1320px){
+body.v-body .lnb{position:fixed;left:16px;top:calc(var(--hh) + 12px);bottom:16px;height:auto;z-index:28;border:1px solid rgba(224,224,224,.18);border-radius:20px;box-shadow:0 24px 70px rgba(0,0,0,.65);transition:transform var(--slide),opacity .2s,visibility 0s}
+.lnb-in{width:100%;border:0}
+body.lnbmin .lnb,body.lnbaway .lnb{width:var(--lw);transform:translateX(calc(-100% - 24px));opacity:0}
+body.lnbmin .lnb{visibility:hidden;transition:transform var(--slide),opacity .3s,visibility 0s .34s}
+#lnbMin{display:inline-grid}
+}
+@media(min-width:641px){.top .in{flex-wrap:nowrap}.top .in>*{flex-shrink:0}.top .in>.crumb{flex:0 8 auto;min-width:0}.top .in>.grow{flex:1 1 0;min-width:0}.top .in>.save{flex:0 1 auto;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.rh h2{flex:none;white-space:nowrap}.rh .to{flex:0 1 auto;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}}
+@media(max-width:900px){.crumb{display:none}}
+@media(max-width:1000px){.row,.intro{grid-template-columns:minmax(0,1fr)}.row>.pv{position:static;max-height:none}}
+@media(max-width:640px){.lnb-tg{display:none}body.v-body.lnbmin .lnb-open{display:inline-flex}body.v-body .lnb{left:10px;top:10px;bottom:10px;z-index:40;width:min(300px,calc(100vw - 20px))}}
 @media(max-width:640px){.top{position:static}.rows{padding:4px 10px 80px}.row{padding:16px 14px 20px;border-radius:16px}.intro{padding:14px 4px}.rh{flex-wrap:wrap}.rh h2{font-size:18px;margin-right:auto}.rh .to{order:5;flex-basis:100%;margin:0}.pick{min-width:0;flex:1 1 100%;max-width:none}}
 @media(prefers-reduced-motion:reduce){*{scroll-behavior:auto!important;transition:none!important}.ins.on .ins-c{animation:none}}
 </style>
 </head>
 <body>
 <header class="top" id="top"><div class="in">
+  <button class="lnb-tg" id="lnbTg" type="button" aria-controls="lnb" aria-expanded="true" title="왼쪽 메뉴 여닫기"><svg viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.5" aria-hidden="true"><rect x="2.5" y="3.5" width="15" height="13" rx="3"/><path d="M8 3.5v13"/><path class="p" stroke="none" d="M5.5 3.5H8v13H5.5a3 3 0 0 1-3-3v-7a3 3 0 0 1 3-3z"/></svg>섹션·도식</button>
   <button class="brand" id="homeBtn" type="button" title="처음 화면으로 (지금까지 쓴 내용은 저장됩니다)">Work 상세 입력 폼<small>← 처음 화면</small></button>
   <span class="crumb" id="crumb"></span>
   <span class="grow"></span>
@@ -331,12 +349,12 @@ body.v-setup .rows{padding-bottom:48px}
   <button class="btn pri" id="saveBtn" type="button">저장 <kbd>⌘S</kbd></button>
 </div></header>
 <div class="shell">
-<aside class="lnb" id="lnb" aria-label="본문에 넣을 섹션과 도식">
-  <div class="lnb-h"><b>본문에 넣기</b><button class="ic" id="lnbMin" type="button" aria-label="왼쪽 메뉴 접기" title="접기">‹</button></div>
+<aside class="lnb" id="lnb" aria-label="본문에 넣을 섹션과 도식"><div class="lnb-in">
+  <div class="lnb-h"><b>본문에 넣기</b><button class="ic" id="lnbMin" type="button" aria-label="메뉴 닫기" title="닫기">✕</button></div>
   <p class="lnb-at" id="lnbAt"></p>
   <div class="pkb" id="pkb" role="status" hidden><span id="pkT"></span><button class="btn sm" id="pkX" type="button">취소</button></div>
   <div class="lnb-b" id="lnbB"><h3 id="lnbSh">섹션</h3><div class="ls" id="lnbS"></div><h3 id="lnbDh">도식<small>블록 안 이미지·도식 칸에 놓기</small></h3><div class="ld2" id="lnbD"></div></div>
-</aside>
+</div></aside>
 <main class="rows" id="rows" aria-label="입력과 미리보기"></main>
 </div>
 <div class="dpv" id="dpv" aria-hidden="true"><div class="seg" data-vw="1440" data-fit="contain" data-pad="22"><div class="seg-in" id="dpvIn" style="width:1440px"></div></div><b id="dpvT"></b><small id="dpvU"></small><small class="go" id="dpvG"></small></div>
@@ -715,7 +733,7 @@ function renderAll() {
   if (S.view === 'setup') return renderSetup()
   const y = scrollY, keys = rowKeys(), act = document.activeElement?.id, H = new Map()
   document.querySelectorAll('.row').forEach(r => H.set(r.dataset.row, r.querySelector('.pv .seg')?.style.height))
-  $('rows').innerHTML = `<div class="intro"><div><b>기본 정보는 맨 위 카드에 고정됩니다.</b> 바꾸려면 <b>수정하기</b>를 누르세요. 지금까지 쓴 내용을 먼저 저장하고 1단계로 갑니다. 그 아래로 본문 블록을 채우면 그대로 상세 페이지가 됩니다: Project Approach → Outcome 한 줄 → 화면 섹션 여러 개 → Project Retrospective.</div><div>오른쪽은 각 입력 칸과 같은 높이에서 따라 내려오는 그 구간의 미리보기입니다. 위쪽 <b>미리보기</b>를 누르면 조립된 페이지 전체를 실제 여백 그대로 봅니다. 섹션과 도식은 <b>왼쪽 메뉴</b>에서 끌어다 놓거나 눌러서 넣습니다. <button class="btn sm" type="button" data-act="side" style="margin-left:6px">${document.body.classList.contains('nopv') ? '옆 미리보기 켜기' : '옆 미리보기 끄기'}</button></div></div>` +
+  $('rows').innerHTML = `<div class="intro"><div><b>기본 정보는 맨 위 카드에 고정됩니다.</b> 바꾸려면 <b>수정하기</b>를 누르세요. 지금까지 쓴 내용을 먼저 저장하고 1단계로 갑니다. 그 아래로 본문 블록을 채우면 그대로 상세 페이지가 됩니다: Project Approach → Outcome 한 줄 → 화면 섹션 여러 개 → Project Retrospective.</div><div>오른쪽은 각 입력 칸과 같은 높이에서 따라 내려오는 그 구간의 미리보기입니다. 위쪽 <b>미리보기</b>를 누르면 조립된 페이지 전체를 실제 여백 그대로 봅니다. 섹션과 도식은 <b>섹션·도식</b> 메뉴에서 끌어다 놓거나 눌러서 넣습니다. <button class="btn sm" type="button" data-act="side" style="margin-left:6px">${document.body.classList.contains('nopv') ? '옆 미리보기 켜기' : '옆 미리보기 끄기'}</button></div></div>` +
     keys.slice(0, -1).map(rowHTML).join('') + rowHTML('meta')
   UB?.sweep()
   document.querySelectorAll('.row').forEach(r => { const h = H.get(r.dataset.row), sg = r.querySelector('.pv .seg'); if (h && sg) sg.style.height = h })
@@ -997,7 +1015,7 @@ const LI = {
   numbers: ['01, 02 자동 번호', [6, 13, 20].map(y => box(6, y - 1, 4, 4, .9) + ln(14, y, 22, .6)).join('')],
   retro: ['설명 + 질문·답변', ln(5, 5, 7, .5) + ln(17, 5, 18) + [12, 20].map(y => `<circle cx="19" cy="${y + 1}" r="1.8"/>` + ln(23, y, 14, .7) + ln(23, y + 3.4, 11, .4)).join('')],
 }
-const L0 = $('lnb'), narrow = matchMedia('(max-width:900px)'), coarse = matchMedia('(pointer:coarse)')
+const L0 = $('lnb'), floating = matchMedia('(max-width:1320px)'), phone = matchMedia('(max-width:640px)'), coarse = matchMedia('(pointer:coarse)')
 $('lnbS').innerHTML = ADD_TYPES.map(t => `<button class="li" type="button" data-add="${t}"><svg viewBox="0 0 44 30" fill="currentColor" aria-hidden="true">${LI[t][1]}</svg><span>${BT[t].n}<small>${LI[t][0]}</small></span><i class="gr" aria-hidden="true"></i></button>`).join('')
 let lnbDone = false
 function lnbView() {
@@ -1032,7 +1050,7 @@ function clickTarget(it) {
 function pointTarget(it, x, y) {
   const B = S.f.blocks, hy = headY(), rs = R.getBoundingClientRect()
   if (y < hy || x < rs.left + 4 || x > rs.right) return null
-  if (!narrow.matches && !document.body.classList.contains('lnbmin') && x < L0.getBoundingClientRect().right) return null
+  if (floating.matches ? !DRAG?.out : x < L0.getBoundingClientRect().right) return null
   if (it.d) for (const b of B) {
     const r = $('row-' + b.k).getBoundingClientRect(), edge = Math.min(34, r.height / 4)
     if (y < r.top + edge || y > r.bottom - edge || !takesMedia(b)) continue
@@ -1103,23 +1121,23 @@ function lnbAt() {
   $('lnbAt').innerHTML = `${coarse.matches ? '' : '끌어다 놓거나 누르세요. '}누르면 ${i === 0 ? '<b>본문 맨 앞</b>' : `<b>${nn(i - 1)} ${esc(BT[B[i - 1].t].n)}</b> 뒤`}에 들어갑니다.`
 }
 /* 블록의 '도식 고르기' → 그 칸에 넣을 도식을 왼쪽에서 고르는 상태 */
-let PICK = null
+let PICK = null, pickOpened = false
 function setPick(k) {
-  const was = PICK; PICK = k; $('pkb').hidden = !k; L0.classList.toggle('picking', !!k); if (!k) { if (was) showTarget(null, null); return }
+  const was = PICK; PICK = k; $('pkb').hidden = !k; L0.classList.toggle('picking', !!k); if (!k) { pickOpened = false; if (was) showTarget(null, null); return }
   const i = S.f.blocks.findIndex(b => b.k === k)
   $('pkT').textContent = `${nn(i)} ${BT[S.f.blocks[i].t].n}에 넣을 도식을 고르세요`
-  lnbMin(false, true); $('lnbB').scrollTo({ top: $('lnbS').offsetTop + $('lnbS').offsetHeight - $('lnbB').offsetTop, behavior: RM.matches ? 'auto' : 'smooth' })
+  if (!was) pickOpened = document.body.classList.contains('lnbmin'); lnbMin(false, true); $('lnbB').scrollTo({ top: $('lnbS').offsetTop + $('lnbS').offsetHeight - $('lnbB').offsetTop, behavior: RM.matches ? 'auto' : 'smooth' })
   $('lnbD').querySelector('.ld')?.focus({ preventScroll: true })
 }
-$('pkX').addEventListener('click', () => { const k = PICK; setPick(null); $('row-' + k)?.querySelector('[data-act="dpick"]')?.focus({ preventScroll: true }) })
+$('pkX').addEventListener('click', () => { const k = PICK, back = pickOpened; setPick(null); if (back) lnbMin(true, true); $('row-' + k)?.querySelector('[data-act="dpick"]')?.focus({ preventScroll: true }) })
 
 /* ---------- 누르기·올려 보기 ---------- */
-let hoverB = null, DRAG = null, noClick = false
+let hoverB = null, DRAG = null, noClick = false, held = false
 /* 도식에 잠깐 머물면 옆에 크게 보여 줌 */
 let dpT = 0
 function bigView(b) {
   clearTimeout(dpT); const el = $('dpv'), n = b?.dataset.dg
-  if (!n || narrow.matches || !UB) { el.classList.remove('on'); $('ins').classList.remove('np'); return }
+  if (!n || phone.matches || coarse.matches || !UB) { el.classList.remove('on'); $('ins').classList.remove('np'); return }
   dpT = setTimeout(() => {
     const d = DG[n], q = b.getBoundingClientRect(), seg = el.firstElementChild
     UB.render($('dpvIn'), [{ c: n, p: {} }]); watch(seg); requestAnimationFrame(() => fit(seg))
@@ -1130,7 +1148,7 @@ function bigView(b) {
     el.classList.add('on')
   }, el.classList.contains('on') ? 60 : 320)
 }
-const hover = b => { if (DRAG?.on) return; hoverB = b; bigView(b); b ? showTarget(itemOf(b), clickTarget(itemOf(b))) : showTarget(null, null) }
+const hover = b => { if (DRAG?.on) return; if (coarse.matches) b = null; hoverB = b; bigView(b); b ? showTarget(itemOf(b), clickTarget(itemOf(b))) : showTarget(null, null) }
 const item = e => e.target.closest('[data-add],[data-dg]')
 L0.addEventListener('mouseover', e => { const b = item(e); if (b !== hoverB) hover(b) })
 L0.addEventListener('mouseleave', () => hover(null))
@@ -1140,7 +1158,7 @@ L0.addEventListener('click', e => {
   const b = item(e); if (!b) return
   if (noClick) { noClick = false; return }
   const it = itemOf(b), tg = clickTarget(it), picked = !!(it.d && PICK)
-  hover(null); setPick(null); place(it, tg, picked); if (narrow.matches) lnbMin(true, true)
+  const back = pickOpened; hover(null); setPick(null); place(it, tg, picked); if (floating.matches || back) lnbMin(true, true)
 })
 let scRaf = 0
 addEventListener('scroll', () => { if (!scRaf) scRaf = requestAnimationFrame(() => { scRaf = 0; if (S.view !== 'body') return; lnbAt(); if (hoverB && !DRAG?.on) showTarget(itemOf(hoverB), clickTarget(itemOf(hoverB))) }) }, { passive: true })
@@ -1151,8 +1169,10 @@ L0.addEventListener('pointerdown', e => {
   noClick = false
   if (e.button || e.pointerType === 'touch') return
   const b = item(e); if (!b) return
-  const q = b.getBoundingClientRect(); DRAG = { b, it: itemOf(b), id: e.pointerId, x0: e.clientX, y0: e.clientY, x: e.clientX, y: e.clientY, dx: e.clientX - q.left, dy: e.clientY - q.top, on: false, tg: null }
+  held = true; const q = b.getBoundingClientRect(); DRAG = { b, it: itemOf(b), id: e.pointerId, x0: e.clientX, y0: e.clientY, x: e.clientX, y: e.clientY, dx: e.clientX - q.left, dy: e.clientY - q.top, on: false, out: false, tg: null }
 })
+/* 끄는 동안(취소한 뒤 손을 떼기 전까지) 글자가 선택되지 않게 */
+addEventListener('selectstart', e => { if (held) e.preventDefault() })
 addEventListener('pointermove', e => {
   if (!DRAG || e.pointerId !== DRAG.id) return
   DRAG.x = e.clientX; DRAG.y = e.clientY
@@ -1169,7 +1189,9 @@ function dragTick() {
   const D = DRAG; if (!D?.on) return
   D.g.style.transform = `translate(${D.x - D.dx}px,${D.y - D.dy}px)`
   /* 위·아래 가장자리 가까이 가면 천천히 스크롤 */
-  const hy = headY(), Z = 90, over = D.x > R.getBoundingClientRect().left
+  /* 떠 있는 메뉴는 조각이 밖으로 나오면 비켜서 내용을 다 보여 줌 */
+  if (floating.matches && !D.out && D.x > L0.getBoundingClientRect().right + 6) { D.out = true; document.body.classList.add('lnbaway') }
+  const hy = headY(), Z = 90, over = floating.matches ? D.out : D.x > R.getBoundingClientRect().left
   const v = !over ? 0 : D.y > innerHeight - Z ? (D.y - innerHeight + Z) / Z : D.y < hy + Z ? (D.y - hy - Z) / Z : 0
   if (v) scrollBy(0, Math.max(-1, Math.min(1, v)) * 18)
   D.tg = pointTarget(D.it, D.x, D.y); showTarget(D.it, D.tg)
@@ -1177,23 +1199,45 @@ function dragTick() {
 }
 function dragEnd(drop) {
   const D = DRAG; DRAG = null; if (!D?.on) return
-  cancelAnimationFrame(D.raf); noClick = true; setTimeout(() => noClick = false, 0)
+  cancelAnimationFrame(D.raf); noClick = true; if (!held) setTimeout(() => noClick = false, 0)
   document.body.classList.remove('dragging'); D.b.classList.remove('src'); showTarget(null, null)
-  if (drop && D.tg) { D.g.remove(); place(D.it, D.tg); if (narrow.matches) lnbMin(true, true); return }
-  const q = D.b.getBoundingClientRect() /* 놓을 곳이 아니면 제자리로 */
-  if (RM.matches) D.g.remove(); else D.g.animate([{ transform: D.g.style.transform }, { transform: `translate(${q.left}px,${q.top}px)`, opacity: .3 }], { duration: 260, easing: EASE }).finished.finally(() => D.g.remove())
+  if (drop && D.tg) { D.g.remove(); place(D.it, D.tg); if (floating.matches) lnbMin(true, true); document.body.classList.remove('lnbaway'); return }
+  document.body.classList.remove('lnbaway') /* 놓을 곳이 아니면 제자리로 */
+  if (RM.matches) D.g.remove(); else D.g.animate([{ transform: D.g.style.transform }, { transform: `translate(${D.x0 - D.dx}px,${D.y0 - D.dy}px)`, opacity: .3 }], { duration: 260, easing: EASE }).finished.finally(() => D.g.remove())
 }
-addEventListener('pointerup', e => { if (DRAG && e.pointerId === DRAG.id) { DRAG.x = e.clientX; DRAG.y = e.clientY; if (DRAG.on) DRAG.tg = pointTarget(DRAG.it, DRAG.x, DRAG.y); dragEnd(true) } })
-addEventListener('pointercancel', () => dragEnd(false))
-addEventListener('blur', () => dragEnd(false))
-addEventListener('keydown', e => { if (e.key !== 'Escape') return; if (DRAG?.on) dragEnd(false); else if (PICK) $('pkX').click(); else if (narrow.matches && S.view === 'body') lnbMin(true, true) })
+addEventListener('pointerup', e => { if (held) { held = false; setTimeout(() => noClick = false, 0) } if (DRAG && e.pointerId === DRAG.id) { DRAG.x = e.clientX; DRAG.y = e.clientY; if (DRAG.on) DRAG.tg = pointTarget(DRAG.it, DRAG.x, DRAG.y); dragEnd(true) } })
+addEventListener('pointercancel', () => { held = false; dragEnd(false) })
+addEventListener('blur', () => { held = false; dragEnd(false) })
+addEventListener('keydown', e => { if (e.key !== 'Escape') return; if (DRAG?.on) dragEnd(false); else if (PICK) $('pkX').click(); else if (floating.matches && lnbIsOpen()) { lnbMin(true, true); opener().focus() } })
 
-/* ---------- 접기 ---------- */
-function lnbMin(on, temp) { document.body.classList.toggle('lnbmin', on); if (!temp) try { localStorage.setItem('uplt-wf-lnb', on ? 'min' : 'open') } catch (e) {} }
-$('lnbMin').addEventListener('click', () => { hover(null); setPick(null); lnbMin(true, narrow.matches); $('lnbOpen').focus() })
-$('lnbOpen').addEventListener('click', () => { lnbMin(false, narrow.matches); $('lnbS').querySelector('button')?.focus() })
-{ let st = null; try { st = localStorage.getItem('uplt-wf-lnb'); localStorage.removeItem('uplt-wf-dock') } catch (e) {} lnbMin(narrow.matches || st === 'min', true) }
-narrow.addEventListener('change', e => lnbMin(e.matches, true))
+/* ---------- 여닫기: 넓은 화면은 밀어내고, 1320 이하는 내용 위에 떠서 열림 ---------- */
+const lnbIsOpen = () => S.view === 'body' && !document.body.classList.contains('lnbmin')
+const opener = () => phone.matches ? $('lnbOpen') : $('lnbTg')
+const savedMin = () => { try { return localStorage.getItem('uplt-wf-lnb') === 'min' } catch (e) { return false } }
+function lnbMin(on, temp) {
+  if (document.body.classList.contains('lnbmin') !== on && !floating.matches) holdScroll()
+  document.body.classList.toggle('lnbmin', on); $('lnbTg').setAttribute('aria-expanded', !on)
+  if (!temp && !floating.matches) try { localStorage.setItem('uplt-wf-lnb', on ? 'min' : 'open') } catch (e) {}
+}
+/* 폭이 바뀌면 글줄 수가 달라져 위쪽 높이가 변함 → 보고 있던 칸을 화면의 같은 자리에 붙잡아 둠 */
+let holdRaf = 0, holdOff = null
+function holdScroll() {
+  cancelAnimationFrame(holdRaf); holdOff?.(); if (S.view !== 'body' || scrollY < 4) return
+  const hy = headY(), el = [...R.querySelectorAll('.rh,.fm .f,.fm .mi,.kv dt')].find(e => { const q = e.getBoundingClientRect(); return q.height && q.top >= hy }); if (!el) return
+  const y = el.getBoundingClientRect().top, end = performance.now() + 520, stop = () => { cancelAnimationFrame(holdRaf); holdOff?.() }
+  holdOff = () => { removeEventListener('wheel', stop); removeEventListener('touchmove', stop); holdOff = null }
+  addEventListener('wheel', stop, { passive: true }); addEventListener('touchmove', stop, { passive: true })
+  const tick = () => { if (!el.isConnected) return stop(); const d = el.getBoundingClientRect().top - y; if (Math.abs(d) >= 1) scrollBy(0, d); if (performance.now() < end) holdRaf = requestAnimationFrame(tick); else holdOff?.() }
+  holdRaf = requestAnimationFrame(tick)
+}
+const lnbClose = () => { hover(null); setPick(null); lnbMin(true); opener().focus({ preventScroll: true }) }
+const lnbShow = () => { lnbMin(false); if (floating.matches) $('lnbS').querySelector('button')?.focus({ preventScroll: true }) }
+$('lnbTg').addEventListener('click', () => lnbIsOpen() ? lnbClose() : lnbShow())
+$('lnbMin').addEventListener('click', lnbClose); $('lnbOpen').addEventListener('click', lnbShow)
+/* 떠 있을 때 바깥을 누르면 닫힘 */
+addEventListener('pointerdown', e => { if (floating.matches && lnbIsOpen() && !e.target.closest('#lnb,#lnbTg,#lnbOpen,[data-act="dpick"]')) { hover(null); setPick(null); lnbMin(true) } })
+lnbMin(floating.matches || savedMin(), true)
+floating.addEventListener('change', e => { setPick(null); lnbMin(e.matches || savedMin(), true) })
 
 /* ================= 시작 ================= */
 try { const d = JSON.parse(localStorage.getItem('uplt-wf-draft') || 'null'); if (d?.f) LOCAL = d } catch (e) {}
