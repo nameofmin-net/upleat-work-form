@@ -1,0 +1,1792 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex, nofollow">
+<title>Journal 입력 폼 · U PLEAT</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans+KR:wght@400;500;600;700&family=Geist+Mono:wght@400&family=Inter:wght@400&display=swap">
+<style>
+:root{color-scheme:dark;--bg:#101010;--panel:#171717;--panel2:#202020;--ink:#E0E0E0;--dim:rgba(224,224,224,.66);--faint:rgba(224,224,224,.42);--line:rgba(224,224,224,.13);--line2:rgba(224,224,224,.26);--blue:#0029D2;--blue2:#5B78FF;--ok:#7FD29B;--warn:#F2B35B;--hh:64px;--card:#1A1A1A;--card2:#1C1C1F;--inset:#121212;--field:#252525}
+*{box-sizing:border-box;min-width:0}
+html{scroll-padding-top:calc(var(--hh) + 12px)}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 "IBM Plex Sans KR",system-ui,sans-serif;overflow-x:clip}
+button,input,select,textarea{font:inherit;color:inherit}
+a{color:var(--blue2)}
+.mono{font-family:"Geist Mono",ui-monospace,monospace}
+/* 상단 바 */
+.top{position:sticky;top:0;z-index:30;background:rgba(16,16,16,.95);backdrop-filter:blur(8px);border-bottom:1px solid var(--line)}
+.top .in{padding:10px 24px;display:flex;flex-wrap:wrap;gap:8px 12px;align-items:center}
+.brand{font-weight:600;font-size:17px;line-height:1.25;margin-right:4px;white-space:nowrap}
+.brand small{display:block;font-weight:400;font-size:12.5px;color:var(--faint)}
+.grow{flex:1}
+select,input[type=text],input[type=url],input[type=month],input[type=date],input[type=number],input[type=password],textarea{background:var(--field);border:1px solid rgba(224,224,224,.14);border-radius:10px;padding:10px 12px;font-size:16px;width:100%;outline:none}
+textarea{resize:vertical;min-height:72px;line-height:1.5}
+select:focus,input:focus,textarea:focus{border-color:var(--blue2);box-shadow:0 0 0 3px rgba(91,120,255,.25)}
+[aria-invalid=true]{border-color:var(--warn)!important}
+.btn{min-height:44px;padding:0 16px;border-radius:999px;border:1px solid var(--line2);background:var(--panel2);cursor:pointer;white-space:nowrap;display:inline-flex;align-items:center;gap:6px;text-decoration:none;color:var(--ink)}
+.btn:hover{border-color:rgba(224,224,224,.45)}
+.btn,.ic,.tg{transition:transform .12s cubic-bezier(.2,.8,.2,1),border-color .15s,background-color .15s}
+.btn:active:not(:disabled),.ic:active:not(:disabled),.tg:active{transform:scale(.95)}
+.toast{position:fixed;left:50%;bottom:24px;z-index:45;display:flex;align-items:center;gap:14px;padding:10px 10px 10px 18px;background:#E0E0E0;color:#101010;border-radius:999px;box-shadow:0 14px 40px rgba(0,0,0,.5);font-size:14.5px;transform:translateX(-50%)}
+.toast[hidden]{display:none}
+.toast .btn{background:#101010;color:#fff;border-color:#101010;min-height:36px}
+.toast .tbar{position:absolute;left:18px;right:18px;bottom:4px;height:2px;border-radius:2px;background:rgba(16,16,16,.25);transform-origin:left;overflow:hidden}
+.btn:disabled{opacity:.4;cursor:default}
+.btn.pri{background:var(--blue);border-color:var(--blue);color:#fff}
+.btn.sm{min-height:36px;padding:0 12px;font-size:14px}
+.btn.ghost{background:none}
+.btn:focus-visible,.ic:focus-visible,.tg:focus-visible{outline:2px solid var(--blue2);outline-offset:2px}
+.pick{width:auto;min-width:240px;max-width:380px}
+.save{font-size:13px;color:var(--faint);white-space:nowrap}
+.save.ok{color:var(--ok)}.save.err{color:var(--warn)}
+.dot{width:8px;height:8px;border-radius:50%;background:var(--warn);display:inline-block}
+.dot.on{background:var(--ok)}
+kbd{font:12px "Geist Mono",monospace;padding:1px 5px;border:1px solid rgba(255,255,255,.35);border-radius:5px;opacity:.8}
+/* 행: 왼쪽 입력, 오른쪽 그 구간 미리보기 (윗선 맞춤) */
+.rows{padding:16px 24px 120px}
+
+.row{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.25fr);gap:28px;align-items:start;margin:0 0 20px;padding:24px 24px 28px;background:var(--card);border:1px solid rgba(224,224,224,.1);border-radius:20px;transition:border-color .15s}
+.row:focus-within{border-color:rgba(91,120,255,.55)}
+.row.body{background:var(--card2)}
+.row>.pv{position:sticky;top:calc(var(--hh) + 14px);max-height:calc(100vh - var(--hh) - 28px);overflow:auto;scrollbar-width:thin}
+.pvl{display:flex;justify-content:space-between;gap:12px;font-size:12.5px;color:var(--faint);margin:2px 0 10px}
+.pvl b{font-weight:500;color:var(--dim)}
+.seg{position:relative;overflow:hidden;border-radius:10px;background:#101010;outline:1px solid var(--line);min-height:40px}
+.seg-in{position:absolute;left:0;top:0;width:1920px;transform-origin:0 0;color:#E0E0E0;font-family:"IBM Plex Sans KR",sans-serif;font-size:16px;line-height:1.5}
+body.nopv .row>.pv{display:none}
+body.nopv .row{grid-template-columns:minmax(0,1fr)}
+.rh{display:flex;align-items:center;gap:8px;margin-bottom:16px}
+.rh h2{margin:0;font-size:20px;font-weight:600;line-height:1.3}
+.rh .no{font:13px "Geist Mono",monospace;color:#fff;background:var(--blue);border-radius:999px;min-width:34px;height:26px;display:inline-grid;place-items:center;padding:0 8px}
+.sub-h{font-size:14px;color:var(--faint);margin:-8px 0 16px}
+.f{margin-bottom:16px}
+.f:last-child{margin-bottom:0}
+.lab{display:flex;flex-wrap:wrap;gap:2px 8px;align-items:baseline;font-size:15px;font-weight:500;margin-bottom:6px}
+.req{color:var(--faint);font-weight:400;font-size:12.5px}.f.todo>.lab .req{color:var(--warn)}
+.to{font-size:12.5px;color:var(--faint);font-weight:400}
+.hint{font-size:13px;color:var(--faint);margin-top:6px}
+.row2{display:grid;grid-template-columns:repeat(auto-fit,minmax(200px,1fr));gap:14px 12px;margin-bottom:16px}.row2:last-child{margin-bottom:0}.row2>.f{margin-bottom:0}
+.chips{display:flex;flex-wrap:wrap;gap:8px}
+.chip{position:relative}
+.chip input{position:absolute;opacity:0;inset:0;cursor:pointer;margin:0}
+.chip span{display:inline-flex;align-items:center;min-height:40px;padding:0 14px;border-radius:999px;border:1px solid var(--line2);font-size:14px}
+.chip input:checked+span{background:var(--ink);color:#101010;border-color:var(--ink)}
+.chip input:focus-visible+span{outline:2px solid var(--blue2);outline-offset:2px}
+.ic{width:36px;height:36px;border-radius:10px;border:1px solid var(--line);background:var(--panel2);cursor:pointer;display:inline-grid;place-items:center;font-size:15px;flex:none}
+.ic:disabled{opacity:.28;cursor:default}
+.ic.wide{width:auto;padding:0 10px;font-size:13px}
+.addbar{display:flex;flex-wrap:wrap;gap:8px;align-items:center;border-top:1px solid var(--line2);padding:20px 0 24px}
+.addbar span{font-size:14px;color:var(--faint);margin-right:4px}
+/* 본문 화면: 왼쪽 메뉴(섹션·도식) + 오른쪽 작성 */
+:root{--lw:288px;--slide:.34s cubic-bezier(.2,.8,.2,1)}
+.lnb,.lnb-open{display:none}
+body:not(.v-body) .lnb-tg{display:none}
+/* 넓은 화면: 왼쪽 끝에 붙어 있고, 여닫으면 오른쪽 내용이 밀렸다가 다시 100%로 참 */
+body.v-body .shell{display:flex;align-items:flex-start}
+body.v-body .shell>.rows{flex:1;min-width:0}
+body.v-body .lnb{display:block}
+.lnb{position:sticky;top:var(--hh);flex:none;width:var(--lw);height:calc(100vh - var(--hh));z-index:20;overflow:hidden;background:var(--panel);transition:width var(--slide),visibility 0s}
+.lnb-in{position:absolute;top:0;right:0;bottom:0;width:var(--lw);display:flex;flex-direction:column;border-right:1px solid var(--line)}
+body.lnbmin .lnb{width:0;visibility:hidden;transition:width var(--slide),visibility 0s .34s}
+.lnb-tg{display:inline-flex;align-items:center;gap:8px;min-height:44px;padding:0 14px 0 12px;margin-right:4px;border-radius:12px;border:1px solid var(--line2);background:var(--panel2);color:var(--ink);font-size:14.5px;white-space:nowrap;cursor:pointer;transition:border-color .15s,background-color .15s,transform .12s}
+.lnb-tg svg{width:20px;height:20px;flex:none}
+.lnb-tg svg .p{fill:currentColor;opacity:0;transition:opacity .2s}
+.lnb-tg[aria-expanded=true]{border-color:rgba(91,120,255,.6);background:rgba(0,41,210,.2)}
+.lnb-tg[aria-expanded=true] svg .p{opacity:.9}
+.lnb-tg:hover{border-color:var(--blue2)}
+.lnb-tg:active{transform:scale(.97)}
+.lnb-tg:focus-visible{outline:2px solid var(--blue2);outline-offset:2px}
+#lnbMin{display:none}
+.lnb-h{display:flex;align-items:center;gap:8px;padding:14px 12px 0 16px}
+.lnb-h b{font-size:16px;font-weight:600;margin-right:auto}
+.lnb-at{margin:2px 16px 12px;font-size:12.5px;line-height:1.5;color:var(--faint)}
+.lnb-at b{color:var(--ink);font-weight:500}
+.lnb-b{flex:1;overflow:auto;padding:0 12px 16px;scrollbar-width:thin;border-top:1px solid var(--line);overscroll-behavior:contain}
+.lnb-b h3{margin:0 -12px;padding:12px 16px 8px;font-size:13px;font-weight:500;color:var(--dim);background:var(--panel)}
+.lnb-b h3 small{font-size:12px;font-weight:400;color:var(--faint);margin-left:4px}
+.ls{display:grid;gap:6px}
+.li{display:flex;align-items:center;gap:10px;width:100%;padding:7px 8px;border-radius:12px;border:1px solid var(--line);background:var(--panel2);color:var(--ink);text-align:left;cursor:grab;font-size:14px;line-height:1.3;user-select:none;-webkit-user-select:none;transition:border-color .15s,background-color .15s,transform .12s}
+.li svg{width:44px;height:30px;flex:none;border-radius:5px;background:#101010;color:rgba(224,224,224,.62)}
+.li span{flex:1}
+.li small{display:block;font-size:12px;color:var(--faint)}
+.li .gr{flex:none;width:8px;height:14px;opacity:.35;background:radial-gradient(circle,currentColor 1.2px,transparent 1.4px) 0 0/4px 5px}
+.ld2{display:grid;gap:8px}
+.dgt{position:sticky;top:0;z-index:2;display:flex;flex-wrap:wrap;gap:6px;margin:0 -12px;padding:2px 16px 12px;background:var(--panel)}
+.dgt button{min-height:34px;padding:0 12px;border-radius:999px;border:1px solid var(--line2);background:none;color:var(--dim);font-size:13.5px;cursor:pointer}
+.dgt button:hover{border-color:var(--blue2)}.dgt button[aria-pressed=true]{background:var(--ink);border-color:var(--ink);color:#101010}
+.dgt button:focus-visible{outline:2px solid var(--blue2);outline-offset:2px}
+.ld[hidden]{display:none}
+.ld{display:flex;flex-direction:column;gap:6px;padding:6px 6px 8px;border-radius:12px;border:1px solid var(--line);background:var(--panel2);color:var(--ink);text-align:left;cursor:grab;user-select:none;-webkit-user-select:none;transition:border-color .15s,background-color .15s,transform .12s}
+.ld .seg{height:132px;min-height:0;border-radius:7px;outline:0;pointer-events:none}
+.ld .seg-in{filter:brightness(2)}
+.ld b{font-size:14.5px;font-weight:500;line-height:1.35;padding:2px 4px 0}.ld small{font-size:12.5px;line-height:1.4;color:var(--dim);padding:0 4px;word-break:keep-all}
+.li:hover,.ld:hover{border-color:var(--blue2)}
+.li:active,.ld:active{transform:scale(.97)}
+.li:focus-visible,.ld:focus-visible{outline:2px solid var(--blue2);outline-offset:2px}
+.dpv{position:fixed;z-index:30;width:min(560px,calc(100vw - 340px));padding:12px;border-radius:16px;background:#1C1C1F;border:1px solid rgba(91,120,255,.5);box-shadow:0 24px 70px rgba(0,0,0,.7);pointer-events:none;opacity:0;transform:translateX(-8px);transition:opacity .16s,transform .2s cubic-bezier(.2,.8,.2,1);visibility:hidden}
+.dpv.on{opacity:1;transform:none;visibility:visible}
+.dpv .seg{height:260px;border-radius:10px}
+.dpv b{display:block;margin:10px 4px 0;font-size:14.5px;font-weight:500}
+.dpv small{display:block;margin:2px 4px 2px;font-size:12.5px;color:var(--faint)}
+.dpv .go{color:#c9d3ff}
+.ins.np .ins-c{visibility:hidden}
+.pkb{display:flex;align-items:center;gap:8px;margin:0 12px 12px;padding:10px 8px 10px 12px;border-radius:12px;background:rgba(0,41,210,.2);border:1px solid rgba(91,120,255,.6);font-size:13.5px;line-height:1.4}
+.pkb[hidden]{display:none}
+.pkb span{flex:1}
+.lnb.picking #lnbS,.lnb.picking #lnbSh{opacity:.35}
+.lnb-open{position:fixed;left:20px;bottom:20px;z-index:25;box-shadow:0 10px 30px rgba(0,0,0,.5)}
+/* 끌고 있는 조각 */
+.dragpiece{position:fixed;left:0;top:0;z-index:60;pointer-events:none;filter:drop-shadow(0 18px 36px rgba(0,0,0,.6))}
+.dragpiece>*{border-color:var(--blue2)!important;background:#23252f!important;transform:rotate(-1.5deg) scale(1.03)}
+body.dragging,body.dragging *{cursor:grabbing!important;user-select:none!important;-webkit-user-select:none!important}
+.li.src,.ld.src{opacity:.35}
+.media{border-radius:12px}
+.media.tgt,.media.on{outline:2px solid var(--blue2);outline-offset:6px;background:rgba(91,120,255,.08)}
+.mmore{display:flex;flex-wrap:wrap;gap:8px}
+/* 블록 추가 버튼에 올리면: 들어갈 자리를 블록 사이에 연하게 표시 */
+.ins{position:fixed;z-index:24;height:0;pointer-events:none;opacity:0;transition:opacity .16s}
+.ins.on{opacity:1}
+.ins::before{content:"";position:absolute;left:0;right:0;top:-1px;border-top:2px dashed rgba(91,120,255,.5)}
+.ins.edge::before{border-top-color:rgba(91,120,255,.22)}
+.ins-c{--tx:-50%;position:absolute;left:50%;top:0;transform:translate(var(--tx),-50%);display:flex;align-items:center;gap:8px;padding:4px 14px 4px 4px;border-radius:999px;background:rgba(14,20,44,.94);border:1px solid rgba(91,120,255,.45);color:#c9d3ff;font-size:13.5px;white-space:nowrap;box-shadow:0 6px 20px rgba(0,0,0,.4)}
+.ins-p{width:26px;height:26px;border-radius:50%;background:rgba(91,120,255,.85);color:#fff;display:grid;place-items:center;font-size:18px;line-height:1;font-weight:500}
+.ins.on .ins-c{animation:insPop .24s cubic-bezier(.2,.8,.2,1)}
+.ins.sr .ins-c{--tx:0;left:auto;right:12px}.ins.sl .ins-c{--tx:0;left:12px}
+@keyframes insPop{from{transform:translate(var(--tx),-50%) scale(.85);opacity:.3}to{transform:translate(var(--tx),-50%) scale(1);opacity:1}}
+/* 이미지·도식 */
+.media{display:grid;gap:10px}
+.mi{background:var(--inset);border:1px solid var(--line);border-radius:12px;padding:10px}
+.mi-h{display:flex;align-items:center;gap:10px}
+.th{width:72px;height:50px;border-radius:6px;background:#2a2a2a center/cover no-repeat;display:grid;place-items:center;font-size:11px;color:var(--faint);flex:none}
+.mi-n{flex:1;font-size:13.5px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.mi-n small{display:block;color:var(--faint);font-size:12px}
+.badge{font:11.5px "Geist Mono",monospace;padding:2px 7px;border-radius:999px;border:1px solid var(--line2);color:var(--dim);flex:none}
+.badge.d{border-color:rgba(91,120,255,.6);color:#b9c6ff}
+.mi-o{display:flex;flex-wrap:wrap;gap:8px 14px;align-items:center;margin-top:8px}
+.mi-o label{font-size:13px;color:var(--dim);display:flex;gap:6px;align-items:center}
+.mi-o input[type=checkbox]{width:18px;height:18px}
+.mi-o input[type=text]{flex:1 1 200px;padding:7px 10px;font-size:14px}
+.ctl{display:grid;grid-template-columns:repeat(auto-fit,minmax(190px,1fr));gap:10px;margin-top:10px}
+.ctl .w{grid-column:1/-1}
+.ctl label{display:block;font-size:12.5px;color:var(--dim);margin-bottom:4px}
+.ctl input,.ctl select,.ctl textarea{padding:8px 10px;font-size:14px;background:var(--field)}
+.ctl textarea{min-height:60px}
+.ctl .cb{display:flex;align-items:center;gap:8px;font-size:13.5px;color:var(--ink);padding-top:18px}
+.ctl .cb input{width:18px;height:18px}
+details.more{margin-top:10px}
+details.more summary{cursor:pointer;font-size:13px;color:var(--faint)}
+.madd{background:var(--inset);border:1px dashed var(--line2);border-radius:12px;padding:12px}
+.tgs{display:inline-flex;border:1px solid var(--line2);border-radius:999px;padding:3px;margin-bottom:10px}
+.tg{min-height:34px;padding:0 14px;border-radius:999px;border:0;background:none;cursor:pointer;font-size:14px;color:var(--dim)}
+.tg[aria-pressed=true]{background:var(--ink);color:#101010}
+.drop{display:flex;align-items:center;gap:10px;flex-wrap:wrap;font-size:13.5px;color:var(--dim);border-radius:10px;padding:4px 0 10px}
+.drop.on{background:rgba(91,120,255,.1);outline:1px dashed var(--blue2)}
+.fg{display:flex;gap:8px;flex-wrap:wrap}
+.fg input{flex:1 1 240px;padding:8px 10px;font-size:14px}
+.sub{display:grid;gap:8px}
+.subrow{display:grid;grid-template-columns:minmax(0,1fr) 36px;gap:8px;align-items:start;background:var(--inset);border:1px solid var(--line);border-radius:12px;padding:10px}
+.subrow .g{display:grid;gap:6px}
+.subrow input,.subrow textarea{background:var(--field)}
+.miss{font-size:13.5px;color:var(--warn)}
+.miss.ok{color:var(--ok)}
+/* 미리보기 안 (사이트 실제 크기, 칸에 맞게 줄여 보여 줌) */
+.b1440{width:1080px;margin:0 auto;padding:40px 0 72px}
+.ub-img{display:block;width:100%;height:auto}
+.ub-full{width:1128px!important;max-width:none;margin-left:-24px}
+.ub-ph{display:grid;place-items:center;aspect-ratio:1440/720;background:#1d1d1d;color:rgba(224,224,224,.45);font-size:30px;text-align:center;padding:40px;white-space:pre-line;line-height:1.5}
+.ub-img+.ub-img,.ub-ph+.ub-img,.ub-img+.ub-ph{margin-top:0}
+.hd{display:grid;grid-template-columns:480px 960px;padding:120px 240px 140px}.hd.crop{padding:96px 48px 110px}
+.hd .ml{font:16px/1.7 "Geist Mono",monospace;color:#7a7a7a}
+.hd .mv{font-size:22px;line-height:1.7;color:rgba(224,224,224,.87);margin-bottom:26px;white-space:pre-line}
+.hd .tags{display:flex;gap:16px;font:16px/1.7 "Geist Mono",monospace;color:#7a7a7a;margin-bottom:24px}
+.hd h1{margin:0 0 24px;font-size:64px;line-height:1.1;font-weight:500;color:#E0E0E0;white-space:pre-line;letter-spacing:-.01em}
+.hd p{margin:0;font-size:22px;line-height:1.7;color:rgba(224,224,224,.87);white-space:pre-line}
+.empty{color:rgba(224,224,224,.3)}
+.hero{height:900px;background:#1d1d1d center/cover no-repeat;display:grid;place-items:center;color:rgba(224,224,224,.4);font-size:32px;text-align:center;white-space:pre-line}
+/* Work 목록: 실제 사이트 1920 화면의 3칸 (카드 464, 간격 24, 위아래 96) */
+.cardrow{display:grid;grid-template-columns:repeat(3,464px);gap:24px;justify-content:center;padding:112px 0 96px;align-items:start}
+.card{position:relative;width:464px}
+.card .cap{position:absolute;left:4px;bottom:calc(100% + 18px);font-size:25px;line-height:1;color:rgba(224,224,224,.42);white-space:nowrap}
+.card.me .cap{color:#fff}
+.card .ci{position:relative;width:464px;height:464px;overflow:hidden;background:#1d1d1d}
+.card .im{position:absolute;inset:0;background:center/cover no-repeat;display:grid;place-items:center;color:rgba(224,224,224,.5);font-size:25px;line-height:1.5;text-align:center;white-space:pre-line;transition:transform .5s cubic-bezier(.2,.7,.2,1)}
+.card .im.on::after{content:"";position:absolute;inset:0;background:rgba(16,16,16,.1)}
+.card:hover .im.on{transform:scale(1.2)}
+.card .cl{position:absolute;left:204px;top:204px;width:56px;height:56px;border-radius:12px;background:center/contain no-repeat;opacity:0;transition:opacity .3s}
+.card:hover .cl{opacity:1}
+.card .ct{position:absolute;left:8px;top:8px;right:8px;display:flex;flex-wrap:wrap;gap:8px}
+.card .ct span{padding:8px 16px;border-radius:999px;background:rgba(255,255,255,.24);backdrop-filter:blur(8px);font:16px/24px Inter,sans-serif;color:#f3f3f3}
+.card .cb{display:flex;gap:16px;padding:16px 4px;align-items:flex-start}
+.card h3{flex:1;min-width:0;margin:0;font-size:20px;font-weight:500;line-height:30px;letter-spacing:-.6px;color:#e0e0e0;word-break:keep-all;overflow-wrap:anywhere}
+.card .cc{flex:none;max-width:50%;font:16px/19.2px Inter,sans-serif;color:#7a7a7a}
+@media(prefers-reduced-motion:reduce){.card .im,.card .cl{transition:none}}
+.serp{padding:28px 24px 32px}
+.serp .u{font-size:14px;color:#9aa0a6}
+.serp .t{font-size:20px;line-height:1.35;color:#8ab4f8;margin:4px 0 6px}
+.serp .d{font-size:14.5px;color:#bdc1c6;line-height:1.55}
+/* 대화상자 */
+/* 전체 미리보기: 조립된 상세 페이지 전체 */
+.fp{position:fixed;inset:0;z-index:50;background:#000;display:none;flex-direction:column}
+.fp.on{display:flex}
+body.fpon{overflow:hidden}
+.fp-bar{display:flex;flex-wrap:wrap;align-items:center;gap:10px 14px;padding:10px 20px;background:#141414;border-bottom:1px solid var(--line2)}
+.fp-bar b{font-size:16px;font-weight:600;margin-right:auto}
+.fp-bar small{font-size:12.5px;color:var(--faint)}
+.fp-sc{flex:1;overflow:auto;overscroll-behavior:contain}
+.fp-wrap{position:relative;margin:0 auto;overflow:hidden}
+.fp-page{position:absolute;left:0;top:0;transform-origin:0 0;background:#101010;color:#E0E0E0;font-family:"IBM Plex Sans KR",sans-serif;container-type:inline-size;font-size:16px;line-height:1.5}
+.fp-hd{display:grid;grid-template-columns:1fr 3fr;padding:160px 24px 140px}
+.fp-hd .ml{font:16px/1.7 "Geist Mono",monospace;color:#7a7a7a}
+.fp-hd .mv{font-size:22px;line-height:1.7;color:rgba(224,224,224,.87);margin-bottom:26px;white-space:pre-line}
+.fp-hd .tags{display:flex;flex-wrap:wrap;gap:16px;font:14px/1.7 "Geist Mono",monospace;color:#7a7a7a;margin-bottom:24px}
+.fp-hd h1{margin:0 0 24px;font-size:64px;line-height:1.1;font-weight:500;white-space:pre-line;letter-spacing:-.01em}
+.fp-hd p{margin:0;font-size:clamp(16px,1.146cqw,22px);line-height:1.7;color:rgba(224,224,224,.87);white-space:pre-line}
+.fp-hero{background:#1d1d1d}
+.fp-hero img{display:block;width:100%;height:auto}
+.fp-hero .ph{height:900px;display:grid;place-items:center;color:rgba(224,224,224,.4);font-size:32px;text-align:center;white-space:pre-line}
+.fp-body{width:min(1440px,calc(100% - 32px));margin:0 auto;padding-bottom:120px}
+.fp-body .ub-full{width:var(--pw)!important;margin-left:calc((100% - var(--pw)) / 2)}
+.fp-end{border-top:1px solid rgba(224,224,224,.12);padding:40px max(16px,calc((100% - 1440px) / 2)) 60px;font:14px "Geist Mono",monospace;color:#7a7a7a}
+@container (min-width:1800px){.fp-hd{grid-template-columns:1fr 2fr;padding-left:240px;padding-right:240px}.fp-hero img,.fp-hero .ph{height:900px;object-fit:cover}}
+@container (max-width:760px){.fp-end{padding:32px 16px 48px}.fp-hd{grid-template-columns:1fr;padding:96px 16px 56px}.fp-hd h1{font-size:36px}.fp-hd>div:first-child{order:2;display:grid;grid-template-columns:1fr auto;gap:28px 16px;margin-top:40px}.fp-hd .ml{font:18px/1.5 "IBM Plex Sans KR",sans-serif}.fp-hd .mv{margin:0;font-size:18px;line-height:1.5}.fp-hd .tags{margin:0 0 20px}.fp-hero .ph{height:420px;font-size:20px}}
+dialog{background:var(--panel);color:var(--ink);border:1px solid var(--line2);border-radius:16px;padding:0;max-width:640px;width:calc(100% - 32px)}
+dialog::backdrop{background:rgba(0,0,0,.6)}
+.bx{padding:22px}
+.bx h2{margin:0 0 10px;font-size:19px}
+.bx p,.bx li{font-size:14.5px;color:var(--dim)}
+.bx ol{padding-left:20px;margin:10px 0 16px}
+.bx li{margin-bottom:6px}
+.bx li b{color:var(--ink);font-weight:500}
+.acts{display:flex;flex-wrap:wrap;gap:8px;justify-content:flex-end;margin-top:16px}
+/* 처음 화면 */
+button.brand{background:none;border:0;padding:4px 0;text-align:left;cursor:pointer;color:var(--ink)}
+button.brand:focus-visible{outline:2px solid var(--blue2);outline-offset:3px;border-radius:6px}
+.crumb{font-size:14px;color:var(--dim);white-space:nowrap;overflow:hidden;text-overflow:ellipsis;max-width:42vw;padding-left:12px;border-left:1px solid var(--line)}
+body.v-home .top{display:none}
+body:not(.v-body) .ins,body:not(.v-body) #pvBtn{display:none}
+body.v-home .rows{min-height:100vh;display:grid;place-items:center;padding:40px 20px}
+body.v-setup .rows{padding-bottom:48px}
+.home{width:min(720px,100%);text-align:center}
+.home .eb{font:13px "Geist Mono",monospace;color:var(--faint);letter-spacing:.08em}
+.home h1{margin:12px 0;font-size:clamp(32px,5vw,52px);font-weight:500;line-height:1.15;letter-spacing:-.01em}
+.home .lead{margin:0 auto 36px;max-width:520px;color:var(--dim)}
+.home .lead{word-break:keep-all;text-wrap:balance}.home .lead b{color:var(--ink);font-weight:500}
+.hacts{display:grid;grid-template-columns:1fr 1fr;gap:14px}
+.hb{display:flex;flex-direction:column;align-items:flex-start;gap:6px;text-align:left;padding:24px 24px 22px;min-height:156px;border-radius:20px;border:1px solid rgba(224,224,224,.14);background:var(--card);cursor:pointer;color:var(--ink);transition:transform .14s cubic-bezier(.2,.8,.2,1),border-color .15s}
+.hb:hover:not(:disabled){border-color:rgba(224,224,224,.4)}
+.hb:active:not(:disabled){transform:scale(.97)}
+.hb:disabled{opacity:.5;cursor:default}
+.hb b{font-size:22px;font-weight:600}
+.hb span{font-size:14px;color:var(--dim)}
+.hb .ar{margin-top:auto;font-size:22px;line-height:1;color:inherit}
+.hb.pri{background:var(--blue);border-color:var(--blue);color:#fff}
+.hb.pri span{color:rgba(255,255,255,.82)}
+.hb.pri:hover{border-color:#5B78FF}
+.hfoot{margin-top:22px;font-size:13.5px;color:var(--faint);display:flex;flex-wrap:wrap;gap:4px 12px;justify-content:center;align-items:center}
+.lnk{background:none;border:0;padding:8px 2px;color:var(--blue2);cursor:pointer;text-decoration:underline;text-underline-offset:3px;font-size:13.5px;display:inline-flex;align-items:center;gap:6px}
+.hlist{text-align:left}
+.hlist-h{display:flex;align-items:center;flex-wrap:wrap;gap:10px;margin-bottom:14px}
+.hlist-h h2{margin:0 auto 0 0;font-size:22px;font-weight:600}
+.hl{display:grid;gap:8px;max-height:min(62vh,600px);overflow:auto;padding:3px}
+.hi{display:grid;grid-template-columns:1fr auto;gap:4px 12px;align-items:center;width:100%;text-align:left;padding:16px 18px;border-radius:14px;border:1px solid rgba(224,224,224,.12);background:var(--card);cursor:pointer;color:var(--ink);transition:border-color .15s,transform .12s}
+.hrow{display:flex;align-items:center;gap:8px}
+.hrow .hi{flex:1}
+.hrow .hx{width:44px;height:44px;border-radius:12px;color:var(--faint)}
+.hrow .hx:hover{color:#FF8A80;border-color:rgba(255,138,128,.5)}
+.hdr{text-align:left;margin-top:26px;padding:16px;border-radius:18px;border:1px solid rgba(242,179,91,.4);background:rgba(242,179,91,.06)}
+.hdr h2{margin:0 0 2px;font-size:16px;font-weight:600}.hdr>p{margin:0 0 12px;font-size:13.5px;color:var(--dim)}
+.hdr .hl{max-height:260px}.hd1{display:flex;flex-wrap:wrap;align-items:center;gap:8px;padding:10px 10px 10px 14px;border-radius:12px;background:var(--card);border:1px solid var(--line)}.hd1 div{flex:1 1 200px}.hd1 b{display:block;font-size:15.5px;font-weight:500}.hd1 small{font-size:13px;color:var(--dim)}
+.hrow.ask{padding:14px 14px 14px 18px;border-radius:14px;border:1px solid rgba(255,138,128,.45);background:rgba(255,138,128,.07);flex-wrap:wrap}
+.hq{flex:1 1 220px}.hq b{display:block;font-size:16.5px;font-weight:500}.hq small{font-size:13px;color:var(--dim)}
+.btn.dng{background:#C62828;border-color:#C62828;color:#fff}
+.herr{color:var(--warn);font-size:13.5px;margin:0 0 10px}
+.hi:hover{border-color:rgba(224,224,224,.36)}
+.hi:active{transform:scale(.985)}
+.hi b{font-size:16.5px;font-weight:500}
+.hi small{font-size:13px;color:var(--faint)}
+.hi .st{grid-row:1/3;grid-column:2;font-size:12.5px;padding:4px 10px;border-radius:999px;border:1px solid var(--line2);color:var(--dim)}
+.hi .st.ready{border-color:var(--blue2);color:#c9d3ff}.hi .st.done{border-color:rgba(127,210,155,.5);color:var(--ok)}
+.hi .lc{color:var(--warn)}
+.hb:focus-visible,.hi:focus-visible,.stp:focus-visible,.lnk:focus-visible{outline:2px solid var(--blue2);outline-offset:3px}
+/* 기본 정보 3단계 */
+.steps{list-style:none;display:flex;gap:8px;margin:14px 0 16px;padding:0;flex-wrap:wrap}
+.steps li{flex:1 1 170px}
+.stp{width:100%;display:flex;align-items:center;gap:10px;padding:12px 14px;border-radius:14px;border:1px solid var(--line);background:none;color:var(--faint);text-align:left;cursor:pointer;font-size:14.5px;transition:border-color .15s,background-color .15s}
+.stp:hover:not(:disabled){border-color:var(--line2)}
+.stp:disabled{cursor:default}
+.stp i{font:normal 13px "Geist Mono",monospace;width:28px;height:28px;border-radius:50%;display:inline-grid;place-items:center;border:1px solid var(--line2);flex:none}
+.stp small{display:block;font-size:12px;color:var(--faint)}
+.stp.done{color:var(--dim)}.stp.done i{background:rgba(127,210,155,.14);border-color:rgba(127,210,155,.5);color:var(--ok)}
+.stp.cur{color:var(--ink);border-color:rgba(91,120,255,.6);background:rgba(0,41,210,.14)}.stp.cur i{background:var(--blue);border-color:var(--blue);color:#fff}
+.wz-foot{position:sticky;bottom:16px;z-index:20;display:flex;align-items:center;gap:10px;flex-wrap:wrap;padding:12px 12px 12px 16px;border-radius:18px;background:rgba(26,26,26,.94);backdrop-filter:blur(8px);border:1px solid rgba(224,224,224,.14);box-shadow:0 14px 40px rgba(0,0,0,.45)}
+.wz-miss{margin-right:auto;font-size:14px;color:var(--dim)}
+.wz-miss.bad{color:var(--warn)}.wz-miss.ok{color:var(--ok)}
+.f.bad>.lab,.f.bad>.lab .req{color:var(--warn)}
+.f.bad input,.f.bad select,.f.bad textarea,.f.bad .drop{border-color:var(--warn)!important}
+.f.bad .chip span{border-color:var(--warn)}
+/* 본문 화면 맨 위: 기본 정보 한 줄 (펼치면 전체) */
+.row.head{background:var(--card);margin-bottom:14px}
+.row.head:not(.open){grid-template-columns:minmax(0,1fr);padding:10px 12px;border-radius:16px}
+.row.head:not(.open)>.pv{display:none}
+.hs{display:flex;align-items:center;gap:8px 14px}
+.hs .ths{flex:none;align-items:center;gap:6px}
+.hs-t{flex:1;min-width:0}.hs-t b{display:block;font-size:16px;font-weight:600;line-height:1.35;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.hs-t small{display:block;font-size:13px;color:var(--dim);overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.hs-b{display:flex;gap:8px;flex:none}
+.hs .th2{width:84px;height:40px;font-size:11px}.hs .th2.v{width:32px;height:40px}
+.row.head.open .hs{margin-bottom:18px}.row.head.open .hs .ths,.row.head.open .hs-t small{display:none}
+/* 섹션 머리줄: 칸이 좁으면 '남은 칸·예시 보기'를 둘째 줄로 */
+.row .fm{container-type:inline-size}
+@container (max-width:600px){.rh:has(.grip){flex-wrap:wrap;margin-bottom:12px}.rh:has(.grip) h2{margin-right:auto}.rh:has(.grip)::before{content:"";order:4;flex-basis:100%;height:0}.rh .left{order:5}.rh .ex{order:6}}
+@container (max-width:400px){.rh:has(.grip) .ic{order:7}.rh:has(.grip)::before{margin-top:-6px}}
+.grip{flex:none;width:28px;height:36px;margin-left:-8px;border-radius:8px;cursor:grab;display:grid;place-items:center;touch-action:none;color:var(--dim);user-select:none;-webkit-user-select:none}
+.grip::before{content:"";width:10px;height:18px;background:radial-gradient(circle,currentColor 1.6px,transparent 1.8px) 0 0/5px 6px}
+.grip:hover{background:var(--field);color:var(--ink)}
+.left{margin-right:auto;font-size:13px;color:var(--warn);white-space:nowrap}.left.ok{color:var(--ok)}
+/* 끌어서 순서 바꾸는 동안: 섹션을 머리줄만 남겨 한눈에 */
+body.sorting .row.body{grid-template-columns:minmax(0,1fr);padding:8px 14px;margin-bottom:8px;border-radius:14px}
+body.sorting .row.body .fm>*:not(.rh),body.sorting .row>.pv,body.sorting .rh .btn,body.sorting .rh .ic{display:none!important}
+body.sorting .row.body .rh{margin:0;flex-wrap:nowrap}body.sorting .row.body .rh h2{margin-right:0;flex:none}body.sorting .row.body .rh .sort-t{flex:1}
+body.sorting .finish,body.sorting .row[data-row=meta] .fm>*:not(.rh){display:none}body.sorting .row[data-row=meta]{padding-top:12px;padding-bottom:12px;opacity:.5}body.sorting .row[data-row=meta] .rh{margin:0}
+.row.src{opacity:.35;border-style:dashed;border-color:var(--blue2)}
+.dragpiece .mv{display:flex;align-items:center;gap:10px;padding:10px 18px 10px 12px;border-radius:14px;border:1px solid;font-size:15px;font-weight:500;white-space:nowrap}
+.dragpiece .mv .no{font:13px "Geist Mono",monospace;color:#fff;background:var(--blue);border-radius:999px;min-width:34px;height:26px;display:inline-grid;place-items:center;padding:0 8px}
+.dragpiece .mv small{max-width:240px;overflow:hidden;text-overflow:ellipsis;color:var(--dim);font-weight:400;font-size:13.5px}
+.sort-t{display:none;font-size:13.5px;color:var(--dim);overflow:hidden;text-overflow:ellipsis;white-space:nowrap}body.sorting .sort-t{display:block}
+/* 남은 칸 */
+.need{min-height:44px;padding:0 14px;border-radius:999px;border:1px solid rgba(242,179,91,.5);background:rgba(242,179,91,.1);color:#FFD08A;font-size:14.5px;white-space:nowrap;cursor:pointer;display:inline-flex;align-items:center;gap:6px}
+.need b{font-weight:600;font-size:16px}
+.need:hover{border-color:var(--warn)}.need.ok{border-color:rgba(127,210,155,.45);background:rgba(127,210,155,.1);color:var(--ok)}
+.need:focus-visible{outline:2px solid var(--blue2);outline-offset:2px}
+body:not(.v-body) .need,body:not(.v-body) #doneBtn{display:none}
+.nl{display:grid;gap:8px;max-height:min(46vh,420px);overflow:auto;margin:14px -4px 0;padding:4px}
+.nl button{display:grid;grid-template-columns:1fr auto;gap:2px 12px;align-items:center;text-align:left;padding:12px 14px;border-radius:12px;border:1px solid var(--line);background:var(--panel2);cursor:pointer;color:var(--ink)}
+.nl button:hover{border-color:var(--blue2)}.nl button:focus-visible{outline:2px solid var(--blue2);outline-offset:2px}
+.nl b{font-size:15px;font-weight:500}.nl small{font-size:13.5px;color:var(--warn);grid-column:1}.nl i{grid-row:1/3;grid-column:2;font-style:normal;font-size:13.5px;color:#b9c6ff}
+.finish{display:flex;flex-wrap:wrap;align-items:center;gap:12px 16px;padding:20px 24px;border-radius:20px;border:1px solid rgba(224,224,224,.14);background:var(--card)}
+.finish p{margin:0;flex:1 1 260px;font-size:15px}.finish small{display:block;font-size:13.5px;color:var(--dim)}
+/* 도식 글자가 예시 그대로일 때 */
+.asis{display:flex;flex-wrap:wrap;align-items:center;gap:6px 12px;margin-top:10px;padding:8px 8px 8px 12px;border-radius:10px;background:rgba(242,179,91,.1);border:1px solid rgba(242,179,91,.35);font-size:13.5px;color:#FFD08A}
+.asis span{flex:1 1 180px}
+/* 올리는 중·실패 */
+.mi.up{display:flex;align-items:center;gap:10px;font-size:13.5px}.mi.up .mi-n small{color:var(--dim)}
+.mi.up.err{border-color:rgba(242,179,91,.55)}.mi.up.err small{color:var(--warn);white-space:normal}
+.spin{width:22px;height:22px;border-radius:50%;border:2.5px solid var(--line2);border-top-color:var(--blue2);flex:none;animation:spin .8s linear infinite}
+@keyframes spin{to{transform:rotate(1turn)}}
+/* 예시 보기 */
+#exDlg{max-width:1120px}
+#exDlg .exb{padding:20px 22px 22px}
+.exh{display:flex;align-items:center;gap:12px;margin-bottom:14px}.exh h2{margin:0;font-size:19px}.exh p{margin:0 auto 0 0;font-size:14px;color:var(--dim)}
+#exSc{max-height:calc(100vh - 170px);overflow:auto;border-radius:10px}
+.kv{display:grid;grid-template-columns:104px minmax(0,1fr);gap:9px 14px;font-size:14.5px;margin:0}
+.kv dt{color:var(--faint)}
+.kv dd{margin:0;white-space:pre-line}
+.kv .clamp{display:-webkit-box;-webkit-line-clamp:3;-webkit-box-orient:vertical;overflow:hidden}
+.ths{display:flex;gap:10px;align-items:flex-end}
+.th2{width:128px;height:60px;border-radius:8px;background:#1d1d1d center/cover no-repeat;display:grid;place-items:center;font-size:12px;color:var(--faint);outline:1px solid var(--line)}
+.th2.v{width:52px;height:64px}
+@media(max-width:640px){.hacts{grid-template-columns:1fr}.hb{min-height:120px}.crumb{display:none}.steps{flex-wrap:nowrap;overflow-x:auto;margin:10px -10px 12px;padding:0 10px 2px;scrollbar-width:none}.steps li{flex:0 0 auto}.stp{padding:8px 12px 8px 8px;gap:8px;white-space:nowrap}.stp small{display:none}.wz-foot{display:grid;grid-template-columns:auto 1fr;gap:8px;padding:10px;bottom:10px}.wz-miss{grid-column:1/-1;grid-row:1;font-size:13px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;margin:0 4px}.wz-foot .btn.pri{justify-self:end}}
+/* 1320 이하: 내용은 그대로 100%, 메뉴는 그 위에 떠서 열림 */
+@media(max-width:1320px){
+body.v-body .lnb{position:fixed;left:16px;top:calc(var(--hh) + 12px);bottom:16px;height:auto;z-index:28;border:1px solid rgba(224,224,224,.18);border-radius:20px;box-shadow:0 24px 70px rgba(0,0,0,.65);transition:transform var(--slide),opacity .2s,visibility 0s}
+.lnb-in{width:100%;border:0}
+body.lnbmin .lnb,body.lnbaway .lnb{width:var(--lw);transform:translateX(calc(-100% - 24px));opacity:0}
+body.lnbmin .lnb{visibility:hidden;transition:transform var(--slide),opacity .3s,visibility 0s .34s}
+#lnbMin{display:inline-grid}
+}
+@media(min-width:641px){.top .in{flex-wrap:nowrap}.top .in>*{flex-shrink:0}.top .in>.crumb{flex:0 8 auto;min-width:0}.top .in>.grow{flex:1 1 0;min-width:0}.top .in>.save{flex:0 1 auto;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.rh h2{flex:0 1 auto;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}}
+@media(max-width:900px){.crumb{display:none}}
+@media(max-width:1000px){.row{grid-template-columns:minmax(0,1fr)}.row>.pv{position:static;max-height:none}}
+@media(max-width:640px){.lnb-tg{display:none}body.v-body.lnbmin .lnb-open{display:inline-flex}body.v-body .lnb{left:10px;top:10px;bottom:10px;z-index:40;width:min(300px,calc(100vw - 20px))}}
+@media(max-width:900px){kbd{display:none}.top .btn,.need{padding:0 12px}}
+@media(max-width:640px){.top .in{padding:6px 10px 8px;gap:6px}.top .grow{display:none}.brand{font-size:0;margin:0}.brand small{font-size:14px;color:var(--ink);padding:8px 0}.top .save{flex:1 1 0;min-width:0;overflow:hidden;text-overflow:ellipsis;text-align:right}body.v-body .brand{order:1}body.v-body .save{order:2;flex:1 1 calc(100% - 110px)}.top .need{order:3;flex:1 0 auto;justify-content:center}.top #pvBtn{order:4}.top #saveBtn{order:5}.top #doneBtn{order:6}.top .btn,.need{min-height:40px;font-size:14px}.need b{font-size:15px}
+.rows{padding:10px 10px 90px}.row{padding:16px 14px 20px;border-radius:16px}.rh{flex-wrap:wrap}.rh h2{font-size:18px}.hs{flex-wrap:wrap}.hs .hs-t{flex:1 1 180px}.hs-b{flex:1 1 100%}.finish{padding:16px}}
+@media(prefers-reduced-motion:reduce){*{scroll-behavior:auto!important;transition:none!important}.ins.on .ins-c{animation:none}}
+
+/* ================= 저널 전용 ================= */
+b,strong{font-weight:600}
+.fp-body,.b1440{--bl:37.4px}
+/* 글 편집 칸 */
+.edw{border:1px solid rgba(224,224,224,.14);border-radius:12px;background:var(--field)}
+.edw:focus-within{border-color:var(--blue2);box-shadow:0 0 0 3px rgba(91,120,255,.25)}
+.f.bad .edw{border-color:var(--warn)}
+.edt{position:sticky;top:var(--hh);z-index:5;display:flex;flex-wrap:wrap;gap:4px;padding:6px;border-bottom:1px solid var(--line);background:#2b2b2b;border-radius:12px 12px 0 0}
+.edb{min-height:36px;padding:0 12px;border-radius:8px;border:0;background:none;font-size:14px;cursor:pointer;color:var(--ink)}
+.edb:hover{background:rgba(224,224,224,.1)}.edb[aria-pressed=true]{background:var(--ink);color:#101010}
+.edb:focus-visible{outline:2px solid var(--blue2);outline-offset:1px}
+.edb.mg{margin-left:auto;color:var(--dim)}
+.edl{display:flex;gap:6px;flex-wrap:wrap;padding:8px;border-bottom:1px solid var(--line)}.edl[hidden]{display:none}
+.edl input{flex:1 1 200px;padding:8px 10px;font-size:14px;background:var(--inset)}
+.ed{position:relative;min-height:180px;padding:14px 16px 18px;outline:none;font-size:16px;line-height:1.7;overflow-wrap:anywhere;word-break:keep-all}
+.ed:not(.mt){min-height:92px}
+.ed>*:first-child{margin-top:0}
+.ed p,.ed div{margin:0 0 .7em}.ed h3,.ed h1,.ed h2,.ed h4{margin:1.3em 0 .5em;font-size:19px;font-weight:600;line-height:1.4}
+.ed ul,.ed ol{margin:0 0 .7em;padding-left:22px}.ed li p{margin:0}.ed a{text-decoration:underline;text-underline-offset:3px}
+.ed.mt::before{content:attr(data-ph);position:absolute;left:16px;right:16px;top:14px;white-space:pre-line;color:rgba(224,224,224,.5);pointer-events:none}
+.cas{display:grid;gap:14px;grid-template-columns:repeat(auto-fit,minmax(260px,1fr))}
+.cas>div{padding:14px;border-radius:14px;border:1px solid var(--line);background:rgba(16,16,16,.35)}
+.cas h3{margin:0 0 10px;font-size:14.5px;font-weight:600;color:var(--dim)}
+.cas .fg input{flex-basis:140px}
+details.mob{margin-top:14px}details.mob summary{cursor:pointer;font-size:14px;color:var(--dim)}details.mob>div{margin-top:10px}
+/* 미리보기: 사이트 실제 값(1440 기준) */
+.jt{font-size:22px;line-height:1.7;letter-spacing:-.66px;color:rgba(224,224,224,.87);overflow-wrap:anywhere}
+.jt,.jc,.jk,.jq,.js,.jn,.jh h1,.jh p{word-break:normal}
+.jt p{margin:16px 0 0}.jt h3{margin:40px 0 0;font-size:40px;line-height:1.3;font-weight:500;letter-spacing:-2px;color:#E0E0E0}
+.jt>*:first-child{margin-top:0}.jt ul,.jt ol{margin:0;padding:0;list-style-position:outside}.jt li{margin-left:26.4px}.jt p+ul,.jt p+ol{margin-top:16px}
+.jt a{color:#E0E0E0;text-decoration:none}.jt strong{font-weight:700}
+.jt .empty,.je{color:rgba(224,224,224,.35)}
+.jf{margin:0;display:flex;flex-direction:column;gap:16px}.jf img{display:block;width:100%;height:auto}.jf .jm{display:none}
+.jcap{font:14px/1.4 "Geist Mono",monospace;color:#7a7a7a}
+.jp{display:grid;grid-template-columns:1fr 1fr;gap:16px}.jp>div{aspect-ratio:1.3333}.jp.nc{margin-bottom:16px}.jc>div>.ci{aspect-ratio:1.315;border-radius:16px}
+.jx{background:#1d1d1d center/cover no-repeat;display:grid;place-items:center;text-align:center;font-size:24px;line-height:1.5;letter-spacing:0;color:rgba(224,224,224,.45);white-space:pre-line;overflow:hidden}
+.jc{display:grid;grid-template-columns:1fr 1fr;gap:24px}
+.jc b{display:block;margin-top:16px;font-size:17px;line-height:1.5;font-weight:700;color:#E0E0E0}.jc p{margin:6px 0 0;font-size:15px;line-height:1.6;color:#E0E0E0;white-space:pre-line}.jc small{display:block;margin-top:6px;font-size:13px;line-height:1.5;color:#8f8f8f}
+.jk{padding:40px 0}.jk div{font-size:22px;line-height:1.7;letter-spacing:-.66px}.jk p{margin:20px 0 0;font-size:20px;line-height:1.5;letter-spacing:-.6px;white-space:pre-line}
+.jq{display:grid;gap:40px}.jq.two{grid-template-columns:1fr 1fr}.jq>div{padding:8px 0 8px 30px;border-left:2px solid rgba(224,224,224,.87)}.jq.two>div{padding-left:22px}
+.jq .hd1x{display:flex;align-items:center;gap:14px;margin-bottom:20px}.jq .av{width:56px;height:56px;border-radius:50%;flex:none;background:#1d1d1d center/cover no-repeat}.jq.two .av{width:52px;height:52px}
+.jq .nm{font:14px/1 "Geist Mono",monospace;color:#E0E0E0}.jq .rl{margin-top:6px;font:14px/1.3 "Geist Mono",monospace;color:#7a7a7a}
+.jq p{margin:0;font-size:24px;line-height:1.3;letter-spacing:-1.2px;white-space:pre-line}
+.js{display:grid;grid-template-columns:repeat(3,1fr);border-top:1px solid rgba(255,255,255,.16)}.js>div{padding:32px 24px 32px 0}.js b{display:block;font-size:48px;font-weight:400;line-height:1.2;letter-spacing:-1.44px}.js span{display:block;margin-top:12px;font:14px/1.4 "Geist Mono",monospace;color:#7a7a7a}
+.jn{display:flex;gap:14px;padding-top:48px;font-size:52px;font-weight:600;line-height:1.25;letter-spacing:-2.08px}
+.jh{padding:128px 24px 0}.jh .d{font-size:22px;line-height:1.7;letter-spacing:-.66px;color:rgba(224,224,224,.87)}.jh h1{margin:32px 0 0;font-size:64px;line-height:1.1;font-weight:500;letter-spacing:-1.92px}.jh p{margin:96px 0 0;font-size:22px;line-height:1.7;letter-spacing:-.66px;color:rgba(224,224,224,.87);white-space:pre-line}
+.jh.crop{padding:64px 24px 72px}.jh.crop p{margin-top:56px}
+/* Journal 목록: 실제 사이트 1440 화면 */
+.jl{padding:56px 16px 40px}.jl .r{position:relative;display:grid;grid-template-columns:204px 1fr 200px;align-items:center;height:126px;padding:0 24px;border-top:1px solid rgba(224,224,224,.3)}
+.jl .r:last-child{border-bottom:1px solid rgba(224,224,224,.3)}
+.jl .c{font:16px/1 "Geist Mono",monospace}.jl .t{font-size:20px;line-height:1.5;font-weight:500;letter-spacing:-.6px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.jl .w{font-size:20px;font-weight:500;letter-spacing:-.6px;text-align:right;color:#7a7a7a}
+.jl .cap{position:absolute;left:24px;top:14px;font-size:18px;line-height:1;color:rgba(224,224,224,.4)}.jl .me .cap{color:#A9B8FF}.jl .me{background:rgba(91,120,255,.08)}
+.jl .r.hv{background:#000}.jl .cv{position:absolute;left:50%;top:50%;width:320px;height:200px;transform:translate(-50%,-50%);z-index:2;font-size:18px}
+.jlab{padding:20px 24px 0;font-size:22px;color:rgba(224,224,224,.5)}
+.jcov{display:flex;gap:40px;align-items:center;padding:24px 24px 48px}.jcov .sq{width:360px;height:360px;flex:none;font-size:22px}.jcov .ln{position:relative}.jcov .ln i{position:absolute;left:0;right:0;top:18.75%;bottom:18.75%;border:3px dashed #5B78FF}.jcov p{font-size:24px;line-height:1.6;color:rgba(224,224,224,.7);margin:0}
+/* 전체 미리보기 */
+.fp-body{width:min(1440px,calc(100% - 48px))}.fp-end{padding-left:max(24px,calc((100% - 1440px) / 2));padding-right:24px}
+.fp-page .jh{padding:128px 0 0;width:min(1440px,calc(100% - 48px));margin:0 auto 96px}
+@container (min-width:1800px){.fp-page .jh{padding-top:192px}}
+@container (max-width:760px){.fp-body{--bl:30.6px}.fp-body,.fp-page .jh{width:calc(100% - 32px)}.fp-page .jh{margin-bottom:104px}.jh .d,.jh p,.jk div{font-size:18px;letter-spacing:-.54px}.jh h1{font-size:36px;letter-spacing:-1.08px}.jh p{margin-top:24px}
+.jt{font-size:18px;letter-spacing:-.54px}.jt h3{font-size:20px;letter-spacing:-1px}.jt li{margin-left:21.6px}
+.jp,.jc,.jq.two{grid-template-columns:1fr}.jx{font-size:17px}.js{grid-template-columns:1fr}.jn{font-size:26px;letter-spacing:-1.04px}
+.jf .jd{display:none}.jf .jm{display:block;max-width:480px;margin:0 auto}}
+
+</style>
+</head>
+<body>
+<header class="top" id="top"><div class="in">
+  <button class="lnb-tg" id="lnbTg" type="button" aria-controls="lnb" aria-expanded="true" title="왼쪽 메뉴 여닫기"><svg viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.5" aria-hidden="true"><rect x="2.5" y="3.5" width="15" height="13" rx="3"/><path d="M8 3.5v13"/><path class="p" stroke="none" d="M5.5 3.5H8v13H5.5a3 3 0 0 1-3-3v-7a3 3 0 0 1 3-3z"/></svg>섹션·도식</button>
+  <button class="brand" id="homeBtn" type="button" title="처음 화면으로 (지금까지 쓴 내용은 저장됩니다)">Journal 입력 폼<small>← 처음 화면</small></button>
+  <span class="crumb" id="crumb"></span>
+  <span class="grow"></span>
+  <span class="save" id="save" role="status" aria-live="polite"></span>
+  <button class="need" id="need" type="button"></button>
+  <button class="btn ghost" id="pvBtn" type="button" aria-haspopup="dialog">미리보기</button>
+  <button class="btn" id="saveBtn" type="button">저장 <kbd>⌘S</kbd></button>
+  <button class="btn pri" id="doneBtn" type="button" aria-haspopup="dialog">작성 완료</button>
+</div></header>
+<div class="shell">
+<aside class="lnb" id="lnb" aria-label="본문에 넣을 섹션과 도식"><div class="lnb-in">
+  <div class="lnb-h"><b>본문에 넣기</b><button class="ic" id="lnbMin" type="button" aria-label="메뉴 닫기" title="닫기">✕</button></div>
+  <p class="lnb-at" id="lnbAt"></p>
+  <div class="pkb" id="pkb" role="status" hidden><span id="pkT"></span><button class="btn sm" id="pkX" type="button">취소</button></div>
+  <div class="lnb-b" id="lnbB"><h3 id="lnbSh">섹션</h3><div class="ls" id="lnbS"></div><h3 id="lnbDh">도식<small>문단 사이나 이미지 칸에 놓기</small></h3><div class="dgt" id="lnbG" role="group" aria-label="도식 종류"></div><div class="ld2" id="lnbD"></div></div>
+</div></aside>
+<main class="rows" id="rows" aria-label="입력과 미리보기"></main>
+</div>
+<div class="dpv" id="dpv" aria-hidden="true"><div class="seg" data-vw="1440" data-fit="contain" data-pad="22"><div class="seg-in" id="dpvIn" style="width:1440px"></div></div><b id="dpvT"></b><small id="dpvU"></small><small class="go" id="dpvG"></small></div>
+<button class="btn pri lnb-open" id="lnbOpen" type="button" aria-controls="lnb">+ 섹션·도식 넣기</button>
+<div class="fp" id="fp" role="dialog" aria-modal="true" aria-labelledby="fpT">
+  <div class="fp-bar"><b id="fpT">미리보기 · 조립된 상세 페이지</b><small id="fpNote"></small>
+    <div class="tgs" role="group" aria-label="화면 폭" style="margin:0"><button class="tg" type="button" data-fw="1920" aria-pressed="true">데스크톱 1920</button><button class="tg" type="button" data-fw="1440" aria-pressed="false">노트북 1440</button><button class="tg" type="button" data-fw="390" aria-pressed="false">휴대폰 390</button></div>
+    <button class="btn" id="fpX" type="button">닫기 <kbd>Esc</kbd></button></div>
+  <div class="fp-sc" id="fpSc"><div class="fp-wrap" id="fpWrap"><div class="fp-page" id="fpPage"><div id="fpTop"></div><div class="fp-body" id="fpBody"></div><div class="fp-end">upleat.com/journal/<span id="fpSlug"></span></div></div></div></div>
+</div>
+<div class="toast" id="toast" role="status" hidden><span id="toastT"></span><button class="btn sm" id="toastUndo" type="button">되돌리기</button><span class="tbar" id="toastBar"></span></div>
+<div class="ins" id="ins" aria-hidden="true"><div class="ins-c"><span class="ins-p">+</span><span id="insT"></span></div></div>
+<dialog id="cfDlg" aria-labelledby="cfT"><div class="bx">
+  <h2 id="cfT">다른 곳에서 먼저 저장된 내용이 있습니다</h2>
+  <p>이 글이 <b id="cfWhen"></b>다른 곳에서 저장되었습니다. 어느 쪽을 남길지 골라 주세요. 고르지 않은 쪽의 바뀐 내용은 사라집니다.</p>
+  <div class="acts"><button class="btn" id="cfLoad" type="button">저장된 내용 불러오기</button><button class="btn pri" id="cfMine" type="button">이 화면 내용으로 덮어쓰기</button></div>
+</div></dialog>
+
+<dialog id="dnDlg" aria-labelledby="dnT"><div class="bx" id="dnBx"></div></dialog>
+<dialog id="exDlg" aria-labelledby="exT"><div class="exb"><div class="exh"><h2 id="exT"></h2><p id="exS"></p><button class="btn sm" id="exX" type="button">닫기</button></div><div id="exSc" tabindex="0" aria-label="예시 화면"><div class="seg" data-vw="1128"><div class="seg-in" style="width:1128px"><div class="b1440" id="exIn"></div></div></div></div></div></dialog>
+
+<script src="blocks.js"></script>
+<script>
+{
+/* ================= 설정 ================= */
+/* 저장 서버: Cloudflare Worker가 비공개 저장소 토큰을 갖고 대신 읽고 씀 (폼에는 토큰 없음). 로컬 시험은 ?api=http://localhost:8787 */
+const API = (q => /^http:\/\/(localhost|127\.0\.0\.1)(:\d+)?$/.test(q || '') ? q : 'https://upleat-work-api.dkdldb3144.workers.dev')(new URLSearchParams(location.search).get('api'))
+const UB = window.UB || null
+const STATUS = [['draft', '작성 중'], ['ready', '작성 완료'], ['done', '사이트 반영됨']]
+/* 글 종류마다 다른 것 (journal.parts.html이 이 구역들을 갈아 끼움) */
+const KD = { id: 'j', q: '?type=journal', dk: 'uplt-jf-drafts', noun: 'Journal 글', ga: '이', first: 'i_title', dg: 'image', dgName: '이미지 섹션',
+  home: ['UPLEAT · JOURNAL', '유플리트 저널', '<b>오늘 발견한 것을 글로 남겨 주세요.</b><br>써 둔 초안은 통째로 붙여 넣으면 됩니다.', '제목과 날짜부터 채웁니다'],
+  ex: '예시: 게시된 2027 트렌드 리포트 上 앞부분 · 저장하면 새 글이 됩니다', link: '<a class="lnk" href="./">Work 상세 쓰러 가기 →</a>',
+  name: f => f.title, meta: f => ({ category: f.category, date: f.date }), sub: d => [d.category || '구분 미입력', dot(d.date)].filter(Boolean).join(' · '), noName: '제목을 넣은 뒤 저장할 수 있습니다' }
+const SINGLE = ['cover']
+const CATS = [['Insight', '우리의 생각과 연구'], ['News', '언론 보도'], ['Notice', '공고']]
+const dot = d => d ? String(d).split('-').map(Number).join('. ') + '.' : ''
+const today = () => { const d = new Date(), p = n => String(n).padStart(2, '0'); return `${d.getFullYear()}-${p(d.getMonth() + 1)}-${p(d.getDate())}` }
+const BT = { text: { n: '글' }, image: { n: '이미지' }, pair: { n: '이미지 2장' }, cases: { n: '사례 2개' }, key: { n: '핵심 메시지' }, quote: { n: '인용' }, stats: { n: '숫자 3개' }, num: { n: '번호 제목' } }
+/* 도식: 용도별 묶음과 쉬운 이름 */
+const DGG = ['흐름', '비교', '구성·관계', '팀·운영']
+const DGN = {
+  DiagramProcess: [0, '단계별 타임라인', '진행 순서와 단계별 할 일'],
+  DiagramInputFlow: [0, '입력 → 과정 → 결과', '재료가 결과로 바뀌는 과정'],
+  DiagramStepFlow: [0, '세로 단계와 세 갈래', '차례로 내려오다 셋으로 나뉨'],
+  DiagramJourneyMap: [0, '채널 여정', '고객이 채널을 옮겨 다니는 길'],
+  DiagramTree: [0, '갈라지는 흐름', '하나에서 여럿으로 갈라짐'],
+  DiagramNumberCompare: [1, '숫자 비교', '전과 후, 숫자 두 개'],
+  DiagramShiftCompare: [1, 'A에서 B로 전환', '관점이 어떻게 바뀌었는지'],
+  DiagramOrbit: [2, '중심과 요소', '핵심 하나를 둘러싼 3~4가지'],
+  DiagramCircleRow: [2, '원으로 나열', '핵심 가치나 과제 3~5개'],
+  DiagramCapsuleFlow: [2, '여러 요소 → 한 결론', '항목들이 하나로 모임'],
+  DiagramPolygon: [2, '다섯 가지 요소', '꼭짓점마다 요소 하나'],
+  DiagramLayerStack: [2, '층 구조', '겹쳐 쌓인 3단과 설명'],
+  DiagramPillColumns: [2, '분류별 항목', '머리글 아래 항목 목록'],
+  DiagramRoleStack: [3, '역할별 업무', '누가 무엇을 맡는지'],
+  DiagramTriangleTeam: [3, '세 팀 협업', '팀 사이의 관계'],
+  DiagramSprintCircle: [3, '반복 운영 주기', '데일리·스프린트·회고'],
+}
+const dgn = n => DGN[n] || [2, DESC(DG[n]) || n, '']
+const DG = UB ? Object.fromEntries(UB.diagrams.map(d => [d.name, d])) : {}
+
+/* ================= 데이터 모양 ================= */
+const uid = () => Math.random().toString(36).slice(2, 9)
+const NEWROW = { person: () => ({ q: '', n: '', r: '', pic: [] }), case: () => ({ img: [], title: '', text: '', source: '' }), stat: () => ({ v: '', l: '' }) }
+const nb = t => ({ k: uid(), t, ...({
+  text: () => ({ html: '' }),
+  image: () => ({ media: [], mobile: [] }),
+  pair: () => ({ a: [], b: [], cap: '' }),
+  cases: () => ({ items: [NEWROW.case(), NEWROW.case()] }),
+  key: () => ({ text: '' }),
+  quote: () => ({ items: [NEWROW.person()] }),
+  stats: () => ({ items: [NEWROW.stat(), NEWROW.stat(), NEWROW.stat()] }),
+  num: () => ({ no: S.f.blocks.filter(b => b.t === 'num').length + 1 + '.', title: '' }),
+})[t]() })
+const blank = () => ({ category: 'Insight', title: '', date: today(), summary: '', press: '', pressUrl: '', author: '', cover: [], slug: '', metaTitle: '', metaDesc: '', memo: '', status: 'draft', blocks: [nb('text')] })
+const plain = h => String(h || '').replace(/<\/(p|h3|li)>|<br>/g, ' ').replace(/<[^>]+>/g, '').replace(/&nbsp;/g, ' ').replace(/&lt;/g, '<').replace(/&gt;/g, '>').replace(/&quot;/g, '"').replace(/&#39;/g, "'").replace(/&amp;/g, '&').replace(/\s+/g, ' ').trim()
+const blockSum = b => String(b.t === 'text' ? plain(b.html) : b.t === 'image' ? (b.media[0] ? b.media[0].cap || b.media[0].alt || (b.media[0].type === 'diagram' ? dgn(b.media[0].name)[1] : b.media[0].name) || '' : '') : b.t === 'pair' ? b.cap : b.t === 'cases' ? b.items.map(x => x.title).filter(Boolean).join(' / ') : b.t === 'quote' ? b.items[0]?.q : b.t === 'stats' ? b.items.map(x => x.v).filter(Boolean).join(' · ') : b.t === 'num' ? `${b.no} ${b.title}` : b.text || '')
+const arr = v => Array.isArray(v) ? v : []
+const norm = d => {
+  const b = blank(), f = { ...b, ...(d || {}) }; f.cover = arr(f.cover); f.blocks = (Array.isArray(f.blocks) ? f.blocks : b.blocks).filter(x => BT[x?.t])
+  f.blocks.forEach(x => {
+    x.k = x.k || uid()
+    if (x.t === 'text') x.html = cleanStr(x.html)
+    if (x.t === 'image') { x.media = arr(x.media); x.mobile = arr(x.mobile) }
+    if (x.t === 'pair') { x.a = arr(x.a); x.b = arr(x.b) }
+    if (x.t === 'cases') x.items = [0, 1].map(i => ({ ...NEWROW.case(), ...arr(x.items)[i] }))
+    if (x.t === 'quote') x.items = (arr(x.items).length ? x.items : [{}]).slice(0, 2).map(q => ({ ...NEWROW.person(), ...q }))
+    if (x.t === 'stats') x.items = [0, 1, 2].map(i => ({ ...NEWROW.stat(), ...arr(x.items)[i] }))
+  })
+  return f
+}
+/* 예시: upleat.com/journal/insight-20261214 에 게시된 실제 내용 (앞부분) */
+const EXAMPLE_DATA = {"category": "Insight", "title": "2027 트렌드 리포트 上", "date": "2026-12-14", "summary": "2027 트렌드 리포트 上편입니다. Part 1에서는 AI가 무엇이든 그럴듯하게 만들어 내는 지금, 사람이 했다는 증명과 무엇을 고를지 정하는 안목이 어떻게 경쟁력이 되는지 '인증의 시대'와 '안목 재능'으로 살펴봅니다. Part 2에서는 화면 밖으로 나와 몸과 목소리, 몸의 신호로 상호작용하는 AI와 먼저 말을 거는 능동적인 AI를 다룹니다. AI 고객과 Agent eXperience, 책임 공백을 다루는 Part 3은 下편에서 이어집니다.", "author": "", "cover": [{"type": "image", "src": "https://framerusercontent.com/images/ZtDjUmxjg2gaY70uGv1pNy6otjw.png?scale-down-to=1024", "name": "게시된 이미지", "alt": "", "cap": ""}], "slug": "", "blocks": [{"t": "text", "html": "<h3>2027을 앞둔 배경<\/h3>"}, {"t": "cases", "items": [{"img": [{"type": "image", "src": "https://framerusercontent.com/images/nRBQJtHfZ7uRjuSwlFMBznHBA.jpg?scale-down-to=1024", "name": "게시된 이미지", "alt": "", "cap": ""}], "title": "퀍(Quip) 칫솔 광고 · 2026.3", "text": "미니어처 세트를 짓고 입 모양 머리탈을 쓴 배우를 찍어 합성한 광고인데, 첫 반응은 ‘이거 AI네’, ‘왜 AI를 써요?’였습니다. 퀍은 ‘No AI, just us’라며 제작 과정을 따로 공개해야 했습니다.", "source": "출처: 모던 리테일(2026.4)"}, {"img": [{"type": "image", "src": "https://framerusercontent.com/images/NgNtR5vRt6oOBjpko3bO7sdORuU.jpg?scale-down-to=1024", "name": "게시된 이미지", "alt": "", "cap": ""}], "title": "링 ‘서치 파티’ · 2026.2", "text": "이웃집 카메라를 AI로 훑어 잃어버린 개를 찾는 기능을 슈퍼볼 광고로 알렸지만, 사람을 추적하는 데 쓰일 수 있다는 우려가 쏟아졌습니다. 며칠 뒤 링은 경찰 감시 업체 플록과의 제휴도 접었습니다.", "source": "출처: AP(2026.2), 더 레지스터(2026.2)"}]}, {"t": "text", "html": "<p>AI는 이제 업무를 넘어 우리의 일상까지 들어왔지만, 제도와 기술은 채 준비되지 않았습니다. 믿음은 따라오지 못했고, 여러 문제가 한꺼번에 불거졌습니다. 생성형 AI를 써 본 사람은 88%에 이르렀지만, AI가 내놓은 결과를 신뢰할 만하다고 답한 사람은 38%에 그쳤습니다(CJ메조미디어, 2026.5). 이러한 불신은 이제 ‘사람이 직접 했는가’를 묻는 데까지 왔습니다. 2026년엔 각종 창작 분야에서 ‘AI로 만든 것 아니냐’는 의심이 잇따랐고, 이제는 만든 사람이 AI를 쓰지 않았다는 걸 직접 증명해야 하는 상황이 됐습니다. 듀크대 연구(PNAS)에선 같은 일을 하고도 AI의 도움을 받았다고 밝힌 사람이 더 게으르고 덜 유능하다는 평가를 받았습니다. 이처럼 AI를 썼다는 이유만으로, 혹은 썼다는 의심만으로 깎아내리는 ‘AI 쉐이밍(AI shaming)’이라는 말까지 생겼습니다. 그 결과 AI 사용 사실을 밝히는 것조차 조심스러워하는 분위기가 여러 분야로 퍼졌습니다.<\/p>"}, {"t": "pair", "a": [{"type": "image", "src": "https://framerusercontent.com/images/iys3h0rCqXYnBy02qwTeHIKXPY.jpg?scale-down-to=1024", "name": "게시된 이미지", "alt": "", "cap": ""}], "b": [{"type": "image", "src": "https://framerusercontent.com/images/1GZg4HueQ7Jt0mWIJcgBqIosg.jpg?scale-down-to=1024", "name": "게시된 이미지", "alt": "", "cap": ""}], "cap": ""}, {"t": "text", "html": "<p>그 반작용으로 ‘사람’이 다시 주목받습니다. 2026년 옥스퍼드 사전은 AI로 찍어 낸 저품질 콘텐츠, 이른바 ‘AI 슬롭(AI slop)’으로 만든 선전물을 뜻하는 ‘슬로파간다(slopaganda)’를, 케임브리지 사전은 ‘human’을 올해의 단어로 골랐습니다. AI 슬롭이 넘쳐 날수록 ‘human-made(사람이 만든)’처럼 ‘human’을 붙인 말이 늘었기 때문입니다. UPLEAT 팀에서도 AI와 PPT를 만들 때 ‘일부러 오타를 넣어야 하느냐’는 말이 나올 정도입니다. 오타를 포함한 사람의 흔적이 곧 AI를 과하게 쓰지 않았다는 신뢰의 단서가 된 셈입니다.<\/p><p>하지만 AI도 그 사람다움을 빠르게 따라잡고 있습니다. Adobe Express 조사(2026.2)에선 소비자 88%가 어떤 목소리를 듣고 AI인지 궁금했던 적이 있다고 답했을 만큼, 이제는 보고 듣는 것만으로 사람과 AI를 가리기 어려워졌습니다. 그사이 AI는 사람 대신 판단하고 결제까지 하는 권한을 넘겨받아 화면 밖으로 나오고 있습니다. 2027년 전망 보고서들도 같은 곳을 가리킵니다. Euromonitor는 ‘신뢰·투명성·통제’를, Accenture는 ‘내 방식대로의 진보’와 ‘사람을 찾는 사람들’을, Forrester는 ‘통제의 추구와 그 위험’을 꼽았습니다. 이제 AI를 쓸 때의 기준은 AI가 얼마나 잘하느냐가 아니라, 사람이 어디까지 믿고 통제하고 이어 갈 수 있느냐입니다.<\/p>"}, {"t": "image", "media": [{"type": "image", "src": "https://framerusercontent.com/images/Qz630SIwzNGH70l4xGIg5I7FE.jpg?scale-down-to=1024", "name": "게시된 이미지", "alt": "2027 UI/UX 디자인 트렌드 구조: 세 파트, 일곱 가지 트렌드", "cap": ""}], "mobile": [{"type": "image", "src": "https://framerusercontent.com/images/BbJ7t5OlfKJiSqHRU0P1FduViA.jpg?scale-down-to=1024", "name": "게시된 이미지", "alt": "", "cap": ""}]}, {"t": "text", "html": "<p>이러한 트렌드 흐름에 맞춰 2027 트렌드 리포트를 세 파트, 일곱 가지 트렌드로 구성했습니다. Part 1은 사람의 가치, Part 2는 화면 밖으로 나온 AI, Part 3은 새롭게 고객이 된 AI를 다룹니다. 上편에서는 Part 1과 Part 2를, 下편에서는 Part 3과 마무리를 다룹니다.<\/p>"}, {"t": "image", "media": [{"type": "image", "src": "https://framerusercontent.com/images/oS5AcBi3Kmxm2BAACvSGGuZv3k4.jpg?scale-down-to=1024", "name": "게시된 이미지", "alt": "PART 1 또 다시 각광받는 인간의 가치", "cap": "이미지: AI 생성 (Figma AI)"}], "mobile": [{"type": "image", "src": "https://framerusercontent.com/images/A6uM6QO8N9YLKIyVhrhgHjyeC8c.jpg?scale-down-to=1024", "name": "게시된 이미지", "alt": "", "cap": ""}]}, {"t": "text", "html": "<h3>PART 1 · 또 다시 각광받는 인간의 가치<\/h3><p>AI가 무엇이든 그럴듯하게 만들어 내면서, 사람이 했다는 증명과 무엇을 고를지 정하는 안목이 경쟁력이 되어가고 있습니다. 이 파트에서는 ‘사람이 만들었다’를 증명하는 인증과 사람의 안목이 어떻게 달라지고 있는지 다루고, 사람의 가치가 어떤 방식으로 증명되고 쓰이는지 살펴봅니다.<\/p>"}, {"t": "num", "no": "1.", "title": "인증의 시대"}, {"t": "text", "html": "<h3>AI 표시를 넘어, 휴먼 마크까지<\/h3><p>핵심 키워드 : 휴먼 개런티드, 콘텐츠 크레덴셜(C2PA), 사람 서명(Signed-off-by)<\/p>"}, {"t": "image", "media": [{"type": "image", "src": "https://framerusercontent.com/images/OhedB2Dq4YOXgWKfrbl3f6d34G8.jpg?scale-down-to=1024", "name": "게시된 이미지", "alt": "휴먼 마크 예시 로고", "cap": ""}], "mobile": [{"type": "image", "src": "https://framerusercontent.com/images/EaV6cXF8o1w0egDhrBN5Bb1DA.jpg?scale-down-to=1024", "name": "게시된 이미지", "alt": "", "cap": ""}]}, {"t": "key", "text": "AI 표시를 넘어, 사람의 인증으로."}, {"t": "text", "html": "<p>2026년까지는 ‘AI를 썼다’고 밝히는 게 핵심이었다면, 2027년엔 ‘사람이 했다’는 걸 인증하고 어디까지 했는지 나눠 밝힙니다. 모두가 AI를 쓰는 지금, ‘AI 사용’ 표시만으로는 아무것도 가려낼 수 없기 때문입니다. Forrester는 2027년 브랜드 두 곳 중 한 곳이 사람이 만든 콘텐츠를 다시 최우선 과제로 삼고, 소비자 세 명 중 한 명은 출처를 증명하지 못하는 콘텐츠를 외면할 것이라고 내다봤습니다.<\/p>"}, {"t": "image", "media": [{"type": "image", "src": "https://framerusercontent.com/images/PmmGtXSfZ9BgWHYpQrFwjvTJ1lY.jpg?scale-down-to=1024", "name": "게시된 이미지", "alt": "AI 표시와 사람 인증의 흐름 2023–2027", "cap": ""}], "mobile": [{"type": "image", "src": "https://framerusercontent.com/images/ztwdHn1erAlJwRWGxwyBCbb5dzs.jpg?scale-down-to=1024", "name": "게시된 이미지", "alt": "", "cap": ""}]}, {"t": "text", "html": "<p><strong>인증과 서명이 표준화된 세상<\/strong><\/p><p>AI 표시는 이미 법이 됐습니다. 한국은 2026년 1월 AI 기본법으로 생성형 AI 결과물에 ‘AI 생성’ 표시를 의무화했고, EU는 6월 공식 AI 표시 아이콘을 내놓은 뒤 8월부터 투명성 의무를 시행했습니다.<\/p>"}, {"t": "image", "media": [{"type": "image", "src": "https://framerusercontent.com/images/RPKrnQCOlARYuZvptzA7RoM.jpg?scale-down-to=1024", "name": "게시된 이미지", "alt": "AI 생성·AI 보조·사람 작성 표시 체계", "cap": ""}], "mobile": [{"type": "image", "src": "https://framerusercontent.com/images/fvtI1BIyouAdhJ98ggM80XdqSjk.jpg?scale-down-to=1024", "name": "게시된 이미지", "alt": "", "cap": ""}]}, {"t": "text", "html": "<p><strong>휴먼 마크: 사람이 했음을 내세우는 프리미엄<\/strong><\/p><p>AI를 쓰는 게 당연해질수록 ‘AI 생성’ 표시는 변별력을 잃습니다. 그래서 기준이 ‘AI를 썼는가’에서 ‘사람이 무엇을 했고, 누가 책임지는가’로 옮겨가고 있습니다. ‘사람이 만들었다(휴먼 메이드)’, ‘사람이 보증한다(휴먼 개런티드)’처럼, 사람이 무엇을 했는지를 앞세우는 마크가 분야마다 생겨나고 있습니다.<\/p><h3>창작 분야의 휴먼 마크 검증 방식<\/h3><p>영화든 책이든, 창작 분야의 휴먼 마크는 거의 같은 과정을 밟습니다. 사람이 증거를 내고, 서약하고, 기관이 하나하나 확인한 뒤에야 마크가 붙습니다.<\/p>"}, {"t": "cases", "items": [{"img": [{"type": "image", "src": "https://framerusercontent.com/images/UJ6alc6upzzkUBrUhl5AfhSAus.jpg?scale-down-to=1024", "name": "게시된 이미지", "alt": "", "cap": ""}], "title": "휴먼 메이드 마크 · 영화·TV", "text": "", "source": "출처: 스퀴글리(2026.4), 세냘 뉴스(2026.4)"}, {"img": [{"type": "image", "src": "https://framerusercontent.com/images/4qxvgcg9UpqTyqXZK6duiQDkV0.jpg?scale-down-to=1024", "name": "게시된 이미지", "alt": "", "cap": ""}], "title": "프라우들리 휴먼 · 책·팟캐스트", "text": "", "source": "출처: BBC(2026.3), 애셔스트 퍼킨스 쿠이, 프라우들리 휴먼 인증서"}]}, {"t": "image", "media": [{"type": "image", "src": "https://framerusercontent.com/images/YGJWNYgx4sfeHN1ERLftPJ6nYE.jpg?scale-down-to=1024", "name": "게시된 이미지", "alt": "창작 휴먼 마크 5단계", "cap": ""}], "mobile": [{"type": "image", "src": "https://framerusercontent.com/images/z9i8k5ySZBE0VuxdXEa2TIYoN5o.jpg?scale-down-to=1024", "name": "게시된 이미지", "alt": "", "cap": ""}]}, {"t": "text", "html": "<p>문제는 모든 분야에 통하는 표준 규격이 없다는 점입니다. ‘AI 프리’나 ‘휴먼 메이드’를 정부가 정한 법적 정의도 없어, 개별 단체가 저마다 기준을 세워 라벨을 내고 있습니다. BBC가 확인한 곳만 8곳이 넘고, 법무법인 애셔스트 퍼킨스 쿠이는 기준이 제각각인 라벨이 늘수록 라벨 자체의 신뢰가 무너질 수 있다고 짚었습니다. 사람이 하나하나 검수하는 방식이라, 쏟아지는 콘텐츠를 다 따라잡기도 어렵습니다.<\/p><p><em>출처: BBC(2026.3), 애셔스트 퍼킨스 쿠이<\/em><\/p><h3>창작 분야를 넘어, IT업계에 도입되고 있는 디지털 ‘휴먼 마크’ 시스템<\/h3><p>사람이 했다는 것, 사람이라는 것을 증명하는 ‘인증’은 원래 기관이나 전문가에게 검수를 받는 일이었습니다. 이제 그 과정이 시스템 안으로 들어와 서명과 기록이 자동으로 남습니다. 사람이 일일이 검수하지 않아도 되므로 더 빠르고, 훨씬 많은 콘텐츠에 한꺼번에 붙일 수 있습니다.<\/p>"}, {"t": "cases", "items": [{"img": [{"type": "image", "src": "https://framerusercontent.com/images/2p3Yv6GnkSRTgZWiUbYDFDYHQ.jpg?scale-down-to=1024", "name": "게시된 이미지", "alt": "", "cap": ""}], "title": "시스템이 검수합니다.", "text": "검수를 소프트웨어가 대신합니다. 프레스 가제트의 '메이드 바이 휴먼스'는 발행 전 CMS 안에서 글·이미지·영상·음성을 AI 판독기로 검사해 'AI 생성·AI 보조·사람 작성'으로 판정하고, 통과한 기사엔 인증서로 이어지는 배지를 붙입니다.", "source": "출처: 프레스 가제트(2026.9), 미디어 코파일럿(2026.11)"}, {"img": [{"type": "image", "src": "https://framerusercontent.com/images/O1u2eYlDyPyaza2EuSf3aHx5lw.jpg?scale-down-to=1024", "name": "게시된 이미지", "alt": "", "cap": ""}], "title": "사람이 시스템에 서명합니다.", "text": "만든 사람이 이름을 걸고 책임집니다. 코파일럿 에이전트의 커밋엔 일을 맡긴 개발자가 공동 작성자로 남고, 리눅스 커널은 사람의 서명으로만 코드 출처를 보증합니다.", "source": "출처: 깃허브 문서(2026), 깃허브 체인지로그(2026.4), 리눅스 커널 문서, The Register(2026.10)"}]}, {"t": "cases", "items": [{"img": [{"type": "image", "src": "https://framerusercontent.com/images/uqb3VxN1bLlbh0VzJebAVBsE5Ds.jpg?scale-down-to=1024", "name": "게시된 이미지", "alt": "", "cap": ""}], "title": "사람이 구현한 원본을 남깁니다.", "text": "진짜에 증명서를 붙입니다. C2PA가 파일에 제작 기록을 남기고, 아이폰 18 프로는 센서가 서명한 원본을, 인스타그램은 '카메라 촬영' 레이블을 붙입니다.", "source": "출처: 애플 지원(2026), 인스타그램 크리에이터 블로그(2026.12)"}, {"img": [{"type": "image", "src": "https://framerusercontent.com/images/P1FhvrhV1K1iIwPBhLrrgof0.jpg?scale-down-to=1024", "name": "게시된 이미지", "alt": "", "cap": ""}], "title": "사람이 만들어온 과정을 남깁니다.", "text": "만드는 과정을 기록합니다. 그래머리 오서십은 직접 친 문장과 AI가 쓴 문장을 나눠 기록하고, IBM 카본은 AI가 만든 값에 AI 라벨을 붙입니다.", "source": "출처: 그래머리 블로그(2026.3), IBM 카본 디자인 시스템"}]}, {"t": "image", "media": [{"type": "image", "src": "https://framerusercontent.com/images/T3B3OrP586J9mMTdEu48isH74s.jpg?scale-down-to=1024", "name": "게시된 이미지", "alt": "휴먼 마크 표준화 2026", "cap": ""}], "mobile": [{"type": "image", "src": "https://framerusercontent.com/images/jQjXzQEm7qnQorrxNexsN5qqK0.jpg?scale-down-to=1024", "name": "게시된 이미지", "alt": "", "cap": ""}]}, {"t": "text", "html": "<p>규격도 하나로 모이고 있습니다. 출처 표준 C2PA는 2026년 1월 2.3판, 4월 2.4판을 내며 사람이 얼마나 관여했는지 적는 항목까지 넣었고, 국제표준인 JPEG 트러스트(ISO/IEC 21617)도 C2PA에 맞춰 저작자 표시를 더했습니다. EU는 6월 AI 생성물 표시 실천 강령을 내고 8월부터 투명성 의무를 시행했습니다. 단체마다 따로 만들던 라벨이, 국제 규격 위에서 ‘누가 어떻게 만들었는지’를 같은 방식으로 남기는 쪽으로 옮겨 가고 있습니다.<\/p><p><em>출처: C2PA 규격 2.3, C2PA(2026.7), PPC 랜드, arXiv(2026.3, JPEG 트러스트), 독일 연방네트워크청(EU 실천 강령), EU 집행위원회<\/em><\/p>"}, {"t": "key", "text": "사람이 만들었다는 증명이 이제 시스템 안으로 들어오기 시작했습니다. 'AI를 썼다'는 표시를 넘어, 사람이 무엇을 했는지 자동으로 기록하고, 이를 공통 표준 규격으로 묶어 어디서나 같은 기준으로 증명하려는 움직임이 이어지고 있습니다."}, {"t": "num", "no": "2.", "title": "안목 재능"}, {"t": "text", "html": "<h3>AI가 다 만들수록, 고르는 눈이 경쟁력이 됩니다<\/h3><p>핵심 키워드 : 안목자본, 휴먼엣지, 저장인류<\/p><p>AI가 무엇이든 빠르게 만들어 내자, 무엇을 고르고 버릴지 판단하는 힘이 경쟁력이 됐습니다. 『트렌드 코리아 2027』은 이 힘을 ‘안목자본’이라 부르고, 결과보다 과정에 남은 사람의 선택을 차별점으로 보는 ‘휴먼엣지’를 함께 꼽았습니다.<\/p><h3>AI 시대에 가장 중요한 건 결국 사람의 안목<\/h3><p>업계 리더들의 진단도 같습니다. 만드는 능력은 AI가 대신할 수 있어도, 무엇을 만들고 내보낼지에 대한 판단은 사람의 몫이라는 것입니다. 단, 승인이 형식적 절차에 그치면 의미를 잃습니다. 아마존 보안 부사장 에릭 브랜드와인은 2026년 6월, 승인 요청이 쌓이면 사람이 주의를 기울이지 않게 된다고 지적했습니다.<\/p>"}, {"t": "quote", "items": [{"q": "“누구나 무엇이든 만들 수 있게 되면, 가장 큰 차이는 무엇을 만들지 고르는 데서 납니다.”", "n": "폴 그레이엄", "r": "Y 컴비네이터 공동창업자 · 2026.2", "pic": [{"type": "image", "src": "https://framerusercontent.com/images/HraIX1JxFcvpOl3fDkVuo0smZ4.png?scale-down-to=1024", "name": "게시된 이미지", "alt": "", "cap": ""}]}, {"q": "“안목은 새로운 핵심 역량입니다.”", "n": "그레그 브록먼", "r": "오픈AI 사장 · 2026.2", "pic": [{"type": "image", "src": "https://framerusercontent.com/images/5628qf9cLkdvQUJR5yH0IP0MTbA.png?scale-down-to=1024", "name": "게시된 이미지", "alt": "", "cap": ""}]}]}, {"t": "quote", "items": [{"q": "“AI 시대의 진정한 승자는 AI를 잘 쓰는 사람이 아니라 안목을 갖춘 사람입니다.”", "n": "김난도", "r": "서울대 교수, 『트렌드 코리아 2027』 · 2026.9", "pic": [{"type": "image", "src": "https://framerusercontent.com/images/vpiWl6A2389MvnONC6bJDlPuE.png?scale-down-to=1024", "name": "게시된 이미지", "alt": "", "cap": ""}]}, {"q": "“휴먼 인 더 리드(Human in the lead).” 사람이 확인만 하지 않고 AI를 앞에서 이끈다는 원칙", "n": "줄리 스위트", "r": "액센추어 회장 겸 CEO · 2026.1", "pic": [{"type": "image", "src": "https://framerusercontent.com/images/AzF63G8c4qvuKVsyxkDzA2PFk.png?scale-down-to=1024", "name": "게시된 이미지", "alt": "", "cap": ""}]}]}]}
+const EXAMPLE = () => norm(JSON.parse(JSON.stringify(EXAMPLE_DATA)))
+const EXS = { stats: ['2027 트렌드 리포트 上에 나온 숫자를 넣어 본 모습 · 예시', { items: [{ v: '88%', l: '생성형 AI를 써 본 사람' }, { v: '38%', l: 'AI 결과를 신뢰할 만하다고 답한 사람' }, { v: '27.6%', l: 'D&AD 2026 출품작 중 AI를 쓴 비율' }] }] }
+const exampleOf = t => EXS[t] ? [EXS[t][0], norm({ blocks: [{ t, ...EXS[t][1] }] }).blocks[0]] : (b => [EXAMPLE_DATA.title, b])(EXAMPLE().blocks.find(b => b.t === t))
+
+/* ================= 상태 ================= */
+const S = { cur: null, sha: null, f: blank(), dirty: false, rev: 0, list: [], view: 'home', step: 0, back: false }
+let DEL = null, HOME = 'start', TRIED = {}, HEADO = false
+const GH = { ok: false, state: 'wait', listed: false }
+try { localStorage.removeItem('uplt-wf-token') } catch (e) {}
+let saving = false, again = false
+/* 저장·업로드는 한 번에 하나씩 보냄 (저장 서버는 동시에 쓰면 한쪽을 거절함) */
+let QT = Promise.resolve()
+const queue = fn => { const p = QT.then(fn, fn); QT = p.catch(() => {}); return p }
+const wait = ms => new Promise(ok => setTimeout(ok, ms))
+const hasText = () => !!String(KD.name(S.f) || '').trim()
+const why = e => e.status === 0 ? '인터넷 연결을 확인해 주세요' : e.code === 'conflict' ? '다른 저장과 겹쳤습니다' : e.status === 413 ? e.message : '저장 서버가 응답하지 않습니다'
+const OPEN = {}
+const IMG = new Map(), PEND = new Set(), FAIL = new Set()
+const $ = id => document.getElementById(id)
+const esc = s => String(s ?? '').replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]))
+const get = (o, p) => p.split('.').reduce((a, k) => a?.[k], o)
+const set = (o, p, v) => { const ks = p.split('.'), last = ks.pop(); ks.reduce((a, k) => a[k], o)[last] = v }
+const idOf = p => 'i_' + p.replace(/[^\w]/g, '_')
+const tagName = t => t === 'Developement' ? 'Development' : t
+
+/* ================= 저장 서버 (Worker → 비공개 저장소) ================= */
+async function api(path, { method = 'GET', body, raw } = {}) {
+  let r
+  try { r = await fetch(API + path, { method, headers: body ? { 'Content-Type': 'application/json' } : {}, body: body ? JSON.stringify(body) : undefined, cache: 'no-store' }) }
+  catch (e) { const er = new Error('저장 서버에 연결하지 못했습니다'); er.status = 0; throw er }
+  if (!r.ok) { let d = {}; try { d = await r.json() } catch (e) {} const er = new Error(d.message || r.statusText); er.status = r.status; er.code = d.error; throw er }
+  return raw ? r : r.json()
+}
+const fileB64 = f => new Promise((ok, no) => { const r = new FileReader(); r.onload = () => ok(String(r.result).split(',')[1]); r.onerror = no; r.readAsDataURL(f) })
+async function loadList() { S.list = (await api('/api/list' + KD.q)).works.filter(w => w.id[0] === KD.id) || []; GH.listed = true }
+async function connect(quiet) {
+  GH.state = 'wait'; ghState()
+  try {
+    await api('/api/health'); GH.ok = true; GH.state = 'ok'; ghState()
+    await loadList(); renderPick()
+    if (!quiet) say('')
+    return true
+  } catch (e) {
+    GH.ok = false; GH.state = e.code === 'no-token' ? 'notoken' : 'err'; ghState()
+    say('저장 서버에 연결되지 않았습니다 · 쓴 내용은 이 브라우저에 남습니다', 'err')
+    return false
+  }
+}
+function ghState() { if (S.view === 'home') renderHome() }
+const newId = () => { const d = new Date(), p = n => String(n).padStart(2, '0'); return `${KD.id}${String(d.getFullYear()).slice(2)}${p(d.getMonth() + 1)}${p(d.getDate())}-${uid().slice(0, 5)}` }
+const ensureId = () => { if (!S.cur) S.cur = newId() }
+
+/* 겹침(409)이면 정말 다른 사람이 고친 것인지 확인하고, 순간적으로 겹친 것이면 다시 보냄 */
+async function putWork(body) {
+  const u = `/api/work?id=${body.doc.id}`
+  for (let i = 0; ; i++) {
+    try { return await api(u, { method: 'PUT', body }) }
+    catch (e) {
+      if (i >= 3) throw e
+      if (e.code === 'conflict') {
+        let cur = null
+        try { cur = await api(u) } catch (x) { if (x.status !== 404) throw e }
+        if (cur && JSON.stringify(cur.doc?.data) === JSON.stringify(body.doc.data)) return { sha: cur.sha }
+        if (!cur) { body.sha = null; if (i) await wait(500); continue }
+        if (cur.sha === body.sha) { await wait(600 * (i + 1)); continue }
+        e.their = cur.doc?.updatedAt; throw e
+      }
+      if (i || (e.status && e.status < 500)) throw e
+      await wait(800)
+    }
+  }
+}
+async function save(note = '', force = false) {
+  if (!GH.ok) { say('저장 서버에 다시 연결하는 중…'); if (!(await connect(true))) { draftNow(); say('저장하지 못했습니다 · 쓴 내용은 이 브라우저에 남아 있습니다', 'err'); return false } }
+  if (saving) { again = true; return false }
+  if (!S.sha && !hasText()) { say(KD.noName, 'err'); return false }
+  ensureId(); saving = true; say('저장 중…'); $('saveBtn').disabled = true
+  try {
+    return await queue(async () => {
+      const rev = S.rev, id = S.cur, title = KD.name(S.f) || id
+      if (force) { try { S.sha = (await api(`/api/work?id=${id}`)).sha } catch (e) { if (e.status !== 404) throw e; S.sha = null } }
+      const sha = S.sha || null, doc = { v: 2, id, status: S.f.status, ...KD.meta(S.f), title: S.f.title, updatedAt: new Date().toISOString(), data: JSON.parse(JSON.stringify(S.f)) }
+      const q = await putWork({ doc, sha, message: `${S.sha ? '수정' : '추가'}: ${title}${note ? ' · ' + note : ''}` })
+      if (S.cur === id) { S.sha = q.sha; if (S.rev === rev) S.dirty = false }
+      const i = S.list.findIndex(x => x.id === id), row = { id, ...KD.meta(S.f), title: doc.title, status: doc.status, updatedAt: doc.updatedAt }
+      i < 0 ? S.list.push(row) : (S.list[i] = row)
+      renderPick(); draftNow()
+      say(S.dirty ? '저장됨 · 그 뒤 바뀐 내용 있음' : '저장됨 ' + new Date().toLocaleTimeString('ko-KR', { hour: '2-digit', minute: '2-digit' }), S.dirty ? '' : 'ok')
+      return true
+    })
+  } catch (e) {
+    draftNow()
+    if (e.code === 'conflict') { $('cfWhen').textContent = e.their ? `${fmtWhen(e.their)}에 ` : ''; $('cfDlg').showModal() }
+    else say(`저장하지 못했습니다 · ${why(e)} · 쓴 내용은 이 브라우저에 남아 있습니다`, 'err')
+    return false
+  } finally {
+    saving = false; $('saveBtn').disabled = false
+    if (again) { again = false; if (S.dirty) save() }
+  }
+}
+async function openWork(id) {
+  draftNow()
+  const D = draftOf(id); UPS.clear()
+  if (D) { S.cur = id; S.sha = D.sha || null; S.f = norm(D.f); S.dirty = true; S.rev++; MINE = id; return afterOpen('이 브라우저에 남아 있던 내용을 이어서 엽니다 · 저장 안 됨') }
+  say('불러오는 중…')
+  try {
+    const q = await api(`/api/work?id=${id}`), d = q.doc || {}
+    S.cur = id; S.sha = q.sha; S.f = norm(d.data); S.dirty = false; S.rev++
+    afterOpen('불러옴', 'ok')
+  } catch (e) { say('불러오지 못했습니다 · ' + why(e), 'err'); if (S.view === 'home') { renderHome(); R.querySelector('.hl')?.insertAdjacentHTML('beforebegin', `<p class="herr" role="alert">불러오지 못했습니다 · ${esc(why(e))}</p>`) } }
+}
+/* 연 뒤: 기본 정보가 다 차 있으면 본문, 아니면 비어 있는 단계부터 */
+function afterOpen(msg, cls = '') { S.view = setupDone() ? 'body' : 'setup'; S.step = firstOpen(); S.back = false; TRIED = {}; renderAll(); say(msg, cls); scrollTo(0, 0); viewIn() }
+
+/* ================= 이미지 ================= */
+function imgUrl(m) {
+  if (!m) return ''
+  if (m.src) return m.src
+  if (!m.path) return ''
+  if (IMG.has(m.path)) return IMG.get(m.path)
+  if (GH.ok && !PEND.has(m.path) && !FAIL.has(m.path)) {
+    PEND.add(m.path)
+    api('/api/image?path=' + encodeURIComponent(m.path), { raw: true }).then(r => r.blob()).then(b => { IMG.set(m.path, URL.createObjectURL(b)); paintImages() })
+      .catch(() => FAIL.add(m.path)).finally(() => PEND.delete(m.path))
+  }
+  return ''
+}
+let paintT = 0
+function paintImages() { clearTimeout(paintT); paintT = setTimeout(() => { document.querySelectorAll('[data-thumb]').forEach(el => { const u = IMG.get(el.dataset.thumb); if (u) { el.style.backgroundImage = `url("${u}")`; el.textContent = '' } }); rowKeys().forEach(pv); if ($('fp').classList.contains('on')) renderFull() }, 60) }
+const dims = f => new Promise(ok => { const u = URL.createObjectURL(f), im = new Image(); im.onload = () => ok([im.naturalWidth, im.naturalHeight, u]); im.onerror = () => ok([0, 0, u]); im.src = u })
+/* 칸마다 올리는 중·실패 상태를 그 자리에 남김. 칸 이름은 섹션 순서가 바뀌어도 따라가게 섹션 키로 */
+const UPS = new Map(), UPJ = new Set()
+const isSingle = p => SINGLE.includes(p) || /^blocks\.\d+\.(?!media$)/.test(p)
+const slotPath = s => { if (SINGLE.includes(s)) return s; const [k, ...sub] = s.split('.'), i = S.f.blocks.findIndex(b => b.k === k), p = `blocks.${i}.${sub.join('.') || 'media'}`; return i < 0 || !Array.isArray(get(S.f, p)) ? null : p }
+const slotPaint = s => { const p = slotPath(s); if (p && S.view !== 'home') rerow(rowOfPath(p)) }
+function upload(p, files) { const j = uploadRun(p, files); UPJ.add(j); j.finally(() => { UPJ.delete(j); wzPaint() }); return j }
+async function uploadRun(p, files) {
+  const s = openKey(p), single = isSingle(p), ok = files.filter(f => /^image\/(jpeg|png|webp|gif)$/.test(f.type))
+  if (!ok.length) { say('JPG·PNG·WebP·GIF 파일만 올릴 수 있습니다', 'err'); return }
+  if (!GH.ok && !(await connect(true))) { say('저장 서버에 연결되지 않아 이미지를 올리지 못했습니다 · 피그마 링크는 넣을 수 있습니다', 'err'); return }
+  ensureId()
+  const id = S.cur, js = (single ? ok.slice(0, 1) : ok).map(file => ({ file, err: '' }))
+  UPS.set(s, [...(single ? [] : UPS.get(s) || []), ...js]); slotPaint(s)
+  let n = 0
+  for (const j of js) {
+    if (j.file.size > 40e6) { j.err = '40MB 이하만 올릴 수 있습니다'; slotPaint(s); continue }
+    say(`올리는 중… ${j.file.name}`)
+    try {
+      const [w, h, local] = await dims(j.file), content = await fileB64(j.file)
+      const { path } = await queue(async () => { for (let i = 0; ; i++) try { return await api(`/api/image?id=${id}`, { method: 'PUT', body: { name: j.file.name, content, message: `이미지: ${j.file.name} (${S.f.title || id})` } }) } catch (e) { if (i >= 2 || !(e.code === 'conflict' || !e.status || e.status >= 500)) throw e; await wait(700 * (i + 1)) } })
+      IMG.set(path, local); UPS.set(s, (UPS.get(s) || []).filter(x => x !== j))
+      const pp = slotPath(s); if (!pp || S.cur !== id) continue
+      const m = { type: 'image', path, name: j.file.name, w, h, full: false, alt: '' }, L = get(S.f, pp)
+      single ? L.splice(0, L.length, m) : L.push(m)
+      OPEN[s] = false; n++; touch()
+    } catch (e) { j.err = why(e); say(`이미지를 올리지 못했습니다 · ${j.file.name}`, 'err') }
+    slotPaint(s)
+  }
+  if (n) await save('이미지 추가')
+}
+
+/* ================= 입력 화면 조각 ================= */
+const lab = (p, text, to, req) => `<label class="lab" for="${idOf(p)}">${text}${req ? '<span class="req">필수</span>' : ''}${to ? `<span class="to">${to}</span>` : ''}</label>`
+const fld = (p, text, to, body, hint, req) => `<div class="f">${p ? lab(p, text, to, req) : `<div class="lab">${text}${req ? '<span class="req">필수</span>' : ''}${to ? `<span class="to">${to}</span>` : ''}</div>`}${body}${hint ? `<div class="hint">${hint}</div>` : ''}</div>`
+const inp = (p, ph, type = 'text') => `<input type="${type}" id="${idOf(p)}" data-p="${p}" value="${esc(get(S.f, p))}" placeholder="${esc(ph)}">`
+const ta = (p, ph, rows = 3) => `<textarea id="${idOf(p)}" data-p="${p}" rows="${rows}" placeholder="${esc(ph)}">${esc(get(S.f, p))}</textarea>`
+const figShort = u => { try { const x = new URL(u); return x.pathname.split('/')[3] ? decodeURIComponent(x.pathname.split('/')[3]).slice(0, 30) + (x.searchParams.get('node-id') ? ' · ' + x.searchParams.get('node-id') : '') : u } catch (e) { return u } }
+const DESC = d => d ? d.desc.replace(/\s*\(.*?\)\s*/g, '') : ''
+
+function ctlUI(p, m) {
+  const C = UB ? UB.controls(m.name) : {}, P = { ...(UB ? UB.defaults(m.name) : {}), ...m.props }
+  const vis = Object.entries(C).filter(([, c]) => { try { return !(typeof c.hidden === 'function' && c.hidden(P)) } catch (e) { return true } })
+  const one = ([k, c]) => {
+    const path = `${p}.props.${k}`, id = idOf(path), v = P[k]
+    if (c.type === 'Boolean') return `<div><label class="cb"><input type="checkbox" id="${id}" data-p="${path}" data-re="1" ${v ? 'checked' : ''}>${esc(c.title)}</label></div>`
+    if (c.type === 'Enum') return `<div><label for="${id}">${esc(c.title)}</label><select id="${id}" data-p="${path}" data-re="1" ${typeof c.options?.[0] === 'number' ? 'data-num="1"' : ''}>${(c.options || []).map((o, i) => `<option value="${esc(o)}" ${o === v ? 'selected' : ''}>${esc(c.optionTitles?.[i] ?? o)}</option>`).join('')}</select></div>`
+    if (c.type === 'Number') return `<div><label for="${id}">${esc(c.title)}</label><input type="number" id="${id}" data-p="${path}" data-re="1" value="${esc(v)}" ${c.min != null ? `min="${c.min}"` : ''} ${c.max != null ? `max="${c.max}"` : ''} step="${c.step || 1}"></div>`
+    const multi = c.displayTextArea || /\n/.test(String(v ?? c.defaultValue ?? ''))
+    return multi ? `<div class="w"><label for="${id}">${esc(c.title)}</label><textarea id="${id}" data-p="${path}" rows="${Math.min(5, Math.max(2, String(v ?? '').split('\n').length))}">${esc(v)}</textarea></div>`
+      : `<div><label for="${id}">${esc(c.title)}</label><input type="text" id="${id}" data-p="${path}" value="${esc(v)}"></div>`
+  }
+  const main = vis.filter(([, c]) => c.type !== 'Color'), col = vis.filter(([, c]) => c.type === 'Color')
+  return `<div class="ctl">${main.map(one).join('')}</div>${col.length ? `<details class="more"><summary>색 바꾸기 (보통은 그대로)</summary><div class="ctl">${col.map(one).join('')}</div></details>` : ''}`
+}
+function mediaUI(p, { single = false, full = true, cap = false } = {}) {
+  const L = get(S.f, p) || []
+  const items = L.map((m, i) => {
+    const ip = `${p}.${i}`, tools = `${single ? '' : `<button class="ic" type="button" data-act="mup1" data-p="${p}" data-i="${i}" aria-label="위로" ${i ? '' : 'disabled'}>↑</button><button class="ic" type="button" data-act="mdn1" data-p="${p}" data-i="${i}" aria-label="아래로" ${i < L.length - 1 ? '' : 'disabled'}>↓</button>`}<button class="ic" type="button" data-act="mdel" data-p="${p}" data-i="${i}" aria-label="빼기">✕</button>`
+    if (m.type === 'diagram') {
+      return `<div class="mi"><div class="mi-h"><span class="badge d">도식</span><div class="mi-n">${esc(dgn(m.name)[1])}<small>글자를 바꾸면 미리보기에 바로 그려집니다</small></div>${tools}</div>${asIs(m) ? `<div class="asis"><span>아직 예시 글자 그대로입니다. 이 글 내용으로 바꿔 주세요.</span><button class="btn sm" type="button" data-act="asis" data-p="${ip}">이대로 쓰기</button></div>` : ''}${UB ? ctlUI(ip, m) : '<p class="hint">도식 편집기를 불러오지 못했습니다.</p>'}</div>`
+    }
+    const u = imgUrl(m), nm = m.type === 'figma' ? figShort(m.url) : m.name
+    return `<div class="mi"><div class="mi-h"><div class="th" ${m.path ? `data-thumb="${esc(m.path)}"` : ''} style="${u ? `background-image:url('${esc(u)}')` : ''}">${u ? '' : m.type === 'figma' ? 'Figma' : '…'}</div><div class="mi-n"><span class="badge">${m.type === 'figma' ? '피그마' : '이미지'}</span> ${esc(nm)}<small>${m.w ? `${m.w}×${m.h}` : m.type === 'figma' ? '사이트에 올릴 때 피그마에서 가져옵니다' : ''}</small></div>${tools}</div>
+      ${single ? '' : `<div class="mi-o">${full ? `<label><input type="checkbox" id="${idOf(ip + '.full')}" data-p="${ip}.full" ${m.full ? 'checked' : ''}>화면 끝까지 꽉 채우기</label>` : ''}<input type="text" data-p="${ip}.alt" id="${idOf(ip + '.alt')}" value="${esc(m.alt)}" placeholder="${cap ? '이미지에 보이는 내용' : '이미지 설명 (예: 대출 진행 프로세스 화면)'}" aria-label="${cap ? '이미지에 보이는 내용' : '이미지 설명'}">${cap ? `<input type="text" data-p="${ip}.cap" id="${idOf(ip + '.cap')}" value="${esc(m.cap)}" placeholder="이미지 아래에 보일 설명(선택)" aria-label="이미지 아래 설명">` : ''}</div>`}</div>`
+  }).join('')
+  const fig = `<div class="fg"><input type="url" id="fg_${idOf(p)}" placeholder="피그마 프레임 링크 (https://www.figma.com/design/…?node-id=…)" aria-label="피그마 링크"><button class="btn sm" type="button" data-act="mfig" data-p="${p}">링크 넣기</button></div>`
+  const ups = (UPS.get(openKey(p)) || []).map((j, n) => j.err ? `<div class="mi up err" role="alert"><div class="mi-n">${esc(j.file.name)}<small>올리지 못했습니다 · ${esc(j.err)}</small></div><button class="btn sm" type="button" data-act="upre" data-p="${p}" data-i="${n}">다시 시도</button><button class="ic" type="button" data-act="updel" data-p="${p}" data-i="${n}" aria-label="목록에서 빼기">✕</button></div>` : `<div class="mi up"><span class="spin" aria-hidden="true"></span><div class="mi-n">${esc(j.file.name)}<small>올리는 중…</small></div></div>`).join('')
+  if (single) return `<div class="media">${L.length ? items : ups && !ups.includes('up err') ? ups : ups + `<div class="madd"><div class="drop" data-drop="${p}"><button class="btn sm" type="button" data-act="mfile" data-p="${p}">파일 올리기</button><span>또는 여기로 끌어다 놓기 · JPG·PNG·WebP</span></div>${fig}</div>`}</div>`
+  const pick = `<button class="btn sm" type="button" data-act="dpick" data-p="${p}">도식 고르기</button>`
+  const add = L.length && !OPEN[openKey(p)]
+    ? `<div class="mmore"><button class="btn sm" type="button" data-act="mopen" data-p="${p}">+ 이미지 넣기</button>${pick.replace('도식 고르기', '+ 도식 고르기')}</div>`
+    : !L.length && ups && !OPEN[openKey(p)] ? `<div class="mmore"><button class="btn sm" type="button" data-act="mopen" data-p="${p}">+ 이미지 넣기</button></div>`
+    : `<div class="madd"><div class="drop"><button class="btn sm" type="button" data-act="mfile" data-p="${p}">이미지 올리기</button>${pick}<span>왼쪽 메뉴의 도식이나 이미지 파일을 여기로 끌어다 놓아도 됩니다.</span></div>${fig}</div>`
+  return `<div class="media" data-drop="${p}">${items}${ups}${add}</div>`
+}
+/* 도식 글자가 예시(기본값) 그대로인지 */
+function asIs(m) {
+  if (!UB || m.type !== 'diagram' || m.asis) return false
+  const D = UB.defaults(m.name), C = UB.controls(m.name), P = { ...D, ...m.props }
+  const ks = Object.keys(C).filter(k => C[k].type === 'String' && String(D[k] ?? '').trim())
+  return ks.length > 0 && ks.every(k => P[k] === D[k])
+}
+/* 펼침 상태는 블록 순서가 바뀌어도 따라가게 블록 키로 기억 */
+const openKey = p => { if (!p.startsWith('blocks.')) return p; const [, i, ...sub] = p.split('.'); return S.f.blocks[+i]?.k + (sub[0] === 'media' ? '' : '.' + sub.join('.')) }
+const blockHead = (b, i, n) => `<div class="rh"><span class="grip" title="끌어서 순서 바꾸기" aria-hidden="true"></span><span class="no">${String(i + 1).padStart(2, '0')}</span><h2>${BT[b.t].n}</h2><span class="sort-t">${esc(blockSum(b))}</span><span class="left"></span><button class="btn sm ghost ex" type="button" data-act="ex" data-v="${b.t}" aria-haspopup="dialog">예시 보기</button><button class="ic" type="button" data-act="up" data-i="${i}" aria-label="섹션 위로" ${i ? '' : 'disabled'}>↑</button><button class="ic" type="button" data-act="dn" data-i="${i}" aria-label="섹션 아래로" ${i < n - 1 ? '' : 'disabled'}>↓</button><button class="ic" type="button" data-act="del" data-i="${i}" aria-label="섹션 삭제">✕</button></div>`
+const edUI = (p, b, i) => `<div class="edw"><div class="edt" role="toolbar" aria-label="글 꾸미기">${[['h', '소제목'], ['b', '굵게'], ['i', '기울임'], ['l', '목록'], ['a', '링크']].map(([c, n]) => `<button class="edb" type="button" data-ed="${c}" aria-pressed="false">${n}</button>`).join('')}${i && S.f.blocks[i - 1].t === 'text' ? `<button class="edb mg" type="button" data-act="merge" data-i="${i}">위 글과 합치기</button>` : ''}</div>
+  <div class="edl" hidden><input type="text" inputmode="url" placeholder="https://… 또는 /journal/insight-20261214" aria-label="링크 주소"><button class="btn sm" type="button" data-ed="aok">넣기</button><button class="btn sm ghost" type="button" data-ed="arm">링크 빼기</button></div>
+  <div class="ed${plain(b.html) ? '' : ' mt'}" contenteditable="true" role="textbox" aria-multiline="true" aria-label="글" id="${idOf(p)}" data-p="${p}" data-ph="${i ? '이어지는 글을 씁니다.' : '여기에 글을 씁니다.\n워드·노션·구글 문서·브런치에 써 둔 초안을 통째로 붙여 넣어도 됩니다. 소제목·굵은 글씨·목록·링크는 그대로 들어옵니다.'}">${b.html}</div></div>`
+function blockForm(b, i, n) {
+  const p = `blocks.${i}`
+  let o = blockHead(b, i, n)
+  const slot = (q, t, req, to) => fld('', t, to || '', mediaUI(`${p}.${q}`, { single: true }), '', req)
+  if (b.t === 'text') o += `<div class="f">${edUI(`${p}.html`, b, i)}</div>`
+  if (b.t === 'num') o += `<div class="row2" style="grid-template-columns:110px minmax(0,1fr)">${fld(`${p}.no`, '번호', '', inp(`${p}.no`, '1.'))}${fld(`${p}.title`, '제목', '', inp(`${p}.title`, '인증의 시대'), '', true)}</div><p class="hint">긴 글을 큰 장으로 나눌 때 씁니다. 짧은 글은 글 칸의 소제목이면 충분합니다.</p>`
+  if (b.t === 'image') { const one = b.media.length === 1 && b.media[0].type !== 'diagram'
+    o += fld('', '이미지 또는 도식', '', mediaUI(`${p}.media`, { full: false, cap: true }), '여러 개면 위에서부터 순서대로 들어갑니다.', true) + (one ? `<details class="mob f" ${b.mobile.length || UPS.get(b.k + '.mobile')?.length ? 'open' : ''}><summary>휴대폰에서는 다른 이미지로 (선택)</summary><div>${mediaUI(`${p}.mobile`, { single: true })}<div class="hint">글자가 많은 가로 그림은 휴대폰에서 작게 보입니다. 세로로 다시 만든 그림을 여기에 넣으면 휴대폰에서만 바뀝니다.</div></div></details>` : '') }
+  if (b.t === 'pair') o += `<div class="cas f"><div>${slot('a', '왼쪽', true, '4:3으로 잘립니다')}</div><div>${slot('b', '오른쪽', true, '4:3으로 잘립니다')}</div></div>` + fld(`${p}.cap`, '아래 설명(선택)', '', inp(`${p}.cap`, '출처나 짧은 설명'))
+  if (b.t === 'cases') o += `<div class="cas f">${b.items.map((x, j) => `<div><h3>${j ? '오른쪽' : '왼쪽'} 사례</h3>${slot(`items.${j}.img`, '이미지', true, '4:3에 가깝게 잘립니다')}${fld(`${p}.items.${j}.title`, '제목', '', inp(`${p}.items.${j}.title`, j ? '링 ‘서치 파티’ · 2026.2' : '퀍(Quip) 칫솔 광고 · 2026.3'), '', true)}${fld(`${p}.items.${j}.text`, '설명', '', ta(`${p}.items.${j}.text`, '무슨 일이 있었는지 1~3문장', 4))}${fld(`${p}.items.${j}.source`, '출처', '', inp(`${p}.items.${j}.source`, '출처: 모던 리테일(2026.4)'))}</div>`).join('')}</div>`
+  if (b.t === 'key') o += fld(`${p}.text`, '기억에 남길 한 문장', '', ta(`${p}.text`, 'AI 표시를 넘어, 사람의 인증으로.', 2), '', true)
+  if (b.t === 'quote') o += `<div class="cas f">${b.items.map((x, j) => `<div>${b.items.length > 1 ? `<h3 style="display:flex;align-items:center">${j ? '오른쪽' : '왼쪽'}<button class="ic" style="margin-left:auto" type="button" data-act="unperson" data-i="${i}" data-v="${j}" aria-label="이 인용 빼기">✕</button></h3>` : ''}${fld(`${p}.items.${j}.q`, '인용문', '', ta(`${p}.items.${j}.q`, '“안목은 새로운 핵심 역량입니다.”', 3), '', true)}${fld(`${p}.items.${j}.n`, '이름', '', inp(`${p}.items.${j}.n`, '그레그 브록먼'), '', true)}${fld(`${p}.items.${j}.r`, '소속·직책', '', inp(`${p}.items.${j}.r`, '오픈AI 사장 · 2026.2'))}${slot(`items.${j}.pic`, '얼굴 사진(선택)')}</div>`).join('')}</div>${b.items.length < 2 ? `<button class="btn sm" type="button" data-act="person" data-i="${i}">+ 옆에 한 사람 더</button>` : ''}`
+  if (b.t === 'stats') o += b.items.map((x, j) => `<div class="row2">${fld(`${p}.items.${j}.v`, `숫자 ${j + 1}`, '', inp(`${p}.items.${j}.v`, ['88%', '3배', '12주'][j]), '', true)}${fld(`${p}.items.${j}.l`, '무엇의 숫자인지', '', inp(`${p}.items.${j}.l`, '생성형 AI를 써 본 사람'), '', true)}</div>`).join('')
+  return o
+}
+const autoSlug = f => `${f.category.toLowerCase()}-${String(f.date || '날짜').replace(/-/g, '')}`
+function rowForm(key) {
+  const f = S.f
+  if (key === 'card') return `<div class="rh"><span class="no">1 / 2</span><h2>기본 정보</h2></div>
+    ${fld('', '구분', '', `<div class="chips" role="radiogroup" aria-label="구분">${CATS.map(([v, d]) => `<label class="chip"><input type="radio" name="category" id="i_category_${v}" data-p="category" data-re="1" value="${v}" ${f.category === v ? 'checked' : ''}><span>${v}<small style="margin-left:6px;opacity:.65">${d}</small></span></label>`).join('')}</div>`, '', true)}
+    ${fld('title', '제목', '', inp('title', { Insight: '세상에서 가장 오래된 UI', News: "유플리트, 한국건설·안전박람회서 'AI·IoT 안전관리' 3종 선봬", Notice: '(공고) 기준일 및 주주명부 폐쇄기간 설정 공고' }[f.category]), '', true)}
+    ${fld('date', '날짜', '', inp('date', '', 'date'), '글에 표시되고, 목록은 이 날짜 최신 순입니다.', true)}
+    ${fld('summary', f.category === 'Notice' ? '공고 첫 문단' : '소개', '', ta('summary', { Insight: '어떤 글인지 한두 문장. 예) 동그란 것들은 정말 다 같은 이유로 태어났을까요?', News: '기사 첫 문단', Notice: '상법 제354조 및 우리 회사 정관 제35조에 의거하여 …' }[f.category], 3), '제목 바로 아래에 나옵니다. 본문에 같은 문장을 다시 쓰지 않아도 됩니다.', true)}
+    ${f.category === 'News' ? `<div class="row2">${fld('press', '언론사', '', inp('press', '머니투데이'), '', true)}${fld('pressUrl', '기사 링크', '', inp('pressUrl', 'https://www.mt.co.kr/…', 'url'), '글 맨 아래에 ‘출처: 언론사’로 붙습니다.', true)}</div>` : ''}`
+  if (key === 'img') return `<div class="rh"><span class="no">2 / 2</span><h2>대표 이미지</h2></div>
+    ${fld('', f.category === 'Notice' ? '대표 이미지(선택)' : '대표 이미지', '1160×1160', mediaUI('cover', { single: true }), f.category === 'Notice' ? '공고는 보통 이미지 없이 올립니다. 비워 두고 넘어가도 됩니다.' : 'Journal 목록에서 글에 마우스를 올리면 나옵니다. 위아래가 잘리니 중요한 것은 가운데에 둡니다.', f.category !== 'Notice')}
+    ${fld('author', '글쓴이(선택)', '', inp('author', '유플리트'), '비우면 유플리트로 올라갑니다.')}
+    ${fld('slug', '주소(선택)', '', inp('slug', autoSlug(f)), `비우면 upleat.com/journal/${esc(autoSlug(f))} 로 만듭니다.`)}`
+  if (key === 'head') { const u = imgUrl(f.cover[0]), th = `<div class="th2 v" style="width:40px;${u ? `background-image:url('${esc(u)}')` : ''}" ${f.cover[0]?.path ? `data-thumb="${esc(f.cover[0].path)}"` : ''}>${u ? '' : f.cover[0]?.type === 'figma' ? 'Fig' : ''}</div>`
+    return `<div class="hs"><div class="ths">${th}</div><div class="hs-t"><b>${esc(f.title) || '제목 없음'}</b><small>${[f.category, dot(f.date), f.author || '유플리트'].map(esc).join(' · ')}</small></div><div class="hs-b"><button class="btn sm ghost" type="button" data-act="side">${document.body.classList.contains('nopv') ? '섹션 미리보기 켜기' : '섹션 미리보기 끄기'}</button><button class="btn sm ghost" type="button" data-act="head-x" aria-expanded="${HEADO}">${HEADO ? '접기' : '펼치기'}</button><button class="btn sm" type="button" data-act="edit-top">기본 정보 수정</button></div></div>
+    ${HEADO ? `<dl class="kv"><dt>구분</dt><dd>${esc(f.category)}</dd><dt>제목</dt><dd>${esc(f.title)}</dd><dt>날짜</dt><dd>${esc(dot(f.date))}</dd><dt>소개</dt><dd>${esc(f.summary)}</dd>${f.category === 'News' ? `<dt>출처</dt><dd>${esc(f.press)} · ${esc(f.pressUrl)}</dd>` : ''}<dt>글쓴이</dt><dd>${esc(f.author || '유플리트')}</dd><dt>주소</dt><dd>/journal/${esc(f.slug || autoSlug(f))}</dd></dl>` : ''}` }
+  if (key === 'meta') return `<div class="rh"><h2>검색 결과 · 전달 메모(선택)</h2></div><p class="sub-h">비워 두면 제목과 소개로 자동으로 채웁니다.</p>
+    ${fld('metaTitle', '검색 결과 제목', '', inp('metaTitle', (f.title || '제목') + ' | 유플리트 Journal'))}
+    ${fld('metaDesc', '검색 결과 설명', '', ta('metaDesc', f.summary || '검색 결과에 보일 한두 문장', 2))}
+    ${fld('memo', '사이트에 올리는 담당자에게', '', ta('memo', '이 그림은 새로 그려 달라, 이 날짜에 올려 달라 등 요청 사항', 3))}`
+  const i = S.f.blocks.findIndex(b => b.k === key)
+  return blockForm(S.f.blocks[i], i, S.f.blocks.length)
+}
+/* 비어 있는 필수 칸: 섹션 키, 가야 할 칸(p), 이름(t) */
+const has = v => String(v ?? '').trim() !== ''
+function blockNeeds(b, add) {
+  if (b.t === 'text' && !plain(b.html)) add('html', '글')
+  if (b.t === 'num' && !has(b.title)) add('title', '제목')
+  if (b.t === 'image' && !b.media.length) add('media', '이미지 또는 도식')
+  if (b.t === 'pair') { if (!b.a.length) add('a', '왼쪽 이미지'); if (!b.b.length) add('b', '오른쪽 이미지') }
+  if (b.t === 'cases') b.items.forEach((x, j) => { const s = j ? '오른쪽' : '왼쪽'; if (!x.img.length) add(`items.${j}.img`, s + ' 이미지'); if (!has(x.title)) add(`items.${j}.title`, s + ' 제목') })
+  if (b.t === 'key' && !has(b.text)) add('text', '핵심 문장')
+  if (b.t === 'quote') b.items.forEach((x, j) => { if (!has(x.q)) add(`items.${j}.q`, '인용문'); if (!has(x.n)) add(`items.${j}.n`, '이름') })
+  if (b.t === 'stats') b.items.forEach((x, j) => { if (!has(x.v)) add(`items.${j}.v`, `숫자 ${j + 1}`); if (!has(x.l)) add(`items.${j}.l`, `숫자 ${j + 1} 설명`) })
+}
+function needs() {
+  const N = []
+  STEPS.forEach((st, i) => stepMissing(i).forEach(([p, t]) => N.push({ k: 'setup', step: i, p, t })))
+  S.f.blocks.forEach((b, i) => {
+    const q = `blocks.${i}`, add = (p, t) => N.push({ k: b.k, p: `${q}.${p}`, t })
+    blockNeeds(b, add)
+    ;(b.media || []).forEach((m, j) => { if (asIs(m)) N.push({ k: b.k, p: `${q}.media.${j}.props.`, pre: true, t: '도식 글자' }) })
+  })
+  return N
+}
+const needEl = n => n.k === 'setup' ? null : $('row-' + n.k)?.querySelector(n.pre ? `input[type=text][data-p^="${n.p}"],textarea[data-p^="${n.p}"]` : `[data-p="${n.p}"]`)
+function paintNeed() {
+  if (S.view !== 'body') return
+  const N = needs(), by = {}; N.forEach(n => by[n.k] = (by[n.k] || 0) + 1)
+  const b = $('need'); b.classList.toggle('ok', !N.length); b.innerHTML = N.length ? `남은 칸 <b>${N.length}</b>` : '빈칸 없음 ✓'; b.title = N.length ? '누르면 다음 빈칸으로 갑니다' : '필수 칸을 모두 채웠습니다'
+  S.f.blocks.forEach(x => { const c = $('row-' + x.k)?.querySelector('.left'); if (c) { c.textContent = by[x.k] ? `남은 칸 ${by[x.k]}` : '✓ 다 채움'; c.classList.toggle('ok', !by[x.k]) } })
+  R.querySelectorAll('.asis').forEach(x => { if (!asIs(get(S.f, x.querySelector('button').dataset.p) || {})) x.remove() })
+  const todo = new Set(N.map(n => needEl(n)?.closest('.f')).filter(Boolean))
+  R.querySelectorAll('.f.todo,.f.bad').forEach(x => { if (!todo.has(x)) x.classList.remove('todo', 'bad') }); todo.forEach(x => x.classList.add('todo'))
+  $('doneBtn').textContent = S.f.status === 'draft' ? '작성 완료' : S.f.status === 'done' ? '사이트 반영됨 ✓' : '작성 완료됨 ✓'
+  const e = $('endT'); if (e) e.innerHTML = N.length ? `아직 비어 있는 칸이 ${N.length}개 있습니다<small>눌러서 어디가 비었는지 볼 수 있습니다.</small>` : S.f.status === 'draft' ? '필수 칸을 모두 채웠습니다<small>작성 완료를 누르면 저장되고 끝난 글로 표시됩니다.</small>' : '작성 완료로 표시된 글입니다'
+}
+function goNeed(n) {
+  if (!n) return
+  if (n.k === 'setup') { nav('본문', () => { S.view = 'setup'; S.step = n.step; S.back = true; TRIED = { [n.step]: true }; renderAll(); scrollTo(0, 0); wzPaint(true) }); return }
+  const el = needEl(n), f = el?.closest('.f'); if (!f) return
+  f.classList.add('bad'); (n.pre ? el.closest('.mi') : f).scrollIntoView({ block: f.offsetHeight > innerHeight * .6 ? 'start' : 'center', behavior: 'auto' }); el.focus({ preventScroll: true }); shake(f)
+}
+let LASTF = null
+/* 누를 때마다 지금 칸 다음의 빈칸으로 */
+function nextNeed() {
+  const N = needs(); if (!N.length) { openDone(); return }
+  const E = N.map(needEl), a = LASTF?.id ? $(LASTF.id) : null, q = a?.getBoundingClientRect(), inside = !!q && q.bottom > headY() && q.top < innerHeight
+  let i = E.findIndex(el => el && el !== a && (inside ? a.compareDocumentPosition(el) & 4 : el.getBoundingClientRect().top > headY()))
+  goNeed(N[i < 0 ? 0 : i])
+}
+
+/* 기본 정보 3단계: 목록 카드 → 상세 상단 → 대표 이미지 */
+const STEPS = [
+  { key: 'card', n: '기본 정보', d: '구분 · 제목 · 날짜 · 소개', get req() { return [['title', '제목'], ['date', '날짜'], ['summary', '소개'], ...(S.f.category === 'News' ? [['press', '언론사'], ['pressUrl', '기사 링크']] : [])] } },
+  { key: 'img', n: '대표 이미지', d: '목록에서 보일 그림', get req() { return S.f.category === 'Notice' ? [] : [['cover', '대표 이미지']] } },
+]
+const filled = k => Array.isArray(S.f[k]) ? S.f[k].length > 0 : String(S.f[k] ?? '').trim() !== ''
+const stepMissing = i => STEPS[i].req.filter(([k]) => !filled(k))
+const setupDone = () => STEPS.every((_, i) => !stepMissing(i).length)
+const firstOpen = () => { const i = STEPS.findIndex((_, k) => stepMissing(k).length); return i < 0 ? 0 : i }
+
+/* ================= 미리보기 (사이트 실제 컴포넌트, 1920 화면을 줄여 표시) ================= */
+const fitRO = new ResizeObserver(es => { for (const e of es) fit(e.target.closest('.seg')) })
+function fit(seg) {
+  if (!seg) return
+  const inn = seg.firstElementChild, vw = +seg.dataset.vw || 1920, h = inn.offsetHeight, W = seg.clientWidth
+  if (!W || h < 2) return
+  let s = W / vw
+  if (seg.dataset.fit === 'contain') { const q = inkBox(inn, vw, h), H = seg.clientHeight, pad = +seg.dataset.pad || 0; s = Math.min((W - pad * 2) / q.w, (H - pad * 2) / q.h); inn.style.left = (W - q.w * s) / 2 - q.x * s + 'px'; inn.style.top = (H - q.h * s) / 2 - q.y * s + 'px' }
+  else seg.style.height = Math.ceil(h * s) + 'px'
+  inn.style.transform = `scale(${s})`
+}
+/* 글자·도형이 실제로 차지하는 범위 (배율 제거한 값) */
+function inkBox(inn, vw, h) {
+  const o = inn.getBoundingClientRect(), k = o.width / vw || 1; let x0 = 1e9, y0 = 1e9, x1 = -1e9, y1 = -1e9
+  const add = r => { if (!r.width && !r.height) return; x0 = Math.min(x0, r.left); y0 = Math.min(y0, r.top); x1 = Math.max(x1, r.right); y1 = Math.max(y1, r.bottom) }
+  const seen = c => c && c !== 'transparent' && !/, 0\)$/.test(c)
+  inn.querySelectorAll('*').forEach(e => {
+    if (e.tagName === 'STYLE') return
+    if (e.ownerSVGElement) { if (/^(path|circle|ellipse|rect|line|polygon|polyline|text)$/.test(e.tagName)) add(e.getBoundingClientRect()); return }
+    const c = getComputedStyle(e)
+    if ((parseFloat(c.borderTopWidth) && seen(c.borderTopColor)) || (seen(c.backgroundColor) && c.backgroundColor !== 'rgb(16, 16, 16)')) add(e.getBoundingClientRect())
+    for (const n of e.childNodes) if (n.nodeType === 3 && n.data.trim()) { const g = document.createRange(); g.selectNodeContents(n); add(g.getBoundingClientRect()) }
+  })
+  return x1 > x0 && y1 > y0 ? { x: (x0 - o.left) / k, y: (y0 - o.top) / k, w: (x1 - x0) / k, h: Math.max(1, (y1 - y0) / k) } : { x: 0, y: 0, w: vw, h }
+}
+const watch = seg => { fitRO.observe(seg); fitRO.observe(seg.firstElementChild) }
+/* 자리 하나: 이미지가 있으면 채우고, 없으면 무엇이 들어갈지 적음 */
+const jx = (L, cls, t) => { const m = L?.[0], u = imgUrl(m); return `<div class="jx ${cls}" style="${u ? `background-image:url('${esc(u)}')` : ''}">${u ? '' : m ? (m.type === 'figma' ? '피그마에서 가져올 이미지' : '이미지 불러오는 중') : t}</div>` }
+const cap = t => t ? `<figcaption class="jcap">${esc(t)}</figcaption>` : ''
+const fig = (m, mob) => { const u = imgUrl(m), v = imgUrl(mob); return u ? { cls: 'jf', html: `<img class="${v ? 'jd' : ''}" src="${esc(u)}" alt="">${v ? `<img class="jm" src="${esc(v)}" alt="">` : ''}${cap(m.cap)}` } : { cls: 'jf', html: `<div class="jx" style="aspect-ratio:${m.w && m.h ? `${m.w}/${m.h}` : '16/8'}">${m.type === 'figma' ? '피그마에서 가져올 이미지\n' + esc(figShort(m.url)) : '이미지 불러오는 중'}</div>${cap(m.cap)}` } }
+const or = (v, d) => has(v) ? esc(v) : `<span class="je">${d}</span>`
+function blockSpec(b) {
+  if (b.t === 'text') return [{ cls: 'jt', html: plain(b.html) ? b.html : '<p class="empty">글이 여기에 나옵니다</p>' }]
+  if (b.t === 'num') return [{ cls: 'jn', html: `<span>${esc(b.no)}</span><span>${or(b.title, '제목')}</span>` }]
+  if (b.t === 'image') return b.media.length ? b.media.map((m, i) => m.type === 'diagram' ? { c: m.name, p: m.props } : fig(m, b.media.length === 1 ? b.mobile[0] : null)) : [{ cls: 'jf', html: '<div class="jx" style="aspect-ratio:16/8">이미지 또는 도식</div>' }]
+  if (b.t === 'pair') return [{ cls: 'jf', html: `<div class="jp${has(b.cap) ? '' : ' nc'}">${jx(b.a, '', '왼쪽 이미지')}${jx(b.b, '', '오른쪽 이미지')}</div>${cap(b.cap)}` }]
+  if (b.t === 'cases') return [{ cls: 'jc', html: b.items.map((x, j) => `<div>${jx(x.img, 'ci', (j ? '오른쪽' : '왼쪽') + ' 이미지')}<b>${or(x.title, '제목')}</b>${has(x.text) ? `<p>${esc(x.text)}</p>` : ''}${has(x.source) ? `<small>${esc(x.source)}</small>` : ''}</div>`).join('') }]
+  if (b.t === 'key') return [{ cls: 'jk', html: `<div>KEY MESSAGE</div><p>${or(b.text, '핵심 문장')}</p>` }]
+  if (b.t === 'quote') return [{ cls: 'jq' + (b.items.length > 1 ? ' two' : ''), html: b.items.map(x => `<div><div class="hd1x">${x.pic.length ? jx(x.pic, 'av', '') : ''}<div><div class="nm">${or(x.n, '이름')}</div>${has(x.r) ? `<div class="rl">${esc(x.r)}</div>` : ''}</div></div><p>${or(x.q, '“인용문”')}</p></div>`).join('') }]
+  if (b.t === 'stats') return [{ cls: 'js', html: b.items.map(x => `<div><b>${or(x.v, '00%')}</b><span>${or(x.l, '설명')}</span></div>`).join('') }]
+  return []
+}
+/* 사이트에서의 간격: 블록 앞뒤로 빈 문단(--bl)이 하나씩 들어가고, 문단 앞 16 · 소제목 앞 40 */
+function gapOf(a, b) {
+  if (!a) return 0
+  const kind = x => x.cls === 'jt' ? 'T' : x.cls === 'jn' ? 'N' : 'C', h3 = b.cls === 'jt' && /^<h3/.test(b.html), A = kind(a), B = kind(b)
+  if (B !== 'T') return 'calc(16px + var(--bl))'
+  return A === 'C' ? `calc(${h3 ? 56 : 32}px + var(--bl))` : h3 ? 40 : 16
+}
+const pageSpec = f => { const L = f.blocks.flatMap(blockSpec); if (f.category === 'News' && has(f.press)) L.push({ cls: 'jt', html: `<p>출처: <a>${esc(f.press)}</a></p>`, src: 1 }); return L.map((x, i) => ({ ...x, mt: x.src ? 'calc(32px + var(--bl))' : gapOf(L[i - 1], x) })) }
+function pvLabel(key) {
+  if (key === 'card') return ['Journal 목록 · 글 맨 위', '']
+  if (key === 'head') return ['글 맨 위', '']
+  if (key === 'img') return ['Journal 목록에서 마우스를 올렸을 때', '']
+  if (key === 'meta') return ['검색 결과', '']
+  const i = S.f.blocks.findIndex(b => b.k === key), b = S.f.blocks[i]
+  return [`미리보기 · ${nn(i)} ${BT[b.t].n}`, '']
+}
+const topHTML = (f, crop) => `<div class="jh${crop ? ' crop' : ''}"><div class="d">${esc(dot(f.date)) || '<span class="je">날짜</span>'}</div><h1>${or(f.title, '제목')}</h1><p>${or(f.summary, '소개 문장')}</p></div>`
+/* 목록: 맨 위가 작성 중인 글, 아래 2개는 사이트에 올라가 있는 같은 구분의 글 */
+const EXROWS = {
+  Insight: [['2027 트렌드 리포트 下', '2026-12-14'], ['세상에서 가장 오래된 UI', '2026-08-06']],
+  News: [["유플리트, 한국건설·안전박람회서 'AI·IoT 안전관리' 3종 선봬", '2026-10-21'], ['유플리트, ‘세이프유 웍스(SAFE U WORKS)’ 로 중대재해처벌법 대응', '2026-10-15']],
+  Notice: [['(공고) 기준일 및 주주명부 폐쇄기간 설정 공고', '2026-12-15'], ['(공고) 기준일 및 주주명부 폐쇄기간 설정 공고', '2025-12-15']] }
+const listHTML = (f, hv) => `<div class="jl">${[[f.title, f.date, 1], ...EXROWS[f.category]].map(([t, d, me]) => `<div class="r${me ? ' me' + (hv ? ' hv' : '') : ''}"><span class="cap">${me ? '작성 중인 글' : '예시'}</span><span class="c">${esc(f.category)}</span><span class="t">${or(t, '제목')}</span><span class="w">${esc(dot(d))}</span>${me && hv ? jx(f.cover, 'cv', '대표 이미지') : ''}</div>`).join('')}</div>`
+function pv(key) {
+  const row = document.querySelector(`.row[data-row="${key}"]`); if (!row) return
+  const inn = row.querySelector('.pv .seg-in'), f = S.f
+  if (key === 'card') inn.innerHTML = listHTML(f) + `<div class="jlab">글을 열었을 때</div>` + topHTML(f, true)
+  else if (key === 'img') inn.innerHTML = listHTML(f, true) + (f.cover.length ? `<div class="jcov"><div class="ln">${jx(f.cover, 'sq', '')}<i></i></div><p>점선 안쪽만 목록에 보입니다.</p></div>` : '')
+  else if (key === 'head') inn.innerHTML = topHTML(f, true)
+  else if (key === 'meta') inn.innerHTML = `<div class="serp"><div class="u">upleat.com › journal › ${esc(f.slug || autoSlug(f))}</div><div class="t">${esc(f.metaTitle || (f.title || '제목') + ' | 유플리트 Journal')}</div><div class="d">${esc(String(f.metaDesc || f.summary || '소개 문장').slice(0, 160))}</div></div>`
+  else {
+    const b = S.f.blocks.find(x => x.k === key); if (!b) return
+    let box = inn.firstElementChild
+    if (!box) { box = document.createElement('div'); box.className = 'b1440'; inn.appendChild(box) }
+    const L = blockSpec(b); if (UB) UB.render(box, L.map((x, i) => ({ ...x, mt: gapOf(L[i - 1], x) }))); else box.innerHTML = '<div class="ub-ph">미리보기 부품을 불러오지 못했습니다</div>'
+  }
+  const [a, c] = pvLabel(key), l = row.querySelector('.pvl'); l.innerHTML = `<b>${esc(a)}</b><span>${esc(c)}</span>`
+}
+const pvT = {}
+const pvLater = key => { clearTimeout(pvT[key]); pvT[key] = setTimeout(() => pv(key), 90) }
+function thumbs(root) { if (!UB) return; root.querySelectorAll('[data-dthumb]').forEach(el => { UB.render(el, [{ c: el.dataset.dthumb, p: {} }]); watch(el.parentElement) }) }
+const rowKeys = () => S.view === 'body' ? ['head', ...S.f.blocks.map(b => b.k), 'meta'] : S.view === 'setup' ? [STEPS[S.step].key] : []
+/* 미리보기 폭: 본문은 사이트를 1112폭으로 연 모습(본문 칸 1080) → 좁은 칸에서도 글자가 크게 보임 */
+const VW = key => ({ card: 1200, img: 1200, head: 1440, meta: 620 })[key] || 1128
+const rowHTML = key => `<section class="row${key === 'head' ? ' head' + (HEADO ? ' open' : '') : ['top', 'img', 'meta', 'card'].includes(key) ? '' : ' body'}" data-row="${key}" id="row-${key}"><div class="fm">${rowForm(key)}</div><div class="pv" aria-hidden="true"><div class="pvl"></div><div class="seg" data-vw="${VW(key)}"><div class="seg-in" style="width:${VW(key)}px"></div></div></div></section>`
+function renderAll() {
+  setView(); crumb(); lnbView(); if (S.view !== 'home') mark()
+  if (S.view === 'home') return renderHome()
+  if (S.view === 'setup') return renderSetup()
+  const y = scrollY, keys = rowKeys(), act = document.activeElement?.id, H = new Map()
+  document.querySelectorAll('.row').forEach(r => H.set(r.dataset.row, r.querySelector('.pv .seg')?.style.height))
+  R.innerHTML = keys.map(rowHTML).join('') + `<div class="finish"><p id="endT"></p><button class="btn pri" type="button" data-act="done">작성 완료</button></div>`
+  UB?.sweep()
+  document.querySelectorAll('.row').forEach(r => { const h = H.get(r.dataset.row), sg = r.querySelector('.pv .seg'); if (h && sg) sg.style.height = h })
+  document.querySelectorAll('.row .pv .seg').forEach(watch)
+  keys.forEach(pv); thumbs($('rows')); lnbAt()
+  paintNeed(); scrollTo(0, y); if (act) $(act)?.focus({ preventScroll: true })
+}
+function rerow(key) {
+  const row = document.querySelector(`.row[data-row="${key}"]`); if (!row) return renderAll()
+  const act = document.activeElement?.id
+  row.querySelector('.fm').innerHTML = rowForm(key); UB?.sweep(); thumbs(row); pv(key); wzPaint(); paintNeed()
+  if (act) $(act)?.focus({ preventScroll: true })
+}
+const rowOf = p => S.view === 'setup' ? STEPS[S.step].key : rowOfPath(p)
+const rowOfPath = p => p.startsWith('blocks.') ? S.f.blocks[+p.split('.')[1]]?.k : ['cover', 'author', 'slug'].includes(p.split('.')[0]) ? 'img' : ['metaTitle', 'metaDesc', 'memo'].includes(p) ? 'meta' : 'card'
+function renderPick() { if (S.view === 'home') renderHome() }
+const setView = () => ['home', 'setup', 'body'].forEach(v => document.body.classList.toggle('v-' + v, S.view === v))
+const crumb = () => { $('crumb').textContent = S.view === 'home' ? '' : `${KD.name(S.f) || '새 ' + KD.noun} · ${S.view === 'setup' ? `기본 정보 ${S.step + 1}/${STEPS.length}` : '본문'}` }
+const fmtWhen = s => { const d = new Date(s); return isNaN(d) ? '' : d.toLocaleString('ko-KR', { month: 'numeric', day: 'numeric', hour: '2-digit', minute: '2-digit' }) }
+
+/* ================= 처음 화면 ================= */
+function renderHome() {
+  const act = document.activeElement?.dataset?.act, n = S.list.length, st = Object.fromEntries(STATUS), DR = drafts(), DI = new Set(DR.map(x => x.id))
+  if (HOME === 'list' && GH.ok) {
+    const L = S.list.slice().sort((a, b) => String(b.updatedAt).localeCompare(String(a.updatedAt)))
+    R.innerHTML = `<div class="home hlist"><div class="hlist-h"><button class="btn sm ghost" type="button" data-act="h-back">← 뒤로</button><h2>이어서 할 ${KD.noun}</h2><span class="to">${n}건 · 최근 수정 순</span></div>
+      <div class="hl">${L.length ? L.map(d => DEL === d.id ? `<div class="hrow ask" role="group" aria-label="삭제 확인"><div class="hq"><b>${esc(d.title || '제목 없음')}</b><small>삭제할까요? 올린 이미지까지 함께 지워집니다.</small></div><button class="btn sm" type="button" data-act="h-delno">취소</button><button class="btn sm dng" type="button" data-act="h-delok" data-v="${esc(d.id)}">삭제</button></div>` : `<div class="hrow" data-id="${esc(d.id)}"><button class="hi" type="button" data-act="h-open" data-v="${esc(d.id)}"><b>${esc(d.title || '제목 없음')}</b><span class="st ${esc(d.status)}">${esc(st[d.status] || '작성 중')}</span><small>${esc(KD.sub(d))}${d.updatedAt ? ' · ' + esc(fmtWhen(d.updatedAt)) + ' 수정' : ''}${DI.has(d.id) ? ' · <span class="lc">이 브라우저에 저장 안 된 변경 있음</span>' : ''}</small></button><button class="ic hx" type="button" data-act="h-del" data-v="${esc(d.id)}" aria-label="${esc(d.title || '제목 없음')} 삭제" title="삭제">✕</button></div>`).join('') : '<div class="hempty">저장된 ' + KD.noun + (KD.ga || '가') + ' 없습니다</div>'}</div></div>`
+  } else {
+    if (HOME === 'list') HOME = 'start'
+    const sub = GH.state === 'wait' ? '저장된 글 확인 중…' : !GH.ok ? '저장 서버에 연결되지 않았습니다' : !GH.listed ? '목록 불러오는 중…' : n ? `저장된 ${KD.noun} ${n}건` : `아직 저장된 ${KD.noun}${KD.ga || '가'} 없습니다`
+    R.innerHTML = `<div class="home"><div class="eb">${KD.home[0]}</div><h1>${KD.home[1]}</h1>
+      <p class="lead">${KD.home[2]}</p>
+      <div class="hacts"><button class="hb" type="button" data-act="h-list" ${GH.ok && n ? '' : 'disabled'}><b>이어서 하기</b><span>${sub}</span><span class="ar" aria-hidden="true">→</span></button>
+      <button class="hb pri" type="button" data-act="h-new"><b>새로 만들기</b><span>${KD.home[3]}</span><span class="ar" aria-hidden="true">→</span></button></div>
+      ${DR.length ? `<section class="hdr" aria-labelledby="hdrT"><h2 id="hdrT">저장 안 된 글 ${DR.length}건</h2><p>이 브라우저에만 남아 있습니다. 이어서 쓰고 저장해 주세요.</p><div class="hl">${DR.map(d => `<div class="hd1"><div><b>${esc(KD.name(d.f) || '제목 없음')}</b><small>${d.at ? esc(fmtWhen(d.at)) + '에 마지막으로 씀' : ''}</small></div><button class="btn sm ghost" type="button" data-act="h-ldel" data-v="${esc(d.id)}">지우기</button><button class="btn sm" type="button" data-act="h-open" data-v="${esc(d.id)}">이어서 쓰기</button></div>`).join('')}</div></section>` : ''}
+      <div class="hfoot"><button class="lnk" type="button" data-act="h-ex">게시된 예시로 둘러보기</button>${KD.link}</div></div>`
+  }
+  if (act) R.querySelector(`[data-act="${act}"]`)?.focus({ preventScroll: true })
+  mark()
+}
+
+async function deleteWork(id, btn) {
+  const row = btn.closest('.hrow'); row.querySelectorAll('button').forEach(x => x.disabled = true); btn.textContent = '삭제 중…'
+  try { await api(`/api/work?id=${id}`, { method: 'DELETE' }) }
+  catch (e) { if (e.status !== 404) { DEL = null; renderHome(); R.querySelector('.hl')?.insertAdjacentHTML('beforebegin', `<p class="herr" role="alert">삭제하지 못했습니다 · ${esc(why(e))}</p>`); return } }
+  dropDraft(id)
+  if (S.cur === id) { S.cur = null; S.sha = null; S.f = blank(); S.dirty = false; S.rev++ }
+  await popOut(row)
+  S.list = S.list.filter(x => x.id !== id); DEL = null
+  if (S.view === 'home') { renderHome(); (R.querySelector('.hi') || R.querySelector('[data-act="h-back"]'))?.focus() }
+}
+
+/* ================= 기본 정보 3단계 ================= */
+function renderSetup() {
+  const st = STEPS[S.step]
+  R.innerHTML = `<div class="wz"><ol class="steps" aria-label="기본 정보 단계">${STEPS.map((x, i) => `<li><button class="stp${i === S.step ? ' cur' : ''}" type="button" data-act="wz-step" data-i="${i}" ${i === S.step ? 'aria-current="step"' : ''}><i>${i + 1}</i><span>${x.n}<small>${x.d}</small></span></button></li>`).join('')}<li><button class="stp" type="button" data-act="wz-body"><i>${STEPS.length + 1}</i><span>본문 작성<small></small></span></button></li></ol>
+    ${rowHTML(st.key)}
+    <div class="wz-foot"><button class="btn" type="button" data-act="wz-prev">${S.step ? '← 이전' : S.back ? '← 본문으로' : '← 처음 화면'}</button><span class="wz-miss" id="wzMiss" aria-live="polite"></span><button class="btn pri" type="button" data-act="wz-next">${S.step < STEPS.length - 1 ? `다음 · ${STEPS[S.step + 1].n} →` : S.back ? '저장하고 본문으로 →' : '본문 쓰러 가기 →'}</button></div></div>`
+  UB?.sweep(); R.querySelectorAll('.row .pv .seg').forEach(watch); pv(st.key); thumbs(R); wzPaint()
+}
+const fieldEl = k => k === 'tags' ? R.querySelector('[data-tag]') : SINGLE.includes(k) ? R.querySelector(`[data-act="mfile"][data-p="${k}"]`) : R.querySelector(`[data-p="${k}"]`)
+function wzPaint(focus) {
+  if (S.view !== 'setup') return
+  const st = STEPS[S.step], m = stepMissing(S.step), n = st.req.length, el = $('wzMiss')
+  const done = STEPS.map((_, i) => !stepMissing(i).length), all = done.every(Boolean)
+  R.querySelectorAll('.steps [data-act="wz-step"]').forEach(b => { const i = +b.dataset.i, d = done[i] && i !== S.step; b.classList.toggle('done', d); b.querySelector('i').textContent = d ? '✓' : i + 1; b.disabled = i === S.step || !(i < S.step || done.slice(0, i).every(Boolean)) })
+  const b4 = R.querySelector('.steps [data-act="wz-body"]'); if (b4) { b4.disabled = !all; b4.classList.toggle('done', all); b4.querySelector('small').textContent = all ? '기본 정보 완료 · 바로 가기' : `1~${STEPS.length}단계를 마치면 열립니다` }
+  if (el) { el.className = 'wz-miss' + (m.length ? (TRIED[S.step] ? ' bad' : '') : ' ok'); el.textContent = m.length ? `필수 ${n - m.length}/${n} · 남은 칸: ${m.map(x => x[1]).join(', ')}` : n ? `필수 ${n}칸을 모두 채웠습니다` : '필수 칸이 없습니다 · 바로 넘어가도 됩니다' }
+  if (el && UPJ.size) { el.className = 'wz-miss'; el.textContent = GO ? '이미지를 다 올린 뒤 넘어갑니다…' : '이미지를 올리는 중입니다…' }
+  R.querySelectorAll('.f.bad').forEach(x => x.classList.remove('bad'))
+  if (!TRIED[S.step]) return
+  let first = null
+  for (const [k] of m) { const t = fieldEl(k), f = t?.closest('.f'); if (f) { f.classList.add('bad'); first = first || t } }
+  if (focus && first) { first.focus(); shake(first.closest('.f')) }
+}
+const shake = f => { if (f && !RM.matches) f.animate([{ transform: 'none' }, { transform: 'translateX(-7px)' }, { transform: 'translateX(6px)' }, { transform: 'translateX(-3px)' }, { transform: 'none' }], { duration: 340, easing: 'ease-out' }) }
+/* 다른 화면으로 가기 전에 지금까지 쓴 것 저장 */
+let navBusy = false
+async function nav(note, fn) {
+  if (navBusy) return false; navBusy = true
+  const bs = [...R.querySelectorAll('.wz-foot .btn, .steps .stp, [data-act="edit-top"]')], was = bs.map(b => b.disabled); bs.forEach(b => b.disabled = true)
+  try {
+    if (UPJ.size) { say('이미지를 다 올린 뒤 넘어갑니다…'); if ($('wzMiss')) $('wzMiss').textContent = '이미지를 다 올린 뒤 넘어갑니다…'; await Promise.allSettled([...UPJ]) }
+    while (saving) await wait(60)
+    if (S.dirty && (S.sha || hasText())) { if ($('wzMiss')) $('wzMiss').textContent = '저장하는 중…'; await save(note) }
+    draftNow()
+  } finally { navBusy = false; bs.forEach((b, i) => b.disabled = was[i]) }
+  if ($('cfDlg').open) { wzPaint(); return false }
+  fn(); return true
+}
+const slideIn = d => { if (RM.matches) return; R.querySelector('.wz .row')?.animate([{ opacity: 0, transform: `translateX(${d * 32}px)` }, { opacity: 1, transform: 'none' }], { duration: 340, easing: EASE }) }
+const viewIn = () => { if (RM.matches) return; R.firstElementChild?.animate([{ opacity: 0, transform: 'translateY(14px)' }, { opacity: 1, transform: 'none' }], { duration: 360, easing: EASE }) }
+function wzGo(i) {
+  if (i === S.step) return
+  if (i > S.step) for (let k = S.step; k < i; k++) if (stepMissing(k).length) { TRIED[k] = true; if (k !== S.step) { S.step = k; renderAll() } wzPaint(true); return }
+  const d = i > S.step ? 1 : -1
+  nav(STEPS[S.step].n, () => { S.step = i; renderAll(); scrollTo(0, 0); slideIn(d); R.querySelector('.wz .fm input, .wz .fm select, .wz .fm textarea, .wz .fm [data-act="mfile"]')?.focus({ preventScroll: true }) })
+}
+let GO = false
+async function wzNext() { if (GO) return; if (UPJ.size && stepMissing(S.step).length) { GO = true; wzPaint(); await Promise.allSettled([...UPJ]); GO = false; if (S.view !== 'setup') return } if (stepMissing(S.step).length) { TRIED[S.step] = true; wzPaint(true); return } S.step < STEPS.length - 1 ? wzGo(S.step + 1) : toBody() }
+function toBody() {
+  const k = STEPS.findIndex((_, i) => stepMissing(i).length)
+  if (k >= 0) { TRIED[k] = true; if (S.view !== 'setup' || S.step !== k) { S.view = 'setup'; S.step = k; renderAll() } wzPaint(true); return }
+  nav(S.view === 'setup' ? STEPS[S.step].n : '', () => { S.view = 'body'; S.back = false; renderAll(); scrollTo(0, 0); viewIn() })
+}
+const editTop = () => nav('본문', () => { S.view = 'setup'; S.step = 0; S.back = true; TRIED = {}; renderAll(); scrollTo(0, 0); slideIn(-1); $(KD.first)?.focus({ preventScroll: true }) })
+const goHome = () => nav('중간 저장', () => { S.view = 'home'; HOME = 'start'; renderAll(); scrollTo(0, 0); viewIn(); relist() })
+const relist = () => { if (GH.ok) loadList().then(renderPick).catch(() => {}) }
+
+/* ================= 브라우저 뒤로·앞으로 = 화면 단계 이동 ================= */
+let BOOT = true, POP = false, FPS = false
+const here = () => ({ v: S.view === 'home' ? HOME : S.view, step: S.view === 'setup' ? S.step : 0, id: S.view === 'home' ? null : S.cur })
+const sameAt = (a, b) => !!a && a.v === b.v && a.step === b.step && a.id === b.id
+function mark() { const h = here(); if (sameAt(history.state, h) && !BOOT) return; try { history[BOOT || POP ? 'replaceState' : 'pushState'](h, '') } catch (e) {} }
+addEventListener('popstate', async e => {
+  if (FPS) { FPS = false; return }
+  if ($('fp').classList.contains('on')) { shutFull(); return }
+  document.querySelectorAll('dialog[open]').forEach(d => d.close())
+  const t = e.state; if (!t || sameAt(t, here())) return
+  const ok = await nav('중간 저장', () => {
+    POP = true
+    if (t.v === 'start' || t.v === 'list' || t.id !== S.cur) { S.view = 'home'; HOME = t.v === 'list' ? 'list' : 'start' }
+    else if (t.v === 'body' && setupDone()) S.view = 'body'
+    else { S.view = 'setup'; S.step = t.v === 'setup' ? t.step : firstOpen() }
+    renderAll(); mark(); POP = false; scrollTo(0, 0); viewIn(); if (S.view === 'home') relist()
+  })
+  if (!ok) mark()
+})
+
+/* ================= 상태 저장(브라우저 임시본) ================= */
+const say = (t, c = '') => { const e = $('save'); e.textContent = t; e.className = 'save ' + c }
+/* 저장 안 된 글은 글마다 따로 이 브라우저에 보관 → 새로 만들거나 다른 글을 열어도 사라지지 않음 */
+const DK = KD.dk
+const readDR = () => { try { return JSON.parse(localStorage.getItem(DK) || '{}') || {} } catch (e) { return {} } }
+const writeDR = d => { try { localStorage.setItem(DK, JSON.stringify(d)); return true } catch (e) { return false } }
+const draftOf = id => readDR()[id] || null
+const drafts = () => Object.entries(readDR()).filter(([, x]) => x?.f).map(([id, x]) => ({ id, ...x })).sort((a, b) => (b.at || 0) - (a.at || 0))
+const dropDraft = id => { const d = readDR(); if (id in d) { delete d[id]; writeDR(d) } }
+let draftT = 0, MINE = null
+function draftNow() {
+  clearTimeout(draftT); if (!S.cur) return
+  if (S.dirty) { const d = readDR(); d[S.cur] = { sha: S.sha, f: S.f, at: Date.now() }; MINE = S.cur; if (!writeDR(d)) say('브라우저 저장 공간이 부족합니다 · 지금 저장해 주세요', 'err') }
+  else if (MINE === S.cur) { dropDraft(S.cur); MINE = null }
+}
+const draft = () => { clearTimeout(draftT); draftT = setTimeout(draftNow, 300) }
+addEventListener('pagehide', draftNow); document.addEventListener('visibilitychange', () => { if (document.hidden) draftNow() })
+/* 예전 방식(하나만 보관)으로 남아 있던 임시본 옮기기 */
+if (KD.id === 'w') try { const o = JSON.parse(localStorage.getItem('uplt-wf-draft') || 'null'); if (o?.f && o.dirty) { const d = readDR(), id = o.cur || newId(); if (!d[id]) { d[id] = { sha: o.sha || null, f: o.f, at: Date.now() }; writeDR(d) } } localStorage.removeItem('uplt-wf-draft') } catch (e) {}
+const touch = () => { S.dirty = true; S.rev++; say('저장 안 됨' + (phone.matches ? '' : ' · ⌘S')); draft(); crumb(); wzPaint(); paintNeed() }
+
+/* ================= 이벤트 ================= */
+const R = $('rows')
+/* ================= 글 편집 칸 ================= */
+/* 붙여 넣거나 쓴 것에서 사이트가 쓰는 것만 남김: 문단, 소제목, 목록, 굵게, 기울임, 링크, 줄바꿈 */
+const BLK = /^(P|DIV|H[1-6]|UL|OL|LI|BLOCKQUOTE|TABLE|TBODY|THEAD|TFOOT|TR|TD|TH|SECTION|ARTICLE|FIGURE|FIGCAPTION|PRE|HR|MAIN|HEADER|FOOTER|ASIDE|DL|DT|DD|DETAILS|SUMMARY|CENTER)$/
+const HASBLK = 'p,div,h1,h2,h3,h4,h5,h6,ul,ol,table,blockquote,section,article,pre'
+const okHref = h => { h = String(h || '').trim(); return /^(https?:\/\/|mailto:|\/(?!\/))/i.test(h) ? h : '' }
+function inl(n, c = {}) {
+  if (n.nodeType === 3) return esc(n.data.replace(/[\s\u00a0]+/g, ' '))
+  if (n.nodeType !== 1) return ''
+  const t = n.tagName.toUpperCase(); if (t === 'BR') return '<br>'
+  if (/^(STYLE|SCRIPT|IMG|SVG|PICTURE|VIDEO|IFRAME|META|LINK|TITLE|BUTTON|INPUT|TEXTAREA|SELECT|TEMPLATE|OBJECT)$/.test(t)) return ''
+  const w = n.style?.fontWeight || '', st = n.style?.fontStyle || ''
+  const b = !c.b && (/^(B|STRONG)$/.test(t) ? !/^(normal|[1-4]00)$/.test(w) : /^(bold|bolder|[6-9]00)$/.test(w)), i = !c.i && (/^(I|EM)$/.test(t) ? st !== 'normal' : st === 'italic'), a = !c.a && t === 'A' ? okHref(n.getAttribute('href')) : ''
+  let o = [...n.childNodes].map(x => inl(x, { b: c.b || b, i: c.i || i, a: c.a || a })).join(''); if (!o.trim()) return o ? ' ' : ''
+  if (i) o = `<em>${o}</em>`; if (b) o = `<strong>${o}</strong>`; if (a) o = `<a href="${esc(a)}">${o}</a>`
+  return o
+}
+const trimBr = s => s.replace(/^(?:\s|<br>)+|(?:\s|<br>)+$/g, '').replace(/ {2,}/g, ' ')
+const even = s => ['strong', 'em', 'a'].every(t => (s.match(new RegExp(`<${t}[ >]`, 'g')) || []).length === (s.match(new RegExp(`</${t}>`, 'g')) || []).length)
+const pushP = (out, s) => { const L = s.split(/(?:<br>\s*){2,}/); (L.every(even) ? L : [s]).map(trimBr).filter(plain).forEach(x => out.push(['p', x])) }
+function kidsTo(n, out) {
+  let cur = ''; const flush = () => { pushP(out, cur); cur = '' }
+  for (const c of n.childNodes) {
+    if (c.nodeType === 1 && BLK.test(c.tagName.toUpperCase())) { flush(); blkTo(c, out) }
+    else if (c.nodeType === 1 && c.querySelector(HASBLK)) { flush(); kidsTo(c, out) }
+    else cur += inl(c)
+  }
+  flush()
+}
+function blkTo(e, out) {
+  const t = e.tagName.toUpperCase()
+  if (/^H[1-6]$/.test(t)) { const x = trimBr([...e.childNodes].map(k => inl(k, { b: 1 })).join('')); if (plain(x)) out.push(['h3', x]); return }
+  if (t === 'UL' || t === 'OL') {
+    const items = [...e.querySelectorAll('li')].map(li => { const c = li.cloneNode(true); c.querySelectorAll('ul,ol').forEach(x => x.remove()); const o = []; kidsTo(c, o); return o.map(x => x[1]).join('<br>') }).filter(plain)
+    if (items.length) { const l = out[out.length - 1]; if (l && l[0] === t.toLowerCase()) l[1].push(...items); else out.push([t.toLowerCase(), items]) } return
+  }
+  if (t === 'TABLE') { const rows = [...e.querySelectorAll('tr')].map(tr => [...tr.children].map(td => { const o = []; kidsTo(td, o); return o.map(x => Array.isArray(x[1]) ? x[1].join(' ') : x[1]).join(' ') }).filter(plain).join(tr.children.length === 2 ? ' : ' : ' · ')).filter(plain); if (rows.length) out.push(['ul', rows]); return }
+  if (t !== 'HR') kidsTo(e, out)
+}
+const toHTML = L => L.map(([t, x]) => Array.isArray(x) ? `<${t}>${x.map(i => `<li>${i}</li>`).join('')}</${t}>` : `<${t}>${x}</${t}>`).join('')
+const cleanEl = el => { const o = []; kidsTo(el, o); return toHTML(o) }
+const cleanStr = h => cleanEl(new DOMParser().parseFromString(String(h || ''), 'text/html').body)
+const edHTML = t => cleanEl(t)
+/* 서식 없는 글·마크다운 붙여넣기: 줄마다 문단, #은 소제목, -는 목록, **굵게**, [글자](주소) */
+function mdHTML(s) {
+  const L = [], q = x => esc(x.trim()).replace(/\*\*(.+?)\*\*/g, '<strong>$1</strong>').replace(/\[([^\]]+)\]\(([^)\s]+)\)/g, (m, t, u) => okHref(u.replace(/&amp;/g, '&')) ? `<a href="${u}">${t}</a>` : t)
+  for (const l of s.replace(/\r/g, '').split('\n')) {
+    if (!l.trim() || /^\s*([-*_])\1{2,}\s*$/.test(l)) continue
+    const h = l.match(/^\s*#{1,6}\s+(.+)/), li = l.match(/^\s*[-*•]\s+(.+)/)
+    if (h) L.push(['h3', q(h[1].replace(/\*\*/g, ''))]); else if (li) { const p = L[L.length - 1]; p && p[0] === 'ul' ? p[1].push(q(li[1])) : L.push(['ul', [q(li[1])]]) } else L.push(['p', q(l.replace(/^\s*>\s?/, ''))])
+  }
+  return toHTML(L)
+}
+const cmd = (c, v) => document.execCommand(c, false, v)
+const edOf = n => (n?.nodeType === 1 ? n : n?.parentElement)?.closest?.('.ed') || null
+const edKids = el => [...el.children].filter(x => x.offsetHeight)
+let CAR = null
+/* 커서가 몇 번째 문단에 있는지 기억 (메뉴를 누르면 그 문단 뒤에 넣음) */
+document.addEventListener('selectionchange', () => {
+  const s = getSelection(), el = edOf(s.anchorNode); if (!el) return
+  let n = s.focusNode; while (n && n.parentElement !== el) n = n.parentElement
+  CAR = { id: el.id, n: n ? edKids(el).indexOf(n) + 1 : 0 }
+  const T = el.closest('.edw').querySelector('.edt'), on = (c, v) => T.querySelector(`[data-ed="${c}"]`).setAttribute('aria-pressed', String(!!v)), q = c => { try { return document.queryCommandState(c) } catch (e) { return false } }
+  on('h', n?.tagName === 'H3'); on('b', q('bold') && n?.tagName !== 'H3'); on('i', q('italic')); on('l', q('insertUnorderedList')); on('a', (s.anchorNode.nodeType === 1 ? s.anchorNode : s.anchorNode.parentElement)?.closest('a')); lnbAt()
+})
+R.addEventListener('focusin', e => { const el = e.target; if (!el.classList.contains('ed')) return; cmd('defaultParagraphSeparator', 'p'); if (!el.children.length && !el.textContent.trim()) { el.innerHTML = '<p><br></p>'; getSelection().collapse(el.firstChild, 0) } })
+let SELD = false
+R.addEventListener('beforeinput', e => { if (e.target.classList?.contains('ed')) SELD = /^delete/.test(e.inputType) && !getSelection().isCollapsed })
+R.addEventListener('input', e => { const el = e.target; if (!el.classList?.contains('ed')) return
+  /* 전부 골라 지우면 소제목·목록 서식도 함께 지움 */
+  if (SELD && !el.textContent.trim()) { SELD = false; if (el.querySelector('li')) cmd('insertUnorderedList'); if (el.querySelector('h3')) cmd('formatBlock', 'p') }
+  if (!el.children.length || [...el.childNodes].some(x => x.nodeType === 3 && x.data.trim())) cmd('formatBlock', 'p')
+  el.classList.toggle('mt', !el.textContent.trim() && !el.querySelector('li')) })
+R.addEventListener('keydown', e => { if (!e.target.classList?.contains('ed')) { if (e.key === 'Enter' && e.target.closest('.edl')) { e.preventDefault(); e.target.closest('.edl').querySelector('[data-ed="aok"]').click() } return }
+  if ((e.metaKey || e.ctrlKey) && e.key.toLowerCase() === 'k') { e.preventDefault(); e.target.closest('.edw').querySelector('[data-ed="a"]').click() }
+  /* 소제목 끝에서 엔터 → 다음은 본문 문단 */
+  if (e.key === 'Enter' && !e.isComposing && !e.shiftKey && document.queryCommandValue('formatBlock') === 'h3') setTimeout(() => { if (document.queryCommandValue('formatBlock') === 'h3') { let n = getSelection().anchorNode; const el = edOf(n); while (n && n.parentElement !== el) n = n.parentElement; if (n && !n.textContent.trim()) cmd('formatBlock', 'p') } }) })
+R.addEventListener('paste', e => {
+  const el = edOf(e.target); if (!el) return
+  const d = e.clipboardData, h = d.getData('text/html'), t = d.getData('text/plain'), files = [...d.files].filter(f => /^image\//.test(f.type))
+  e.preventDefault()
+  if (files.length && !t.trim()) { addFiles(files, edTarget() || { i: S.f.blocks.findIndex(b => 'i_blocks_' + S.f.blocks.indexOf(b) + '_html' === el.id) + 1 }); return }
+  const md = /^\s*(#{1,6}\s|[-*•]\s)|\*\*.+?\*\*/m.test(t) && !/<(h[1-6]|li|strong|b|p)[\s>]/i.test(h)
+  let out = h && !md ? cleanStr(h) : mdHTML(t); if (!out) return
+  const one = out.match(/^<p>((?:(?!<\/?p>).)*)<\/p>$/s), pics = h ? new DOMParser().parseFromString(h, 'text/html').querySelectorAll('img').length : 0
+  /* 여러 문단이면 빈 문단은 바꿔 끼우고, 아니면 지금 문단 뒤에 넣음 */
+  if (one) cmd('insertHTML', one[1])
+  else { const s = getSelection(), top = () => { let n = s.anchorNode; while (n && n.parentElement !== el) n = n.parentElement; return n }
+    /* 되돌리기(⌘Z)가 되도록 편집 명령으로만 넣음: 빈 문단을 만든 뒤 그 자리에 */
+    if (!s.isCollapsed) cmd('delete')
+    let n = top(); if (!n) { cmd('formatBlock', 'p'); n = top() }
+    if (n && /^(UL|OL)$/.test(n.tagName)) { s.selectAllChildren(n); s.collapseToEnd(); cmd('insertParagraph'); if (top() === n) cmd('insertParagraph') }
+    else if (n && n.textContent.trim()) { cmd('insertParagraph'); const t = top(); if (t.textContent.trim()) { cmd('insertParagraph'); const u = top(); if (u.textContent.trim() && u.previousElementSibling) s.collapse(u.previousElementSibling, 0) } }
+    if (top()?.tagName === 'H3') cmd('formatBlock', 'p')
+    cmd('insertHTML', out) }
+  const c = [...new DOMParser().parseFromString(out, 'text/html').body.children].length
+  const tb = h && !md && /<table[\s>]/i.test(h) ? '표는 목록으로 바꿔 넣었습니다' : ''
+  if (pics || tb) say([pics ? `글만 붙여 넣었습니다 · 그림 ${pics}개는 이미지 섹션으로 따로 넣어 주세요` : '', tb].filter(Boolean).join(' · '), 'err'); else if (c > 1) say(`${c}개 문단을 붙여 넣었습니다 · 저장 안 됨`)
+})
+/* 도구 모음 */
+let LINKR = null
+R.addEventListener('mousedown', e => { if (e.target.closest('.edt [data-ed]')) e.preventDefault() })
+R.addEventListener('click', e => {
+  const b = e.target.closest('[data-ed]'); if (!b) return
+  const w = b.closest('.edw'), el = w.querySelector('.ed'), L = w.querySelector('.edl'), a = b.dataset.ed, s = getSelection()
+  if (a === 'aok' || a === 'arm') {
+    const x = L.querySelector('input'); let u = x.value.trim(); if (a === 'aok' && u && !okHref(u) && /^[\w-]+(\.[\w-]+)+/.test(u)) u = 'https://' + u
+    if (a === 'aok' && !okHref(u)) { x.setAttribute('aria-invalid', 'true'); x.focus(); return }
+    L.hidden = true; el.focus({ preventScroll: true }); if (LINKR) { s.removeAllRanges(); s.addRange(LINKR) }
+    if (a === 'arm') cmd('unlink'); else if (s.isCollapsed) cmd('insertHTML', `<a href="${esc(u)}">${esc(u)}</a>`); else cmd('createLink', u)
+    return
+  }
+  if (edOf(s.anchorNode) !== el) { el.focus({ preventScroll: true }) }
+  if (a === 'a') { L.hidden = !L.hidden; if (!L.hidden) { LINKR = s.rangeCount ? s.getRangeAt(0).cloneRange() : null; const x = L.querySelector('input'), at = (s.anchorNode?.nodeType === 1 ? s.anchorNode : s.anchorNode?.parentElement)?.closest('a'); if (at) { LINKR = document.createRange(); LINKR.selectNodeContents(at) } x.value = at?.getAttribute('href') || ''; x.removeAttribute('aria-invalid'); x.focus() } return }
+  if (a === 'h') cmd('formatBlock', document.queryCommandValue('formatBlock') === 'h3' ? 'p' : 'h3')
+  if (a === 'b') cmd('bold'); if (a === 'i') cmd('italic'); if (a === 'l') { cmd('insertUnorderedList')
+    /* 크롬은 문단 안에 목록을 겹쳐 만듦 → 문단을 벗김 */
+    el.querySelectorAll('p>ul,p>ol,h3>ul').forEach(u => { const n = s.anchorNode, o = s.anchorOffset; u.parentElement.replaceWith(...u.parentElement.childNodes); s.collapse(n, o) }) }
+})
+/* ---------- 글 사이에 넣기: 문단 사이 자리 {k, sp} = 섹션 k의 sp번째 문단 뒤 ---------- */
+const edIn = k => $('row-' + k)?.querySelector('.ed')
+function edTarget() {
+  const el = LASTF?.classList?.contains('ed') ? $(LASTF.id) : null; if (!el || S.view !== 'body' || CAR?.id !== el.id || !CAR.n) return null
+  const q = el.getBoundingClientRect(); if (q.bottom < headY() + 40 || q.top > innerHeight - 40) return null
+  const i = +el.dataset.p.split('.')[1], b = S.f.blocks[i], n = edKids(el).length; if (!b) return null
+  return CAR.n < n ? { k: b.k, sp: CAR.n } : { i: i + 1 }
+}
+function edPoint(y, hy) {
+  for (const b of S.f.blocks) {
+    if (b.t !== 'text') continue
+    const el = edIn(b.k), q = el.getBoundingClientRect(); if (y < Math.max(q.top, hy) || y > q.bottom) continue
+    const K = edKids(el).map(x => x.getBoundingClientRect()); if (K.length < 2 || y < (K[0].top + K[0].bottom) / 2 || y > (K[K.length - 1].top + K[K.length - 1].bottom) / 2) return null
+    let s = 1, m = 1e9; for (let i = 1; i < K.length; i++) { const d = Math.abs((K[i - 1].bottom + K[i].top) / 2 - y); if (d < m) { m = d; s = i } }
+    return { k: b.k, sp: s }
+  }
+  return null
+}
+function edGap(tg) { const el = edIn(tg.k); if (!el) return null; const K = edKids(el), q = el.getBoundingClientRect(), a = K[tg.sp - 1], b = K[tg.sp]; return a && b ? { y: (a.getBoundingClientRect().bottom + b.getBoundingClientRect().top) / 2, left: q.left, width: q.width } : null }
+/* 글을 둘로 나누고 그 사이 순서를 돌려줌 */
+function edSplit(tg) {
+  const B = S.f.blocks, i = B.findIndex(b => b.k === tg.k), K = edKids(edIn(tg.k)), part = L => { const d = document.createElement('div'); L.forEach(x => d.appendChild(x.cloneNode(true))); return cleanEl(d) }
+  const a = part(K.slice(0, tg.sp)), z = part(K.slice(tg.sp)); if (!z) return i + 1; if (!a) return i
+  B[i].html = a; B.splice(i + 1, 0, { ...nb('text'), html: z }); return i + 1
+}
+function moreAct(a, b, p, i) {
+  const B = S.f.blocks
+  if (a === 'merge') { B[i - 1].html += B[i].html; B.splice(i, 1); return true }
+  if (a === 'person') { B[i].items.push(NEWROW.person()); return true }
+  if (a === 'unperson') { B[i].items.splice(+b.dataset.v, 1); return true }
+  return false
+}
+/* 이미지 파일을 글 사이에 놓거나 캡처를 붙여 넣으면 그 자리에 이미지 섹션이 생김 */
+function addFiles(files, tg) { const B = S.f.blocks, n = new Set(B.map(b => b.k)); place({ t: 'image' }, tg); const i = B.findIndex(b => b.t === 'image' && !n.has(b.k)); if (i >= 0) upload(`blocks.${i}.media`, files) }
+const FILE = { t: 'image', file: 1 }
+let foT = 0
+function fileOver(e, slot) { if (S.view !== 'body') return; clearTimeout(foT); showTarget(FILE, slot ? null : pointTarget(FILE, e.clientX, e.clientY)); foT = setTimeout(() => showTarget(null, null), 260) }
+function fileDrop(e, slot) { if (slot || S.view !== 'body') return false; const tg = pointTarget(FILE, e.clientX, e.clientY), fs = [...e.dataTransfer.files].filter(f => /^image\//.test(f.type)); e.preventDefault(); clearTimeout(foT); showTarget(null, null); if (tg && fs.length) addFiles(fs, tg); return true }
+const valOf = t => t.isContentEditable ? edHTML(t) : t.type === 'checkbox' ? t.checked : (t.type === 'number' || t.dataset.num) ? (t.value === '' ? '' : +t.value) : t.value
+R.addEventListener('input', e => {
+  const t = e.target
+  if (t.dataset.tag) { const v = t.dataset.tag; S.f.tags = t.checked ? [...new Set([...S.f.tags, v])] : S.f.tags.filter(x => x !== v); touch(); rowKeys().forEach(pvLater); return }
+  const p = t.dataset.p; if (!p) return
+  if (t.dataset.re && t.tagName !== 'INPUT') return
+  set(S.f, p, valOf(t)); touch()
+  const k = rowOfPath(p); pvLater(k)
+  if (p === 'title' || p === 'summary' || p === 'slug') pvLater('img'), pvLater('meta')
+  if (S.view === 'setup') pvLater(STEPS[S.step].key)
+})
+R.addEventListener('change', e => {
+  const t = e.target, p = t.dataset.p
+  if (!p || !t.dataset.re) return
+  set(S.f, p, valOf(t)); touch()
+  rerow(rowOfPath(p))
+})
+R.addEventListener('click', e => {
+  const b = e.target.closest('[data-act]'); if (!b) return
+  const a = b.dataset.act, i = +b.dataset.i, p = b.dataset.p, B = S.f.blocks
+  if (a === 'up' || a === 'dn') {
+    const j = a === 'up' ? i - 1 : i + 1; if (j < 0 || j >= B.length) return
+    const k = B[i].k, before = tops();
+    [B[i], B[j]] = [B[j], B[i]]
+    touch(); renderAll(); flip(before); glow($('row-' + k))
+    const row = $('row-' + k), f = row?.querySelector(`[data-act="${a}"]:not(:disabled)`) || row?.querySelector('[data-act="up"]:not(:disabled),[data-act="dn"]:not(:disabled)'); f?.focus({ preventScroll: true })
+    return
+  }
+  if (a === 'del') { removeBlock(i); return }
+  if (a === 'h-del') { DEL = b.dataset.v; renderHome(); R.querySelector('[data-act="h-delno"]')?.focus(); return }
+  if (a === 'h-delno') { const id = DEL; DEL = null; renderHome(); R.querySelector(`[data-act="h-del"][data-v="${id}"]`)?.focus(); return }
+  if (a === 'h-delok') { deleteWork(b.dataset.v, b); return }
+  if (a === 'h-list') { DEL = null; HOME = 'list'; renderHome(); viewIn(); R.querySelector('.hi')?.focus(); return }
+  if (a === 'h-back') { HOME = 'start'; renderHome(); viewIn(); R.querySelector('[data-act="h-list"]')?.focus(); return }
+  if (a === 'h-new') { fresh(blank(), '새 ' + KD.noun, 'setup'); viewIn(); $(KD.first)?.focus(); return }
+  if (a === 'h-ex') { fresh(EXAMPLE(), KD.ex, 'body'); viewIn(); return }
+  if (a === 'h-open') { openWork(b.dataset.v); return }
+  if (a === 'h-ldel') { if (!b.dataset.sure) { b.dataset.sure = 1; b.textContent = '정말 지우기'; b.classList.add('dng'); return } dropDraft(b.dataset.v); if (S.cur === b.dataset.v) { S.cur = null; S.sha = null; S.f = blank(); S.dirty = false } renderHome(); return }
+  if (a === 'wz-next') { wzNext(); return }
+  if (a === 'wz-prev') { S.step ? wzGo(S.step - 1) : S.back ? toBody() : goHome(); return }
+  if (a === 'wz-step') { wzGo(+b.dataset.i); return }
+  if (a === 'wz-body') { toBody(); return }
+  if (a === 'edit-top') { editTop(); return }
+  if (a === 'done') { openDone(); return }
+  if (a === 'ex') { openEx(b.dataset.v); return }
+  if (a === 'head-x') { HEADO = !HEADO; const o = $('row-head'); o.classList.toggle('open', HEADO); rerow('head'); R.querySelector('[data-act="head-x"]').focus({ preventScroll: true }); return }
+  if (a === 'upre' || a === 'updel') { const k = openKey(p), L = UPS.get(k) || [], j = L[i]; UPS.set(k, L.filter(x => x !== j)); rerow(rowOf(p)); if (a === 'upre' && j) upload(p, [j.file]); return }
+  if (a === 'asis') { get(S.f, p).asis = true; touch(); rerow(rowOf(p)); return }
+  if (a === 'side') { document.body.classList.toggle('nopv'); b.textContent = document.body.classList.contains('nopv') ? '섹션 미리보기 켜기' : '섹션 미리보기 끄기'; return }
+  const key = p ? rowOfPath(p) : null
+  if (a === 'dpick') { setPick(key); return }
+  if (a === 'mopen') { OPEN[openKey(p)] = true; rerow(key); return }
+  if (a === 'mfile') { const x = document.createElement('input'); x.type = 'file'; x.accept = 'image/jpeg,image/png,image/webp,image/gif'; x.multiple = !isSingle(p); x.onchange = () => upload(p, [...x.files]); x.click(); return }
+  if (a === 'mfig') {
+    const box = $('fg_' + idOf(p)), u = (box?.value || '').trim()
+    if (!/^https:\/\/(www\.)?figma\.com\//.test(u)) { box?.setAttribute('aria-invalid', 'true'); box?.focus(); say('피그마 링크는 https://www.figma.com/ 으로 시작해야 합니다', 'err'); return }
+    const L = get(S.f, p), m = { type: 'figma', url: u, full: false, alt: '' }; isSingle(p) ? L.splice(0, L.length, m) : L.push(m)
+    OPEN[openKey(p)] = false
+  }
+  else if (a === 'mdel' || a === 'sdel') { const el = b.closest('.mi, .subrow'); popOut(el).then(() => { get(S.f, p).splice(i, 1); touch(); rerow(key) }); return }
+  else if (a === 'mup1' || a === 'mdn1') { const L = get(S.f, p), j = a === 'mup1' ? i - 1 : i + 1; if (j < 0 || j >= L.length) return; [L[i], L[j]] = [L[j], L[i]]; touch(); rerow(key); const items = [...document.querySelector(`.row[data-row="${key}"]`).querySelectorAll('.mi')].filter(x => x.querySelector(`[data-p="${p}"]`)); lift(items[j], a === 'mup1' ? -1 : 1, 10); return }
+  else if (a === 'sadd') get(S.f, p).push(NEWROW[b.dataset.v]())
+  else if (!moreAct(a, b, p, i)) return
+  touch(); rerow(key)
+  if (['mfig', 'sadd'].includes(a)) { const row = document.querySelector(`.row[data-row="${key}"]`), L = [...(row?.querySelectorAll(a === 'sadd' ? '.subrow' : '.mi') || [])].filter(x => x.querySelector(`[data-p^="${p}."]`)); popIn(L[L.length - 1]) }
+})
+R.addEventListener('focusin', e => { LASTF = e.target.id ? e.target : null })
+const hasFiles = e => [...(e.dataTransfer?.types || [])].includes('Files')
+R.addEventListener('dragover', e => { const d = e.target.closest('[data-drop]'); if (d && hasFiles(e)) { e.preventDefault(); d.classList.add('on') } if (hasFiles(e)) fileOver(e, !!d) })
+R.addEventListener('dragleave', e => { const d = e.target.closest('[data-drop]'); if (d && !d.contains(e.relatedTarget)) d.classList.remove('on') })
+addEventListener('dragover', e => { if (hasFiles(e)) e.preventDefault() })
+addEventListener('drop', e => { if (hasFiles(e)) e.preventDefault() })
+R.addEventListener('drop', e => { const d = e.target.closest('[data-drop]'); if (hasFiles(e) && fileDrop(e, !!d)) return; if (!d || !hasFiles(e)) return; e.preventDefault(); d.classList.remove('on'); upload(d.dataset.drop, [...e.dataTransfer.files]) })
+const fresh = (f, msg, view) => { draftNow(); UPS.clear(); S.cur = newId(); S.sha = null; S.f = f; S.dirty = false; S.rev++; S.view = view; S.step = 0; S.back = false; TRIED = {}; renderAll(); say(msg); scrollTo(0, 0) }
+$('homeBtn').addEventListener('click', () => goHome())
+$('saveBtn').addEventListener('click', () => save())
+$('need').addEventListener('click', nextNeed)
+$('doneBtn').addEventListener('click', () => openDone())
+/* ---------- 작성 완료 ---------- */
+const D9 = $('dnDlg'), dn = (t, body, acts) => { $('dnBx').innerHTML = `<h2 id="dnT">${t}</h2>${body}<div class="acts">${acts}</div>`; if (!D9.open) D9.showModal(); (D9.querySelector('.acts .pri') || D9.querySelector('.acts .btn'))?.focus() }
+const dBtn = (a, t, pri) => `<button class="btn${pri ? ' pri' : ''}" type="button" data-dn="${a}">${t}</button>`
+let DNN = []
+function openDone() {
+  const N = DNN = needs(), st = S.f.status
+  if (st !== 'draft') return dn(st === 'done' ? '사이트에 올라간 글입니다' : '작성 완료로 표시된 글입니다', `<p>${st === 'done' ? '여기서 고쳐도 사이트가 자동으로 바뀌지는 않습니다. 고친 내용은 담당자에게 알려 주세요.' : '더 고칠 것이 있으면 작성 중으로 되돌릴 수 있습니다.'}${S.dirty ? ' 저장 안 된 변경이 있습니다.' : ''}</p>`, dBtn('undone', '작성 중으로 되돌리기') + (S.dirty ? dBtn('save', '바뀐 내용 저장', true) : dBtn('x', '닫기', true)))
+  if (!N.length) return finish()
+  const G = []; N.forEach((n, i) => { const g = G.find(x => x.k === n.k); g ? g.t.push(n.t) : G.push({ k: n.k, i, t: [n.t] }) })
+  const nm = k => k === 'setup' ? '기본 정보' : (i => `${nn(i)} ${BT[S.f.blocks[i].t].n}`)(S.f.blocks.findIndex(b => b.k === k))
+  dn(`아직 비어 있는 칸이 ${N.length}개 있습니다`, `<p>누르면 그 칸으로 갑니다. 쓰지 않을 섹션은 ✕로 지우면 됩니다.</p><div class="nl">${G.map(g => `<button type="button" data-dn="go" data-i="${g.i}"><b>${esc(nm(g.k))}</b><small>${esc(g.t.join(', '))}</small><i>채우러 가기 →</i></button>`).join('')}</div>`, dBtn('force', '비워 둔 채 완료') + dBtn('go0', '계속 쓰기', true))
+}
+async function setStatus(v, note) {
+  const prev = S.f.status
+  dn('저장하는 중…', '<p>잠시만 기다려 주세요.</p>', '')
+  if (UPJ.size) await Promise.allSettled([...UPJ]); while (saving) await wait(60)
+  S.f.status = v; touch(); const ok = await save(note)
+  if (!ok) { S.f.status = prev; touch(); say('저장하지 못했습니다 · 쓴 내용은 이 브라우저에 남아 있습니다', 'err') }
+  paintNeed(); return ok
+}
+async function finish() {
+  if (await setStatus('ready', '작성 완료')) return dn('작성을 마쳤습니다', '<p>작성 완료로 저장했습니다. 수고하셨습니다.</p><p>사이트에는 자동으로 올라가지 않습니다. 사이트에 올리는 담당자에게 다 썼다고 알려 주세요.</p>', dBtn('x', '계속 보기') + dBtn('home', '처음 화면으로', true))
+  if ($('cfDlg').open) return D9.close()
+  dn('아직 완료하지 못했습니다', '<p>저장 서버에 연결되지 않아 저장하지 못했습니다. 쓴 내용은 이 브라우저에 남아 있습니다.</p>', dBtn('x', '닫기') + dBtn('force', '다시 시도', true))
+}
+D9.addEventListener('click', async e => {
+  const b = e.target.closest('[data-dn]'); if (!b) return; const a = b.dataset.dn
+  if (a === 'force') return finish()
+  if (a === 'undone') { if (await setStatus('draft', '작성 중으로 되돌림') || !$('cfDlg').open) D9.close(); return }
+  D9.close()
+  if (a === 'go') goNeed(DNN[+b.dataset.i]); if (a === 'go0') goNeed(DNN[0]); if (a === 'home') goHome(); if (a === 'save') save()
+})
+/* ---------- 섹션 예시 ---------- */
+function openEx(t) {
+  const [src, b] = exampleOf(t); $('exT').textContent = `${BT[t].n} 예시`; $('exS').textContent = src.includes('·') ? src : `사이트에 올라간 글 · ${src}`
+  $('exDlg').showModal(); $('exSc').scrollTop = 0
+  if (UB) UB.render($('exIn'), blockSpec(b)); watch($('exSc').firstElementChild); $('exX').focus()
+}
+$('exX').addEventListener('click', () => $('exDlg').close())
+for (const d of [D9, $('exDlg')]) d.addEventListener('mousedown', e => { if (e.target === d && !(d === D9 && !D9.querySelector('.acts .btn'))) d.close() })
+/* ---------- 전체 미리보기 ---------- */
+let FW = 1920
+const fpRO = new ResizeObserver(() => fitFull())
+function fitFull() {
+  const sc = $('fpSc'), pg = $('fpPage'), wr = $('fpWrap'); if (!$('fp').classList.contains('on')) return
+  const avail = sc.clientWidth - (FW < 1000 ? 40 : 0), s = Math.min(1, avail / FW)
+  pg.style.width = FW + 'px'; pg.style.setProperty('--pw', FW + 'px'); pg.style.transform = `scale(${s})`
+  wr.style.width = Math.floor(FW * s) + 'px'; wr.style.height = Math.ceil(pg.offsetHeight * s) + 'px'; wr.style.marginTop = FW < 1000 ? '20px' : '0'
+  $('fpNote').textContent = s < 1 ? `${FW}px 화면을 ${Math.round(s * 100)}%로 줄여 보여 줌` : `${FW}px 실제 크기`
+}
+function renderFull() {
+  $('fpTop').innerHTML = topHTML(S.f); $('fpSlug').textContent = S.f.slug || autoSlug(S.f)
+  if (UB) UB.render($('fpBody'), pageSpec(S.f)); else $('fpBody').innerHTML = '<div class="ub-ph">미리보기 부품을 불러오지 못했습니다</div>'
+  requestAnimationFrame(fitFull)
+}
+function openFull() { if (phone.matches) setFW(390); try { history.pushState({ ...here(), fp: 1 }, '') } catch (e) {} ; $('fp').classList.add('on'); document.body.classList.add('fpon'); renderFull(); fpRO.observe($('fpPage')); fpRO.observe($('fpSc')); $('fpSc').scrollTop = 0; $('fpX').focus() }
+function shutFull() { $('fp').classList.remove('on'); document.body.classList.remove('fpon'); fpRO.disconnect(); $('pvBtn').focus() }
+function closeFull() { shutFull(); if (history.state?.fp) { FPS = true; history.back() } }
+const setFW = w => { FW = w; $('fp').querySelectorAll('[data-fw]').forEach(x => x.setAttribute('aria-pressed', String(+x.dataset.fw === w))) }
+$('pvBtn').addEventListener('click', openFull)
+$('fpX').addEventListener('click', closeFull)
+$('fp').addEventListener('click', e => { const b = e.target.closest('[data-fw]'); if (!b) return; setFW(+b.dataset.fw); $('fpSc').scrollTop = 0; requestAnimationFrame(fitFull) })
+addEventListener('keydown', e => { if (e.key === 'Escape' && $('fp').classList.contains('on')) closeFull() })
+$('cfDlg').addEventListener('cancel', () => say('저장 안 됨 · 다른 곳에서 먼저 저장된 내용이 있습니다', 'err'))
+$('cfMine').addEventListener('click', () => { $('cfDlg').close(); save('덮어쓰기', true) })
+$('cfLoad').addEventListener('click', () => { $('cfDlg').close(); const id = S.cur; S.dirty = false; dropDraft(id); MINE = null; openWork(id) })
+addEventListener('keydown', e => { if ((e.metaKey || e.ctrlKey) && e.key.toLowerCase() === 's') { e.preventDefault(); if (S.view !== 'home') save() } })
+addEventListener('beforeunload', e => { if (S.dirty || UPJ.size) { e.preventDefault(); e.returnValue = '' } })
+new ResizeObserver(() => document.documentElement.style.setProperty('--hh', $('top').offsetHeight + 'px')).observe($('top'))
+
+/* ================= 마이크로 인터랙션 ================= */
+const RM = matchMedia('(prefers-reduced-motion: reduce)')
+const EASE = 'cubic-bezier(.2,.8,.2,1)', GLOW = '0 0 0 2px rgba(91,120,255,.9), 0 18px 50px rgba(0,0,0,.55)'
+const tops = () => { const m = new Map(); document.querySelectorAll('.row').forEach(r => m.set(r.dataset.row, r.getBoundingClientRect().top)); return m }
+/* 순서가 바뀐 뒤: keep 블록은 화면 같은 자리에 두고, 나머지는 원래 자리에서 새 자리로 미끄러짐 */
+function flip(before, keep) {
+  if (keep) { const r = $('row-' + keep); if (r && before.has(keep)) { const d = r.getBoundingClientRect().top - before.get(keep); if (Math.abs(d) > 1) scrollBy(0, d) } }
+  if (RM.matches) return
+  document.querySelectorAll('.row').forEach(r => { const k = r.dataset.row, b = before.get(k); if (b == null || k === keep) return; const d = b - r.getBoundingClientRect().top; if (Math.abs(d) > 1) r.animate([{ transform: `translateY(${d}px)` }, { transform: 'none' }], { duration: 460, easing: EASE }) })
+}
+/* 옮긴 블록: 살짝 들렸다 놓임 + 테두리 빛 */
+function lift(el, dir = 0, amp = 14) {
+  if (!el || RM.matches) return
+  el.animate([{ transform: `translateY(${dir * amp}px) scale(1.012)`, boxShadow: GLOW, offset: 0 }, { transform: 'scale(1.012)', boxShadow: GLOW, offset: .35 }, { transform: 'none', boxShadow: '0 0 0 0 rgba(91,120,255,0)' }], { duration: 640, easing: EASE })
+}
+/* 옮긴 블록 테두리 빛 (움직임은 flip이 맡음) */
+function glow(el) { if (!el || RM.matches) return; el.animate([{ boxShadow: GLOW }, { boxShadow: GLOW, offset: .5 }, { boxShadow: '0 0 0 0 rgba(91,120,255,0)' }], { duration: 900, easing: 'ease-out' }) }
+/* 새 블록: 아래에서 떠오르며 들어오고 파란 테두리가 한 번 퍼짐 */
+function enter(el) {
+  if (!el || RM.matches) return
+  el.animate([{ opacity: 0, transform: 'translateY(28px) scale(.98)' }, { opacity: 1, transform: 'none' }], { duration: 460, easing: EASE })
+  el.animate([{ boxShadow: '0 0 0 2px rgba(91,120,255,.95), 0 0 0 0 rgba(91,120,255,.35)' }, { boxShadow: '0 0 0 2px rgba(91,120,255,.6), 0 0 0 14px rgba(91,120,255,0)', offset: .55 }, { boxShadow: '0 0 0 0 rgba(91,120,255,0)' }], { duration: 1400, delay: 200, easing: 'ease-out' })
+}
+const popIn = el => { if (el && !RM.matches) el.animate([{ opacity: 0, transform: 'translateY(8px) scale(.98)' }, { opacity: 1, transform: 'none' }], { duration: 300, easing: EASE }) }
+/* 사라질 때: 흐려지며 작아진 뒤 높이가 접혀 아래 블록이 따라 올라옴 */
+function popOut(el, big) {
+  if (!el || RM.matches) return Promise.resolve()
+  const cs = getComputedStyle(el), h = el.offsetHeight
+  el.style.overflow = 'hidden'; el.style.pointerEvents = 'none'
+  return el.animate([
+    { opacity: 1, transform: 'none', height: h + 'px', paddingTop: cs.paddingTop, paddingBottom: cs.paddingBottom, marginBottom: cs.marginBottom },
+    { opacity: 0, transform: 'scale(.96)', height: h + 'px', paddingTop: cs.paddingTop, paddingBottom: cs.paddingBottom, marginBottom: cs.marginBottom, offset: .42 },
+    { opacity: 0, transform: 'scale(.96)', height: '0px', paddingTop: '0px', paddingBottom: '0px', marginBottom: '0px', borderWidth: '0px' }],
+    { duration: big ? 440 : 300, easing: EASE, fill: 'forwards' }).finished.catch(() => {})
+}
+/* 섹션 삭제 → 되돌리기 */
+let undo = null, toastT = 0
+async function removeBlock(i) {
+  const B = S.f.blocks, blk = B[i]; if (!blk) return
+  await popOut($('row-' + blk.k), true)
+  B.splice(i, 1); touch(); renderAll(); lnbAt()
+  undo = { blk, i }; toast(`${nn(i)} ${BT[blk.t].n}${eul(blk.t)} 지웠습니다`)
+}
+function toast(msg) {
+  const t = $('toast'); $('toastT').textContent = msg; t.hidden = false; clearTimeout(toastT)
+  if (!RM.matches) { t.animate([{ opacity: 0, transform: 'translate(-50%, 16px)' }, { opacity: 1, transform: 'translate(-50%, 0)' }], { duration: 260, easing: EASE }); $('toastBar').animate([{ transform: 'scaleX(1)' }, { transform: 'scaleX(0)' }], { duration: 6000, easing: 'linear' }) }
+  toastT = setTimeout(hideToast, 6000)
+}
+function hideToast() { const t = $('toast'); if (t.hidden) return; const done = () => { t.hidden = true; undo = null }; if (RM.matches) return done(); t.animate([{ opacity: 1 }, { opacity: 0, transform: 'translate(-50%, 12px)' }], { duration: 200, easing: EASE }).finished.then(done) }
+$('toastUndo').addEventListener('click', () => {
+  if (!undo) return
+  const { blk, i } = undo, before = tops(); undo = null; clearTimeout(toastT); $('toast').hidden = true
+  S.f.blocks.splice(Math.min(i, S.f.blocks.length), 0, blk); touch(); renderAll(); flip(before)
+  enter($('row-' + blk.k)); lnbAt(); say('되돌렸습니다 · 저장 안 됨')
+})
+
+/* ================= 왼쪽 메뉴: 섹션·도식 끌어다 넣기 ================= */
+/* 작은 그림: 사이트에서 보이는 모양을 44×30으로 줄인 것 */
+const ln = (x, y, w, o = 1) => `<rect x="${x}" y="${y}" width="${w}" height="2" rx="1" opacity="${o}"/>`
+const box = (x, y, w, h, o = .45) => `<rect x="${x}" y="${y}" width="${w}" height="${h}" rx="1.5" opacity="${o}"/>`
+const ADD_TYPES = ['text', 'image', 'pair', 'cases', 'key', 'quote', 'stats', 'num']
+const LI = {
+  text: ['문단·소제목·목록·링크', ln(5, 6, 16) + [11, 15, 19, 23].map((y, i) => ln(5, y, i === 3 ? 22 : 34, .5)).join('')],
+  image: ['사진이나 도식', box(5, 5, 34, 17) + ln(5, 25, 14, .5)],
+  pair: ['나란히 두 장', box(5, 7, 16, 14) + box(23, 7, 16, 14)],
+  cases: ['이미지 + 제목·설명·출처', box(5, 4, 16, 11) + box(23, 4, 16, 11) + ln(5, 18, 11) + ln(23, 18, 11) + ln(5, 22, 15, .5) + ln(23, 22, 15, .5)],
+  key: ['기억에 남길 한 문장', ln(5, 9, 11, .5) + ln(5, 16, 30)],
+  quote: ['한 사람 또는 두 사람', box(6, 6, 1.2, 18, .9) + '<circle cx="13" cy="10" r="3"/>' + ln(19, 9, 12, .5) + ln(11, 17, 26) + ln(11, 21, 18)],
+  stats: ['큰 숫자와 설명', ln(5, 6, 34, .4) + [5, 17, 29].map(x => box(x, 11, 8, 6, .9) + ln(x, 20, 9, .5)).join('')],
+  num: ['긴 글의 장 제목', box(5, 11, 5, 8, .9) + box(14, 11, 22, 8, .7)],
+}
+const L0 = $('lnb'), floating = matchMedia('(max-width:1320px)'), phone = matchMedia('(max-width:640px)'), coarse = matchMedia('(pointer:coarse)')
+$('lnbS').innerHTML = ADD_TYPES.map(t => `<button class="li" type="button" data-add="${t}"><svg viewBox="0 0 44 30" fill="currentColor" aria-hidden="true">${LI[t][1]}</svg><span>${BT[t].n}<small>${LI[t][0]}</small></span><i class="gr" aria-hidden="true"></i></button>`).join('')
+let lnbDone = false
+function lnbView() {
+  if (S.view !== 'body') { setPick(null); return }
+  if (lnbDone || !UB) return
+  lnbDone = true
+  const O = Object.keys(DGN), L = UB.diagrams.slice().sort((a, b) => O.indexOf(a.name) - O.indexOf(b.name))
+  $('lnbG').innerHTML = DGG.map((g, i) => `<button type="button" data-g="${i}" aria-pressed="${!i}">${g} ${L.filter(d => dgn(d.name)[0] === i).length}</button>`).join('') + `<button type="button" data-g="all" aria-pressed="false">전체</button>`
+  $('lnbD').innerHTML = L.map(d => { const [g, n, u] = dgn(d.name); return `<button class="ld" type="button" data-dg="${d.name}" data-g="${g}" ${g ? 'hidden' : ''}><div class="seg" data-vw="1440" data-fit="contain" data-pad="10"><div class="seg-in" data-dthumb="${d.name}" style="width:1440px"></div></div><b>${esc(n)}</b><small>${esc(u)}</small></button>` }).join('')
+  thumbs($('lnbD'))
+}
+
+$('lnbG').addEventListener('click', e => {
+  const b = e.target.closest('[data-g]'); if (!b) return
+  $('lnbG').querySelectorAll('button').forEach(x => x.setAttribute('aria-pressed', String(x === b)))
+  $('lnbD').querySelectorAll('.ld').forEach(x => x.hidden = b.dataset.g !== 'all' && x.dataset.g !== b.dataset.g)
+  const y = $('lnbG').offsetTop - $('lnbB').offsetTop; if ($('lnbB').scrollTop > y) $('lnbB').scrollTop = y
+})
+
+/* ---------- 들어갈 자리 ---------- 
+   자리는 두 가지: {i} 섹션 사이 i번째, {k, j} 섹션 k의 이미지·도식 칸 j번째 */
+const eul = t => /섹션$/.test(BT[t].n) ? '을' : ' 섹션을'
+const nn = i => String(i + 1).padStart(2, '0')
+const takesMedia = b => !!b && Array.isArray(b.media)
+const itemOf = b => b.dataset.add ? { t: b.dataset.add } : { d: b.dataset.dg }
+const headY = () => Math.max(0, $('top').getBoundingClientRect().bottom)
+const anchorRow = () => { const line = innerHeight * 0.42; let cur = null; for (const r of document.querySelectorAll('.row')) { if (r.getBoundingClientRect().top <= line) cur = r.dataset.row; else break } return cur }
+function insertAt(t) {
+  const B = S.f.blocks, a = anchorRow(), ri = B.findIndex(x => x.t === 'retro'), ai = B.findIndex(x => x.k === a)
+  if (t === 'retro') return B.length
+  if (ai >= 0) return ri >= 0 && ai >= ri ? ri : ai + 1
+  if (a === 'meta') return ri >= 0 ? ri : B.length
+  return 0
+}
+/* 눌러서 넣을 때: 섹션은 보고 있는 블록 뒤, 도식은 고른 칸 → 보고 있는 블록의 칸 → 새 화면 섹션 */
+function clickTarget(it) {
+  if (!it.d) return edTarget() || { i: insertAt(it.t) }
+  const B = S.f.blocks, pk = B.find(x => x.k === PICK), e = !pk && edTarget(); if (e) return e
+  const b = pk || B.find(x => x.k === anchorRow())
+  return takesMedia(b) ? { k: b.k, j: b.media.length } : { i: insertAt(KD.dg) }
+}
+/* 끌어다 놓을 때: 마우스 위치 기준. 화면에 보이는 부분의 위쪽 절반이면 앞, 아래쪽 절반이면 뒤 */
+function pointTarget(it, x, y) {
+  const B = S.f.blocks, hy = headY(), rs = R.getBoundingClientRect()
+  if (!it.m && (y < hy || x < rs.left + 4 || x > rs.right)) return null
+  if (it.m || it.file) ; else if (floating.matches ? !DRAG?.out : x < L0.getBoundingClientRect().right) return null
+  if (it.d) for (const b of B) {
+    const r = $('row-' + b.k).getBoundingClientRect(), edge = Math.min(34, r.height / 4)
+    if (y < r.top + edge || y > r.bottom - edge || !takesMedia(b)) continue
+    const j = mediaItems(b.k).findIndex(m => { const q = m.getBoundingClientRect(); return y < (q.top + q.bottom) / 2 })
+    return { k: b.k, j: j < 0 ? b.media.length : j }
+  }
+  if (it.m) { let i = 0; B.forEach((b, n) => { const q = $('row-' + b.k).getBoundingClientRect(); if (y > (q.top + q.bottom) / 2) i = n + 1 }); const f = B.findIndex(b => b.k === it.m); return { i, f, to: i > f ? i - 1 : i } }
+  const sp = edPoint(y, hy); if (sp) return sp
+  let i = 0
+  for (let n = 0; n < B.length; n++) {
+    const r = $('row-' + B[n].k).getBoundingClientRect()
+    if (r.bottom <= hy) { i = n + 1; continue }
+    if (r.top >= innerHeight) break
+    if (y < (Math.max(r.top, hy) + Math.min(r.bottom, innerHeight)) / 2) break
+    i = n + 1
+  }
+  return { i }
+}
+const mediaBox = k => $('row-' + k)?.querySelector('.fm .media')
+const mediaItems = k => [...(mediaBox(k)?.children || [])].filter(x => x.classList.contains('mi'))
+function gapY(i) {
+  const B = S.f.blocks, prev = i === 0 ? $('row-head') : $('row-' + B[i - 1]?.k), next = i < B.length ? $('row-' + B[i].k) : $('row-meta')
+  if (!prev || !next) return null
+  return (prev.getBoundingClientRect().bottom + next.getBoundingClientRect().top) / 2
+}
+/* 자리 표시: 점선 + 안내. 화면 밖이면 가장자리에 붙이고 방향을 알려 줌 */
+function showTarget(it, tg) {
+  document.querySelectorAll('.media.tgt').forEach(x => x.classList.remove('tgt'))
+  const el = $('ins'); if (!tg) { el.classList.remove('on'); el.dataset.at = ''; return }
+  let y, left, width, text
+  if (tg.sp) {
+    const g = edGap(tg); if (!g) return; ({ y, left, width } = g)
+    /* 끄는 카드에 안내가 가리지 않게 줄 끝까지 */
+    if (DRAG?.on) width = $('row-' + tg.k).getBoundingClientRect().right - left - 24
+    text = `${tg.sp}번째 문단 뒤에 ${it.d ? '도식' : BT[it.t].n} 넣기`
+  } else if (tg.k) {
+    const m = mediaBox(tg.k), L = mediaItems(tg.k), q = m.getBoundingClientRect(), i = S.f.blocks.findIndex(b => b.k === tg.k)
+    m.classList.add('tgt'); left = q.left; width = q.width
+    y = tg.j < L.length ? L[tg.j].getBoundingClientRect().top - 5 : L.length ? L[L.length - 1].getBoundingClientRect().bottom + 5 : (q.top + q.bottom) / 2
+    text = `${nn(i)} ${BT[S.f.blocks[i].t].n}에 도식 넣기`
+  } else {
+    const cs = getComputedStyle(R), q = R.getBoundingClientRect()
+    y = gapY(tg.i); if (y == null) return
+    left = q.left + parseFloat(cs.paddingLeft); width = q.width - parseFloat(cs.paddingLeft) - parseFloat(cs.paddingRight)
+    text = it.m ? (tg.to === tg.f ? '원래 자리' : `${nn(tg.to)}번 자리로 옮기기`) : `${nn(tg.i)}번 자리에 ${it.d ? '도식이 든 ' + KD.dgName : BT[it.t].n} 추가`
+  }
+  const lo = headY() + 22, hi = innerHeight - 22; let dir = ''
+  if (y < lo) { y = lo; dir = '↑ 위쪽 · ' } else if (y > hi) { y = hi; dir = '↓ 아래쪽 · ' }
+  const drag = DRAG?.on && tg.k, onR = drag && DRAG.x > left + width / 2; el.classList.toggle('sl', !!onR); el.classList.toggle('sr', !!drag && !onR)
+  el.style.left = left + 'px'; el.style.width = width + 'px'; el.style.top = y + 'px'
+  $('insT').textContent = dir + text; el.classList.toggle('edge', !!dir)
+  const at = JSON.stringify(tg); if (el.dataset.at !== at) { el.dataset.at = at; el.classList.remove('on'); void el.offsetWidth }
+  el.classList.add('on')
+}
+/* 실제로 넣기 */
+function place(it, tg, focus) {
+  if (tg.sp) tg = { i: edSplit(tg) }
+  const B = S.f.blocks, before = tops(), dg = it.d ? { type: 'diagram', name: it.d, props: UB ? UB.defaults(it.d) : {} } : null
+  let row, msg
+  if (tg.k) {
+    const i = B.findIndex(b => b.k === tg.k); if (i < 0) return
+    B[i].media.splice(tg.j, 0, dg); OPEN[tg.k] = false; touch(); rerow(tg.k); flip(before)
+    const mi = mediaItems(tg.k)[tg.j]; row = mi; popIn(mi); glow(mi); if (focus) mi?.querySelector('.ctl input,.ctl textarea,.ctl select')?.focus({ preventScroll: true })
+    msg = `${nn(i)} ${BT[B[i].t].n}에 도식을 넣었습니다`
+  } else {
+    const b = nb(it.d ? KD.dg : it.t); if (dg) b.media.push(dg)
+    B.splice(tg.i, 0, b); touch(); renderAll(); flip(before); row = $('row-' + b.k); enter(row)
+    msg = `${nn(tg.i)}번 자리에 ${BT[b.t].n}${eul(b.t)} 넣었습니다`
+  }
+  const q = row?.getBoundingClientRect(), dir = !q ? '' : q.top > innerHeight - 40 ? ' ↓ 아래쪽' : q.bottom < headY() + 40 ? ' ↑ 위쪽' : ''
+  lnbAt(); say(msg + dir + ' · 저장 안 됨')
+}
+function lnbAt() {
+  if (S.view !== 'body') return
+  const B = S.f.blocks, e = edTarget(), i = e && !e.k ? e.i : insertAt(KD.dg)
+  $('lnbAt').innerHTML = `${coarse.matches ? '' : '끌어다 놓거나 누르세요. '}누르면 ${e?.k ? `<b>${nn(B.findIndex(b => b.k === e.k))} ${esc(BT[B.find(b => b.k === e.k).t].n)}</b>의 ${e.sp}번째 문단 뒤` : i === 0 ? '<b>본문 맨 앞</b>' : `<b>${nn(i - 1)} ${esc(BT[B[i - 1].t].n)}</b> 뒤`}에 들어갑니다.`
+}
+/* 블록의 '도식 고르기' → 그 칸에 넣을 도식을 왼쪽에서 고르는 상태 */
+let PICK = null, pickOpened = false
+function setPick(k) {
+  const was = PICK; PICK = k; $('pkb').hidden = !k; L0.classList.toggle('picking', !!k); if (!k) { pickOpened = false; if (was) showTarget(null, null); return }
+  const i = S.f.blocks.findIndex(b => b.k === k)
+  $('pkT').textContent = `${nn(i)} ${BT[S.f.blocks[i].t].n}에 넣을 도식을 고르세요`
+  if (!was) pickOpened = document.body.classList.contains('lnbmin'); lnbMin(false, true); $('lnbB').scrollTo({ top: $('lnbS').offsetTop + $('lnbS').offsetHeight - $('lnbB').offsetTop, behavior: RM.matches ? 'auto' : 'smooth' })
+  $('lnbD').querySelector('.ld:not([hidden])')?.focus({ preventScroll: true })
+}
+$('pkX').addEventListener('click', () => { const k = PICK, back = pickOpened; setPick(null); if (back) lnbMin(true, true); $('row-' + k)?.querySelector('[data-act="dpick"]')?.focus({ preventScroll: true }) })
+
+/* ---------- 누르기·올려 보기 ---------- */
+let hoverB = null, DRAG = null, noClick = false, held = false
+/* 도식에 잠깐 머물면 옆에 크게 보여 줌 */
+let dpT = 0
+function bigView(b) {
+  clearTimeout(dpT); const el = $('dpv'), n = b?.dataset.dg
+  if (!n || phone.matches || coarse.matches || !UB) { el.classList.remove('on'); $('ins').classList.remove('np'); return }
+  dpT = setTimeout(() => {
+    const d = DG[n], q = b.getBoundingClientRect(), seg = el.firstElementChild
+    UB.render($('dpvIn'), [{ c: n, p: {} }]); watch(seg); requestAnimationFrame(() => fit(seg))
+    $('dpvT').textContent = `${dgn(n)[1]} · ${dgn(n)[2]}`; $('dpvU').textContent = d.used?.length ? '쓰인 곳 · ' + d.used.slice(0, 2).map(x => x.replace(/\s+/g, ' ').trim()).join(', ') : ''
+    $('dpvG').textContent = '누르면 ' + $('insT').textContent; $('ins').classList.add('np')
+    el.style.left = L0.getBoundingClientRect().right + 12 + 'px'
+    el.style.top = Math.max(headY() + 12, Math.min(innerHeight - el.offsetHeight - 12, q.top + q.height / 2 - el.offsetHeight / 2)) + 'px'
+    el.classList.add('on')
+  }, el.classList.contains('on') ? 60 : 320)
+}
+const hover = b => { if (DRAG?.on) return; if (coarse.matches) b = null; hoverB = b; bigView(b); b ? showTarget(itemOf(b), clickTarget(itemOf(b))) : showTarget(null, null) }
+const item = e => e.target.closest('[data-add],[data-dg]')
+L0.addEventListener('mouseover', e => { const b = item(e); if (b !== hoverB) hover(b) })
+L0.addEventListener('mouseleave', () => hover(null))
+L0.addEventListener('focusin', e => { if (e.target.matches(':focus-visible')) hover(item(e)) })
+L0.addEventListener('focusout', e => { if (!L0.contains(e.relatedTarget)) hover(null) })
+L0.addEventListener('click', e => {
+  const b = item(e); if (!b) return
+  if (noClick) { noClick = false; return }
+  const it = itemOf(b), tg = clickTarget(it), picked = !!(it.d && PICK)
+  const back = pickOpened; hover(null); setPick(null); place(it, tg, picked); if (floating.matches || back) lnbMin(true, true)
+})
+let scRaf = 0
+addEventListener('scroll', () => { if (!scRaf) scRaf = requestAnimationFrame(() => { scRaf = 0; if (S.view !== 'body') return; lnbAt(); if (hoverB && !DRAG?.on) showTarget(itemOf(hoverB), clickTarget(itemOf(hoverB))) }) }, { passive: true })
+
+/* ---------- 끌어다 놓기 (마우스·펜. 터치는 누르면 들어감) ---------- */
+L0.addEventListener('dragstart', e => e.preventDefault())
+L0.addEventListener('pointerdown', e => {
+  noClick = false
+  if (e.button || e.pointerType === 'touch') return
+  const b = item(e); if (!b) return
+  held = true; const q = b.getBoundingClientRect(); DRAG = { b, it: itemOf(b), id: e.pointerId, x0: e.clientX, y0: e.clientY, x: e.clientX, y: e.clientY, dx: e.clientX - q.left, dy: e.clientY - q.top, on: false, out: false, tg: null }
+})
+/* 끄는 동안(취소한 뒤 손을 떼기 전까지) 글자가 선택되지 않게 */
+addEventListener('selectstart', e => { if (held) e.preventDefault() })
+addEventListener('pointermove', e => {
+  if (!DRAG || e.pointerId !== DRAG.id) return
+  DRAG.x = e.clientX; DRAG.y = e.clientY
+  if (!DRAG.on && Math.hypot(DRAG.x - DRAG.x0, DRAG.y - DRAG.y0) > 5) dragStart()
+})
+/* 섹션 머리줄의 손잡이: 마우스·펜·터치 모두 */
+R.addEventListener('pointerdown', e => {
+  const g = e.target.closest('.grip'); if (!g || e.button || S.view !== 'body') return
+  const row = g.closest('.row'), q = row.getBoundingClientRect(); held = true
+  DRAG = { b: g, it: { m: row.dataset.row }, id: e.pointerId, x0: e.clientX, y0: e.clientY, x: e.clientX, y: e.clientY, dx: 22, dy: 24, top0: q.top, on: false, out: true, tg: null }
+})
+/* 모든 섹션을 머리줄만 남기고 접음. 잡은 섹션은 손끝 자리에 그대로 */
+function sortStart(D) {
+  const row = $('row-' + D.it.m); document.body.classList.add('sorting'); row.classList.add('src'); $('rows').style.paddingTop = $('rows').style.paddingBottom = innerHeight + 'px'
+  const q = row.getBoundingClientRect(); scrollBy(0, q.top + q.height / 2 - D.y)
+}
+/* 펼친 뒤에는 옮긴 섹션이 화면에서 손끝 근처에 오게 */
+function sortEnd(k, top) {
+  document.body.classList.remove('sorting'); $('rows').style.paddingTop = $('rows').style.paddingBottom = ''
+  const row = $('row-' + k); row?.classList.remove('src'); if (row) scrollBy(0, row.getBoundingClientRect().top - Math.max(headY() + 14, Math.min(innerHeight * .55, top)))
+}
+function dragStart() {
+  const D = DRAG; D.on = true; hoverB = null; bigView(null); setPick(null); showTarget(null, null)
+  try { D.b.setPointerCapture(D.id) } catch (e) {}
+  const g = D.g = document.createElement('div'); g.className = 'dragpiece'; g.setAttribute('aria-hidden', 'true')
+  if (D.it.m) { const i = S.f.blocks.findIndex(b => b.k === D.it.m), b = S.f.blocks[i]; g.innerHTML = `<div class="mv"><span class="no">${nn(i)}</span>${BT[b.t].n}<small>${esc(blockSum(b).split('\n')[0])}</small></div>` }
+  else { const c = D.b.cloneNode(true); c.style.width = D.b.offsetWidth + 'px'; g.appendChild(c); D.b.classList.add('src') }
+  document.body.appendChild(g); document.body.classList.add('dragging'); if (D.it.m) sortStart(D); dragTick()
+}
+/* 접힌 목록이 화면 안에 다 보이면 더 스크롤하지 않음 */
+const sortRoom = (D, hy, Z) => (D.free = D.free || Math.abs(D.y - D.y0) > 40 || (D.y > hy + Z && D.y < innerHeight - Z)) && (D.y > innerHeight / 2 ? $('row-meta').getBoundingClientRect().bottom > innerHeight - 20 : $('row-head').getBoundingClientRect().top < hy + 10)
+function dragTick() {
+  const D = DRAG; if (!D?.on) return
+  D.g.style.transform = `translate(${D.x - D.dx}px,${D.y - D.dy}px)`
+  /* 위·아래 가장자리 가까이 가면 천천히 스크롤 */
+  /* 떠 있는 메뉴는 조각이 밖으로 나오면 비켜서 내용을 다 보여 줌 */
+  if (floating.matches && !D.out && D.x > L0.getBoundingClientRect().right + 6) { D.out = true; document.body.classList.add('lnbaway') }
+  const hy = headY(), Z = 90, over = D.it.m ? sortRoom(D, hy, Z) : floating.matches ? D.out : D.x > R.getBoundingClientRect().left
+  const v = !over ? 0 : D.y > innerHeight - Z ? (D.y - innerHeight + Z) / Z : D.y < hy + Z ? (D.y - hy - Z) / Z : 0
+  if (v) scrollBy(0, Math.max(-1, Math.min(1, v)) * 18)
+  D.tg = pointTarget(D.it, D.x, D.y); showTarget(D.it, D.tg)
+  D.raf = requestAnimationFrame(dragTick)
+}
+function dragEnd(drop) {
+  const D = DRAG; DRAG = null; if (!D?.on) return
+  cancelAnimationFrame(D.raf); noClick = true; if (!held) setTimeout(() => noClick = false, 0)
+  document.body.classList.remove('dragging'); D.b.classList.remove('src'); showTarget(null, null)
+  if (D.it.m) { D.g.remove(); const B = S.f.blocks, t = D.tg, mv = drop && t && t.to !== t.f; if (mv) { B.splice(t.to, 0, B.splice(t.f, 1)[0]); touch(); renderAll() } sortEnd(D.it.m, mv ? D.y - 30 : D.top0); if (mv) { glow($('row-' + D.it.m)); lnbAt(); say(`${nn(t.to)}번 자리로 옮겼습니다 · 저장 안 됨`) } return }
+  if (drop && D.tg) { D.g.remove(); place(D.it, D.tg); if (floating.matches) lnbMin(true, true); document.body.classList.remove('lnbaway'); return }
+  document.body.classList.remove('lnbaway') /* 놓을 곳이 아니면 제자리로 */
+  if (RM.matches) D.g.remove(); else D.g.animate([{ transform: D.g.style.transform }, { transform: `translate(${D.x0 - D.dx}px,${D.y0 - D.dy}px)`, opacity: .3 }], { duration: 260, easing: EASE }).finished.finally(() => D.g.remove())
+}
+addEventListener('pointerup', e => { if (held) { held = false; setTimeout(() => noClick = false, 0) } if (DRAG && e.pointerId === DRAG.id) { DRAG.x = e.clientX; DRAG.y = e.clientY; if (DRAG.on) DRAG.tg = pointTarget(DRAG.it, DRAG.x, DRAG.y); dragEnd(true) } })
+addEventListener('pointercancel', () => { held = false; dragEnd(false) })
+addEventListener('blur', () => { held = false; dragEnd(false) })
+addEventListener('keydown', e => { if (e.key !== 'Escape') return; if (DRAG?.on) dragEnd(false); else if (PICK) $('pkX').click(); else if (floating.matches && lnbIsOpen()) { lnbMin(true, true); opener().focus() } })
+
+/* ---------- 여닫기: 넓은 화면은 밀어내고, 1320 이하는 내용 위에 떠서 열림 ---------- */
+const lnbIsOpen = () => S.view === 'body' && !document.body.classList.contains('lnbmin')
+const opener = () => phone.matches ? $('lnbOpen') : $('lnbTg')
+const savedMin = () => { try { return localStorage.getItem('uplt-wf-lnb') === 'min' } catch (e) { return false } }
+function lnbMin(on, temp) {
+  if (document.body.classList.contains('lnbmin') !== on && !floating.matches) holdScroll()
+  document.body.classList.toggle('lnbmin', on); $('lnbTg').setAttribute('aria-expanded', !on)
+  if (!temp && !floating.matches) try { localStorage.setItem('uplt-wf-lnb', on ? 'min' : 'open') } catch (e) {}
+}
+/* 폭이 바뀌면 글줄 수가 달라져 위쪽 높이가 변함 → 보고 있던 칸을 화면의 같은 자리에 붙잡아 둠 */
+let holdRaf = 0, holdOff = null
+function holdScroll() {
+  cancelAnimationFrame(holdRaf); holdOff?.(); if (S.view !== 'body' || scrollY < 4) return
+  const hy = headY(), el = [...R.querySelectorAll('.rh,.fm .f,.fm .mi,.kv dt')].find(e => { const q = e.getBoundingClientRect(); return q.height && q.top >= hy }); if (!el) return
+  const y = el.getBoundingClientRect().top, end = performance.now() + 520, stop = () => { cancelAnimationFrame(holdRaf); holdOff?.() }
+  holdOff = () => { removeEventListener('wheel', stop); removeEventListener('touchmove', stop); holdOff = null }
+  addEventListener('wheel', stop, { passive: true }); addEventListener('touchmove', stop, { passive: true })
+  const tick = () => { if (!el.isConnected) return stop(); const d = el.getBoundingClientRect().top - y; if (Math.abs(d) >= 1) scrollBy(0, d); if (performance.now() < end) holdRaf = requestAnimationFrame(tick); else holdOff?.() }
+  holdRaf = requestAnimationFrame(tick)
+}
+const lnbClose = () => { hover(null); setPick(null); lnbMin(true); opener().focus({ preventScroll: true }) }
+const lnbShow = () => { lnbMin(false); if (floating.matches) $('lnbS').querySelector('button')?.focus({ preventScroll: true }) }
+$('lnbTg').addEventListener('click', () => lnbIsOpen() ? lnbClose() : lnbShow())
+$('lnbMin').addEventListener('click', lnbClose); $('lnbOpen').addEventListener('click', lnbShow)
+/* 떠 있을 때 바깥을 누르면 닫힘 */
+addEventListener('pointerdown', e => { if (floating.matches && lnbIsOpen() && !e.target.closest('#lnb,#lnbTg,#lnbOpen,[data-act="dpick"]')) { hover(null); setPick(null); lnbMin(true) } })
+lnbMin(floating.matches || savedMin(), true)
+floating.addEventListener('change', e => { setPick(null); lnbMin(e.matches || savedMin(), true) })
+
+/* ================= 시작 ================= */
+renderAll(); BOOT = false
+if (!UB) say('미리보기 부품(blocks.js)을 불러오지 못했습니다', 'err')
+connect(true).then(ok => { renderPick(); if (ok && !S.dirty) say('') })
+}
+</script>
+</body>
+</html>
