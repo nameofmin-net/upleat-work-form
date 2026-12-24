@@ -7,7 +7,7 @@
 <title>Work 상세 입력 폼 · U PLEAT</title>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans+KR:wght@400;500;600&family=Geist+Mono:wght@400&display=swap">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans+KR:wght@400;500;600&family=Geist+Mono:wght@400&family=Inter:wght@400&display=swap">
 <style>
 :root{color-scheme:dark;--bg:#101010;--panel:#171717;--panel2:#202020;--ink:#E0E0E0;--dim:rgba(224,224,224,.66);--faint:rgba(224,224,224,.42);--line:rgba(224,224,224,.13);--line2:rgba(224,224,224,.26);--blue:#0029D2;--blue2:#5B78FF;--ok:#7FD29B;--warn:#F2B35B;--hh:64px;--card:#1A1A1A;--card2:#1C1C1F;--inset:#121212;--field:#252525}
 *{box-sizing:border-box;min-width:0}
@@ -204,12 +204,23 @@ details.more summary{cursor:pointer;font-size:13px;color:var(--faint)}
 .hd p{margin:0;font-size:22px;line-height:1.7;color:rgba(224,224,224,.87);white-space:pre-line}
 .empty{color:rgba(224,224,224,.3)}
 .hero{height:900px;background:#1d1d1d center/cover no-repeat;display:grid;place-items:center;color:rgba(224,224,224,.4);font-size:32px;text-align:center;white-space:pre-line}
-.cardrow{display:flex;gap:40px;padding:100px 240px 120px;align-items:flex-start}
-.card{width:580px}
-.card .ci{width:580px;height:720px;background:#1d1d1d center/cover no-repeat;display:grid;place-items:center;color:rgba(224,224,224,.4);font-size:26px;text-align:center;white-space:pre-line}
-.card .ct{font:16px "Geist Mono",monospace;color:#7a7a7a;margin:24px 0 10px}
-.card h3{margin:0;font-size:28px;font-weight:500;line-height:1.35}
-.cardnote{font-size:24px;color:rgba(224,224,224,.45);padding-top:8px;line-height:1.6}
+/* Work 목록: 실제 사이트 1920 화면의 3칸 (카드 464, 간격 24, 위아래 96) */
+.cardrow{display:grid;grid-template-columns:repeat(3,464px);gap:24px;justify-content:center;padding:112px 0 96px;align-items:start}
+.card{position:relative;width:464px}
+.card .cap{position:absolute;left:4px;bottom:calc(100% + 18px);font-size:25px;line-height:1;color:rgba(224,224,224,.42);white-space:nowrap}
+.card.me .cap{color:#fff}
+.card .ci{position:relative;width:464px;height:464px;overflow:hidden;background:#1d1d1d}
+.card .im{position:absolute;inset:0;background:center/cover no-repeat;display:grid;place-items:center;color:rgba(224,224,224,.5);font-size:25px;line-height:1.5;text-align:center;white-space:pre-line;transition:transform .5s cubic-bezier(.2,.7,.2,1)}
+.card .im.on::after{content:"";position:absolute;inset:0;background:rgba(16,16,16,.1)}
+.card:hover .im.on{transform:scale(1.2)}
+.card .cl{position:absolute;left:204px;top:204px;width:56px;height:56px;border-radius:12px;background:center/contain no-repeat;opacity:0;transition:opacity .3s}
+.card:hover .cl{opacity:1}
+.card .ct{position:absolute;left:8px;top:8px;right:8px;display:flex;flex-wrap:wrap;gap:8px}
+.card .ct span{padding:8px 16px;border-radius:999px;background:rgba(255,255,255,.24);backdrop-filter:blur(8px);font:16px/24px Inter,sans-serif;color:#f3f3f3}
+.card .cb{display:flex;gap:16px;padding:16px 4px;align-items:flex-start}
+.card h3{flex:1;min-width:0;margin:0;font-size:20px;font-weight:500;line-height:30px;letter-spacing:-.6px;color:#e0e0e0;word-break:keep-all;overflow-wrap:anywhere}
+.card .cc{flex:none;max-width:50%;font:16px/19.2px Inter,sans-serif;color:#7a7a7a}
+@media(prefers-reduced-motion:reduce){.card .im,.card .cl{transition:none}}
 .serp{padding:90px 240px 110px}
 .serp .u{font-size:26px;color:#9aa0a6}
 .serp .t{font-size:40px;color:#8ab4f8;margin:8px 0 10px}
@@ -604,7 +615,7 @@ function rowForm(key) {
   if (key === 'card') return `<div class="rh"><span class="no">1 / 3</span><h2>목록 카드</h2></div><p class="sub-h">Work 목록에 보이는 카드 정보입니다. 필수 칸을 모두 채우면 다음 단계로 넘어갑니다.</p>
     <div class="row2">${fld('client', '고객사', 'Client name', inp('client', 'KB국민은행'), '', true)}${fld('industry', '업종', 'Industry · /work 탭', `<select id="${idOf('industry')}" data-p="industry"><option value="">고르기</option>${INDUSTRY.map(x => `<option ${f.industry === x ? 'selected' : ''}>${x}</option>`).join('')}</select>`, '목록의 어느 탭에 나올지 정합니다.', true)}</div>
     ${fld('title', '프로젝트 제목', 'Project Intro', inp('title', 'KB국민은행 가계여신 시스템 구축'), '고객사 이름을 앞에 붙이는 형식이 기본입니다.', true)}
-    ${fld('', '카드 태그', 'Categories', tagChips(), '하나 이상. 목록 카드와 상세 상단에 # 태그로 나옵니다.', true)}
+    ${fld('', '카드 태그', 'Categories', tagChips(), '하나 이상. 목록에서는 이미지 위에, 상세 상단에서는 # 태그로 나옵니다.', true)}
     ${fld('date', '정렬 기준 달', 'Project date', inp('date', '', 'month'), '목록은 이 달 기준 최신 순입니다.', true)}`
   if (key === 'top') return `<div class="rh"><span class="no">2 / 3</span><h2>상세 상단</h2></div><p class="sub-h">상세 페이지 맨 위, 고객사·기간 옆에 큰 제목과 함께 나오는 소개입니다.</p>
     ${fld('duration', '기간 표기', 'Project duration', inp('duration', '2021 또는 2025.03 – 2025.12'), '상단 Duration에 그대로 나옵니다.', true)}
@@ -615,8 +626,8 @@ function rowForm(key) {
     <dl class="kv"><dt>고객사</dt><dd>${esc(f.client)}</dd><dt>제목</dt><dd>${esc(f.title)}</dd><dt>업종 · 태그</dt><dd>${esc(f.industry)} · ${f.tags.map(x => '#' + esc(tagName(x))).join(' ')}</dd><dt>기간</dt><dd>${esc(f.duration)}</dd><dt>정렬 기준 달</dt><dd>${esc(String(f.date).replace('-', '.'))}</dd><dt>소개</dt><dd class="clamp">${esc(f.summary)}</dd><dt>대표 이미지</dt><dd><div class="ths">${th(f.hero[0], '상단 비주얼')}${th(f.thumb[0], '썸네일', true)}${f.logo[0] ? th(f.logo[0], '로고', true) : ''}</div></dd></dl>` }
   if (key === 'img') return `<div class="rh"><span class="no">3 / 3</span><h2>대표 이미지</h2></div><p class="sub-h">파일을 올리거나 피그마 프레임 링크를 붙입니다. 올리면 바로 저장소에 저장됩니다.</p>
     ${fld('', '상세 상단 비주얼', 'Detail Image · 1920×900', mediaUI('hero', { single: true }), '태블릿에서는 가운데 부분만 보이므로 중요한 것은 가운데에 둡니다.', true)}
-    ${fld('', '목록 썸네일', 'Main image · 580×720', mediaUI('thumb', { single: true }), '세로형. Work 목록 카드에 들어갑니다.', true)}
-    ${fld('', '고객사 로고(선택)', 'Client logo', mediaUI('logo', { single: true }))}
+    ${fld('', '목록 썸네일', 'Main image · 580×720', mediaUI('thumb', { single: true }), '세로형. Work 목록에서는 정사각형으로 잘려 위아래가 조금 가려집니다. 중요한 것은 가운데에 둡니다.', true)}
+    ${fld('', '고객사 로고(선택)', 'Client logo', mediaUI('logo', { single: true }), '목록 카드에 마우스를 올리면 가운데에 나옵니다.')}
     ${fld('figma', '상세 시안 피그마 프레임(선택)', '', `<input type="url" id="${idOf('figma')}" data-p="figma" value="${esc(f.figma)}" placeholder="https://www.figma.com/design/…?node-id=…">`, '1920 상세 시안이 있으면 붙여 주세요. 이미지와 간격을 시안에서 그대로 가져옵니다.')}`
   if (key === 'meta') { const m = missing(); return `<div class="rh"><h2>검색 노출 · 전달</h2></div><p class="sub-h">비워 두면 제목과 소개로 자동으로 채웁니다.</p>
     ${fld('metaTitle', '메타 제목', 'Meta title', inp('metaTitle', (f.title || '프로젝트 제목') + ' | 유플리트'))}
@@ -694,23 +705,29 @@ function blockSpec(b) {
 }
 function pvLabel(key) {
   if (key === 'top') return ['상세 상단', '1920 화면 기준']
-  if (key === 'card') return ['Work 목록 카드', '1920 화면 기준']
+  if (key === 'card') return ['Work 목록', `${S.f.industry || '업종'} 탭${S.f.date ? ` · ${String(S.f.date).replace('-', '.')} 기준 최신 순` : ''}`]
   if (key === 'head') return ['상세 페이지 맨 위', '입력한 값 그대로 · 1920 화면 기준']
-  if (key === 'img') return ['상단 비주얼 · 목록 카드', '']
+  if (key === 'img') return ['상단 비주얼 · Work 목록', '1920 화면 기준']
   if (key === 'meta') return ['검색 결과', '']
   const i = S.f.blocks.findIndex(b => b.k === key), b = S.f.blocks[i]
   return [`본문 ${String(i + 1).padStart(2, '0')} · ${BT[b.t].n}`, `실제 위 여백 ${SP[b.t][0]}px · 미리보기에선 줄여서 붙임`]
 }
 const hdHTML = f => `<div class="hd"><div><div class="ml">Client</div><div class="mv">${esc(f.client) || '<span class="empty">고객사</span>'}</div><div class="ml">Duration</div><div class="mv">${esc(f.duration) || '<span class="empty">기간</span>'}</div></div><div><div class="tags">${(f.tags.length ? f.tags : ['태그']).map(t => `<span>#${esc(tagName(t))}</span>`).join('')}</div><h1>${esc(f.title) || '<span class="empty">프로젝트 제목</span>'}</h1><p>${esc(f.summary) || '<span class="empty">소개 문장</span>'}</p></div></div>`
 const heroHTML = f => { const h = f.hero[0], hu = imgUrl(h); return `<div class="hero" style="${hu ? `background-image:url('${esc(hu)}')` : ''}">${hu ? '' : h ? '피그마에서 가져올 상단 비주얼\n' + esc(figShort(h.url || '')) : '상단 비주얼 1920×900'}</div>` }
-const cardHTML = (f, later) => { const t = f.thumb[0], tu = imgUrl(t)
-  return `<div class="cardrow"><div class="card"><div class="ci" style="${tu ? `background-image:url('${esc(tu)}')` : ''}">${tu ? '' : t ? '피그마 썸네일' : later ? '썸네일 580×720\n3단계에서 넣습니다' : '썸네일 580×720'}</div><div class="ct">${(f.tags.length ? f.tags : ['태그']).map(x => '#' + esc(tagName(x))).join('&nbsp;&nbsp;')}</div><h3>${esc(f.title) || '<span class="empty">프로젝트 제목</span>'}</h3></div><div class="cardnote">← Work 목록 카드<br>${esc(f.industry || '업종')} 탭에 나옵니다.${f.date ? `<br>${esc(String(f.date).replace('-', '.'))} 기준 최신 순` : ''}</div></div>` }
+/* Work 목록 카드: 맨 앞이 작성 중인 카드, 뒤 2개는 사이트에 올라가 있는 예시 */
+const EXCARDS = [
+  { img: 'ex/card-youth.jpg', tags: ['Finance', 'Design'], title: 'KB Youth 특화 멤버십 구축', client: 'KB국민은행' },
+  { img: 'ex/card-yellowballoon.jpg', tags: ['Branding', 'Design'], title: '노랑풍선 B2B 온라인 채널 구축', client: '노랑풍선' }]
+const cardOne = c => `<div class="card${c.me ? ' me' : ''}"><div class="cap">${c.me ? '작성 중인 카드' : '예시'}</div><div class="ci"><div class="im${c.img ? ' on' : ''}" style="${c.img ? `background-image:url('${esc(c.img)}')` : ''}">${c.img ? '' : c.ph}</div>${c.logo ? `<div class="cl" style="background-image:url('${esc(c.logo)}')"></div>` : ''}<div class="ct">${c.tags.map(x => `<span>${esc(tagName(x))}</span>`).join('')}</div></div><div class="cb"><h3>${esc(c.title) || '<span class="empty">프로젝트 제목</span>'}</h3><div class="cc">${esc(c.client) || '<span class="empty">고객사</span>'}</div></div></div>`
+const myCard = (f, later) => { const t = f.thumb[0]; return cardOne({ me: true, img: imgUrl(t), logo: f.logo[0] ? imgUrl(f.logo[0]) : '', ph: t ? (t.type === 'figma' ? '피그마 썸네일' : '불러오는 중') : later ? '썸네일은\n3단계에서 넣습니다' : '목록 썸네일\n580×720', tags: f.tags.length ? f.tags : ['태그'], title: f.title, client: f.client }) }
+/* 입력할 때마다 예시 이미지가 깜빡이지 않게 작성 중인 카드만 바꿈 */
+function cardPut(inn, f, later) { const me = inn.querySelector('.card.me'); if (me) me.outerHTML = myCard(f, later); else inn.insertAdjacentHTML('beforeend', `<div class="cardrow">${myCard(f, later)}${EXCARDS.map(cardOne).join('')}</div>`) }
 function pv(key) {
   const row = document.querySelector(`.row[data-row="${key}"]`); if (!row) return
   const inn = row.querySelector('.pv .seg-in'), f = S.f
   if (key === 'top') inn.innerHTML = hdHTML(f)
-  else if (key === 'img') inn.innerHTML = heroHTML(f) + cardHTML(f)
-  else if (key === 'card') inn.innerHTML = cardHTML(f, true)
+  else if (key === 'img') { const h = inn.querySelector('.hero'); if (h) h.outerHTML = heroHTML(f); else inn.innerHTML = heroHTML(f); cardPut(inn, f) }
+  else if (key === 'card') cardPut(inn, f, !f.thumb.length)
   else if (key === 'head') inn.innerHTML = hdHTML(f) + heroHTML(f)
   else if (key === 'meta') { const t = f.metaTitle || ((f.title || '프로젝트 제목') + ' | 유플리트'), d = f.metaDesc || String(f.summary || '소개 문장').split(/(?<=[.다])\s/).slice(0, 2).join(' ')
     inn.innerHTML = `<div class="serp"><div class="u">upleat.com › work › ${esc(f.slug || 'slug')}</div><div class="t">${esc(t)}</div><div class="d">${esc(d.slice(0, 160))}</div></div>` }
@@ -726,7 +743,7 @@ const pvT = {}
 const pvLater = key => { clearTimeout(pvT[key]); pvT[key] = setTimeout(() => pv(key), 90) }
 function thumbs(root) { if (!UB) return; root.querySelectorAll('[data-dthumb]').forEach(el => { UB.render(el, [{ c: el.dataset.dthumb, p: {} }]); watch(el.parentElement) }) }
 const rowKeys = () => S.view === 'body' ? ['head', ...S.f.blocks.map(b => b.k), 'meta'] : S.view === 'setup' ? [STEPS[S.step].key] : []
-const rowHTML = key => `<section class="row${key === 'head' ? ' head' : ['top', 'img', 'meta', 'card'].includes(key) ? '' : ' body'}" data-row="${key}" id="row-${key}"><div class="fm">${rowForm(key)}</div><div class="pv" aria-hidden="true"><div class="pvl"></div><div class="seg"><div class="seg-in"></div></div></div></section>`
+const rowHTML = key => `<section class="row${key === 'head' ? ' head' : ['top', 'img', 'meta', 'card'].includes(key) ? '' : ' body'}" data-row="${key}" id="row-${key}"><div class="fm">${rowForm(key)}</div><div class="pv" aria-hidden="true"><div class="pvl"></div><div class="seg"${key === 'card' ? ' data-vw="1600"' : ''}><div class="seg-in"${key === 'card' ? ' style="width:1600px"' : ''}></div></div></div></section>`
 function renderAll() {
   setView(); crumb(); lnbView()
   if (S.view === 'home') return renderHome()
