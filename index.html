@@ -28,8 +28,8 @@ select:focus,input:focus,textarea:focus{border-color:var(--blue2);box-shadow:0 0
 [aria-invalid=true]{border-color:var(--warn)!important}
 .btn{min-height:44px;padding:0 16px;border-radius:999px;border:1px solid var(--line2);background:var(--panel2);cursor:pointer;white-space:nowrap;display:inline-flex;align-items:center;gap:6px;text-decoration:none;color:var(--ink)}
 .btn:hover{border-color:rgba(224,224,224,.45)}
-.btn,.ic,.tg,.dcard{transition:transform .12s cubic-bezier(.2,.8,.2,1),border-color .15s,background-color .15s}
-.btn:active:not(:disabled),.ic:active:not(:disabled),.tg:active,.dcard:active{transform:scale(.95)}
+.btn,.ic,.tg{transition:transform .12s cubic-bezier(.2,.8,.2,1),border-color .15s,background-color .15s}
+.btn:active:not(:disabled),.ic:active:not(:disabled),.tg:active{transform:scale(.95)}
 .toast{position:fixed;left:50%;bottom:24px;z-index:45;display:flex;align-items:center;gap:14px;padding:10px 10px 10px 18px;background:#E0E0E0;color:#101010;border-radius:999px;box-shadow:0 14px 40px rgba(0,0,0,.5);font-size:14.5px;transform:translateX(-50%)}
 .toast[hidden]{display:none}
 .toast .btn{background:#101010;color:#fff;border-color:#101010;min-height:36px}
@@ -38,7 +38,7 @@ select:focus,input:focus,textarea:focus{border-color:var(--blue2);box-shadow:0 0
 .btn.pri{background:var(--blue);border-color:var(--blue);color:#fff}
 .btn.sm{min-height:36px;padding:0 12px;font-size:14px}
 .btn.ghost{background:none}
-.btn:focus-visible,.ic:focus-visible,.tg:focus-visible,.dcard:focus-visible{outline:2px solid var(--blue2);outline-offset:2px}
+.btn:focus-visible,.ic:focus-visible,.tg:focus-visible{outline:2px solid var(--blue2);outline-offset:2px}
 .pick{width:auto;min-width:240px;max-width:380px}
 .save{font-size:13px;color:var(--faint);white-space:nowrap}
 .save.ok{color:var(--ok)}.save.err{color:var(--warn)}
@@ -82,27 +82,69 @@ body.nopv .row,body.nopv .intro{grid-template-columns:minmax(0,760px)}
 .ic.wide{width:auto;padding:0 10px;font-size:13px}
 .addbar{display:flex;flex-wrap:wrap;gap:8px;align-items:center;border-top:1px solid var(--line2);padding:20px 0 24px}
 .addbar span{font-size:14px;color:var(--faint);margin-right:4px}
-/* 본문 블록 추가: 오른쪽 아래에 고정되어 따라다님 */
-.dock{position:fixed;right:20px;bottom:20px;z-index:25;width:220px;display:grid;gap:6px;padding:12px;background:rgba(23,23,23,.97);border:1px solid var(--line2);border-radius:16px;box-shadow:0 14px 40px rgba(0,0,0,.55);backdrop-filter:blur(8px)}
-.dock-h{display:flex;align-items:center;justify-content:space-between;gap:8px}
-.dock-h b{font-size:14.5px;font-weight:600}
-.dock-at{font-size:12.5px;color:var(--faint);line-height:1.4;margin:-2px 0 4px}
-.dock-at b{color:var(--ink);font-weight:500}
-.dock-l{display:grid;gap:6px}
-.dock-l .btn{width:100%;justify-content:flex-start}
-.dock .dock-tg{display:none}
+/* 본문 화면: 왼쪽 메뉴(섹션·도식) + 오른쪽 작성 */
+.shell{max-width:1760px;margin:0 auto}
+.lnb,.lnb-open{display:none}
+body.v-body .shell{display:grid;grid-template-columns:276px minmax(0,1fr);align-items:start;padding-left:20px}
+body.v-body .lnb{display:flex;flex-direction:column}
+.lnb{position:sticky;top:calc(var(--hh) + 14px);height:calc(100vh - var(--hh) - 28px);z-index:20;background:var(--panel);border:1px solid rgba(224,224,224,.12);border-radius:20px;overflow:hidden}
+.lnb-h{display:flex;align-items:center;gap:8px;padding:14px 12px 0 16px}
+.lnb-h b{font-size:16px;font-weight:600;margin-right:auto}
+.lnb-at{margin:2px 16px 12px;font-size:12.5px;line-height:1.5;color:var(--faint)}
+.lnb-at b{color:var(--ink);font-weight:500}
+.lnb-b{flex:1;overflow:auto;padding:0 12px 16px;scrollbar-width:thin;border-top:1px solid var(--line);overscroll-behavior:contain}
+.lnb-b h3{position:sticky;top:0;z-index:2;margin:0 -12px;padding:12px 16px 8px;font-size:13px;font-weight:500;color:var(--dim);background:var(--panel)}
+.lnb-b h3 small{font-size:12px;font-weight:400;color:var(--faint);margin-left:4px}
+.ls{display:grid;gap:6px}
+.li{display:flex;align-items:center;gap:10px;width:100%;padding:7px 8px;border-radius:12px;border:1px solid var(--line);background:var(--panel2);color:var(--ink);text-align:left;cursor:grab;font-size:14px;line-height:1.3;user-select:none;-webkit-user-select:none;transition:border-color .15s,background-color .15s,transform .12s}
+.li svg{width:44px;height:30px;flex:none;border-radius:5px;background:#101010;color:rgba(224,224,224,.62)}
+.li span{flex:1}
+.li small{display:block;font-size:12px;color:var(--faint)}
+.li .gr{flex:none;width:8px;height:14px;opacity:.35;background:radial-gradient(circle,currentColor 1.2px,transparent 1.4px) 0 0/4px 5px}
+.ld2{display:grid;grid-template-columns:1fr 1fr;gap:8px}
+.ld{display:flex;flex-direction:column;gap:6px;padding:6px 6px 8px;border-radius:12px;border:1px solid var(--line);background:var(--panel2);color:var(--ink);text-align:left;cursor:grab;user-select:none;-webkit-user-select:none;transition:border-color .15s,background-color .15s,transform .12s}
+.ld .seg{height:74px;min-height:0;border-radius:7px;outline:0;pointer-events:none}
+.ld .seg-in{filter:brightness(2)}
+.ld b{font-size:12px;font-weight:400;line-height:1.35;color:var(--dim);padding:0 2px;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden;word-break:keep-all}
+.li:hover,.ld:hover{border-color:var(--blue2)}
+.ld:hover b{color:var(--ink)}
+.li:active,.ld:active{transform:scale(.97)}
+.li:focus-visible,.ld:focus-visible{outline:2px solid var(--blue2);outline-offset:2px}
+.dpv{position:fixed;z-index:30;width:min(560px,calc(100vw - 340px));padding:12px;border-radius:16px;background:#1C1C1F;border:1px solid rgba(91,120,255,.5);box-shadow:0 24px 70px rgba(0,0,0,.7);pointer-events:none;opacity:0;transform:translateX(-8px);transition:opacity .16s,transform .2s cubic-bezier(.2,.8,.2,1);visibility:hidden}
+.dpv.on{opacity:1;transform:none;visibility:visible}
+.dpv .seg{height:260px;border-radius:10px}
+.dpv b{display:block;margin:10px 4px 0;font-size:14.5px;font-weight:500}
+.dpv small{display:block;margin:2px 4px 2px;font-size:12.5px;color:var(--faint)}
+.dpv .go{color:#c9d3ff}
+.ins.np .ins-c{visibility:hidden}
+.pkb{display:flex;align-items:center;gap:8px;margin:0 12px 12px;padding:10px 8px 10px 12px;border-radius:12px;background:rgba(0,41,210,.2);border:1px solid rgba(91,120,255,.6);font-size:13.5px;line-height:1.4}
+.pkb[hidden]{display:none}
+.pkb span{flex:1}
+.lnb.picking #lnbS,.lnb.picking #lnbSh{opacity:.35}
+.lnb-open{position:fixed;left:20px;bottom:20px;z-index:25;box-shadow:0 10px 30px rgba(0,0,0,.5)}
+body.v-body.lnbmin .shell{grid-template-columns:minmax(0,1fr);padding-left:0}
+body.v-body.lnbmin .lnb{display:none}
+body.v-body.lnbmin .lnb-open{display:inline-flex}
+body.v-body:not(.lnbmin) .row,body.v-body:not(.lnbmin) .intro{grid-template-columns:minmax(0,min(600px,52%)) minmax(0,1fr)}
+body.v-body.nopv .row,body.v-body.nopv .intro{grid-template-columns:minmax(0,760px)}
+/* 끌고 있는 조각 */
+.dragpiece{position:fixed;left:0;top:0;z-index:60;pointer-events:none;filter:drop-shadow(0 18px 36px rgba(0,0,0,.6))}
+.dragpiece>*{border-color:var(--blue2)!important;background:#23252f!important;transform:rotate(-1.5deg) scale(1.03)}
+body.dragging,body.dragging *{cursor:grabbing!important;user-select:none!important;-webkit-user-select:none!important}
+.li.src,.ld.src{opacity:.35}
+.media{border-radius:12px}
+.media.tgt,.media.on{outline:2px solid var(--blue2);outline-offset:6px;background:rgba(91,120,255,.08)}
+.mmore{display:flex;flex-wrap:wrap;gap:8px}
 /* 블록 추가 버튼에 올리면: 들어갈 자리를 블록 사이에 연하게 표시 */
 .ins{position:fixed;z-index:24;height:0;pointer-events:none;opacity:0;transition:opacity .16s}
 .ins.on{opacity:1}
 .ins::before{content:"";position:absolute;left:0;right:0;top:-1px;border-top:2px dashed rgba(91,120,255,.5)}
 .ins.edge::before{border-top-color:rgba(91,120,255,.22)}
-.ins-c{position:absolute;left:50%;top:0;transform:translate(-50%,-50%);display:flex;align-items:center;gap:8px;padding:4px 14px 4px 4px;border-radius:999px;background:rgba(14,20,44,.94);border:1px solid rgba(91,120,255,.45);color:#c9d3ff;font-size:13.5px;white-space:nowrap;box-shadow:0 6px 20px rgba(0,0,0,.4)}
+.ins-c{--tx:-50%;position:absolute;left:50%;top:0;transform:translate(var(--tx),-50%);display:flex;align-items:center;gap:8px;padding:4px 14px 4px 4px;border-radius:999px;background:rgba(14,20,44,.94);border:1px solid rgba(91,120,255,.45);color:#c9d3ff;font-size:13.5px;white-space:nowrap;box-shadow:0 6px 20px rgba(0,0,0,.4)}
 .ins-p{width:26px;height:26px;border-radius:50%;background:rgba(91,120,255,.85);color:#fff;display:grid;place-items:center;font-size:18px;line-height:1;font-weight:500}
 .ins.on .ins-c{animation:insPop .24s cubic-bezier(.2,.8,.2,1)}
-@keyframes insPop{from{transform:translate(-50%,-50%) scale(.85);opacity:.3}to{transform:translate(-50%,-50%) scale(1);opacity:1}}
-.dock.min{width:auto;padding:0;background:none;border:0;box-shadow:none;backdrop-filter:none}
-.dock.min>*{display:none}
-.dock.min .dock-tg{display:inline-flex;box-shadow:0 10px 30px rgba(0,0,0,.5)}
+.ins.sr .ins-c{--tx:0;left:auto;right:12px}.ins.sl .ins-c{--tx:0;left:12px}
+@keyframes insPop{from{transform:translate(var(--tx),-50%) scale(.85);opacity:.3}to{transform:translate(var(--tx),-50%) scale(1);opacity:1}}
 /* 이미지·도식 */
 .media{display:grid;gap:10px}
 .mi{background:var(--inset);border:1px solid var(--line);border-radius:12px;padding:10px}
@@ -133,12 +175,6 @@ details.more summary{cursor:pointer;font-size:13px;color:var(--faint)}
 .drop.on{background:rgba(91,120,255,.1);outline:1px dashed var(--blue2)}
 .fg{display:flex;gap:8px;flex-wrap:wrap}
 .fg input{flex:1 1 240px;padding:8px 10px;font-size:14px}
-.dgrid{display:grid;grid-template-columns:repeat(auto-fill,minmax(160px,1fr));gap:8px}
-.dcard{display:flex;flex-direction:column;gap:6px;text-align:left;padding:8px;border-radius:10px;border:1px solid var(--line);background:var(--panel2);cursor:pointer;color:var(--ink)}
-.dcard:hover{border-color:var(--blue2)}
-.dcard .seg{height:96px;border-radius:6px;outline:0}
-.dcard b{font-size:13px;font-weight:500;line-height:1.35}
-.dcard small{font-size:11.5px;color:var(--faint);line-height:1.35}
 .sub{display:grid;gap:8px}
 .subrow{display:grid;grid-template-columns:minmax(0,1fr) 36px;gap:8px;align-items:start;background:var(--inset);border:1px solid var(--line);border-radius:12px;padding:10px}
 .subrow .g{display:grid;gap:6px}
@@ -208,7 +244,7 @@ button.brand{background:none;border:0;padding:4px 0;text-align:left;cursor:point
 button.brand:focus-visible{outline:2px solid var(--blue2);outline-offset:3px;border-radius:6px}
 .crumb{font-size:14px;color:var(--dim);white-space:nowrap;overflow:hidden;text-overflow:ellipsis;max-width:42vw;padding-left:12px;border-left:1px solid var(--line)}
 body.v-home .top{display:none}
-body:not(.v-body) .dock,body:not(.v-body) .ins,body:not(.v-body) #pvBtn{display:none}
+body:not(.v-body) .ins,body:not(.v-body) #pvBtn{display:none}
 body.v-home .rows{min-height:100vh;display:grid;place-items:center;padding:40px 20px}
 body.v-setup .rows{padding-bottom:48px}
 .home{width:min(720px,100%);text-align:center}
@@ -278,7 +314,9 @@ body.v-setup .rows{padding-bottom:48px}
 .th2.v{width:52px;height:64px}
 .lock{font-size:12.5px;color:var(--faint);border:1px solid var(--line);border-radius:999px;padding:3px 10px}
 @media(max-width:640px){.hacts{grid-template-columns:1fr}.hb{min-height:120px}.crumb{display:none}.steps{flex-wrap:nowrap;overflow-x:auto;margin:10px -10px 12px;padding:0 10px 2px;scrollbar-width:none}.steps li{flex:0 0 auto}.stp{padding:8px 12px 8px 8px;gap:8px;white-space:nowrap}.stp small{display:none}.wz-foot{display:grid;grid-template-columns:auto 1fr;gap:8px;padding:10px;bottom:10px}.wz-miss{grid-column:1/-1;grid-row:1;font-size:13px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;margin:0 4px}.wz-foot .btn.pri{justify-self:end}}
+@media(max-width:1180px){body.v-body:not(.lnbmin) .row,body.v-body:not(.lnbmin) .intro{grid-template-columns:minmax(0,1fr)}body.v-body:not(.lnbmin) .row>.pv{position:static;max-height:none}}
 @media(max-width:1080px){.row,.intro{grid-template-columns:minmax(0,1fr)}.row>.pv{position:static;max-height:none}}
+@media(max-width:900px){body.v-body .shell{display:block;padding-left:0}body.v-body .lnb{position:fixed;left:10px;top:10px;bottom:10px;height:auto;width:min(300px,calc(100vw - 20px));z-index:40;box-shadow:0 20px 60px rgba(0,0,0,.7)}body.dragging .lnb{opacity:0}}
 @media(max-width:640px){.top{position:static}.rows{padding:4px 10px 80px}.row{padding:16px 14px 20px;border-radius:16px}.intro{padding:14px 4px}.rh{flex-wrap:wrap}.rh h2{font-size:18px;margin-right:auto}.rh .to{order:5;flex-basis:100%;margin:0}.pick{min-width:0;flex:1 1 100%;max-width:none}}
 @media(prefers-reduced-motion:reduce){*{scroll-behavior:auto!important;transition:none!important}.ins.on .ins-c{animation:none}}
 </style>
@@ -292,7 +330,17 @@ body.v-setup .rows{padding-bottom:48px}
   <button class="btn ghost" id="pvBtn" type="button" aria-haspopup="dialog">미리보기</button>
   <button class="btn pri" id="saveBtn" type="button">저장 <kbd>⌘S</kbd></button>
 </div></header>
+<div class="shell">
+<aside class="lnb" id="lnb" aria-label="본문에 넣을 섹션과 도식">
+  <div class="lnb-h"><b>본문에 넣기</b><button class="ic" id="lnbMin" type="button" aria-label="왼쪽 메뉴 접기" title="접기">‹</button></div>
+  <p class="lnb-at" id="lnbAt"></p>
+  <div class="pkb" id="pkb" role="status" hidden><span id="pkT"></span><button class="btn sm" id="pkX" type="button">취소</button></div>
+  <div class="lnb-b" id="lnbB"><h3 id="lnbSh">섹션</h3><div class="ls" id="lnbS"></div><h3 id="lnbDh">도식<small>블록 안 이미지·도식 칸에 놓기</small></h3><div class="ld2" id="lnbD"></div></div>
+</aside>
 <main class="rows" id="rows" aria-label="입력과 미리보기"></main>
+</div>
+<div class="dpv" id="dpv" aria-hidden="true"><div class="seg" data-vw="1440" data-fit="contain" data-pad="22"><div class="seg-in" id="dpvIn" style="width:1440px"></div></div><b id="dpvT"></b><small id="dpvU"></small><small class="go" id="dpvG"></small></div>
+<button class="btn pri lnb-open" id="lnbOpen" type="button" aria-controls="lnb">+ 섹션·도식 넣기</button>
 <div class="fp" id="fp" role="dialog" aria-modal="true" aria-labelledby="fpT">
   <div class="fp-bar"><b id="fpT">미리보기 · 조립된 상세 페이지</b><small id="fpNote"></small>
     <div class="tgs" role="group" aria-label="화면 폭" style="margin:0"><button class="tg" type="button" data-fw="1920" aria-pressed="true">데스크톱 1920</button><button class="tg" type="button" data-fw="1440" aria-pressed="false">노트북 1440</button><button class="tg" type="button" data-fw="390" aria-pressed="false">휴대폰 390</button></div>
@@ -301,13 +349,6 @@ body.v-setup .rows{padding-bottom:48px}
 </div>
 <div class="toast" id="toast" role="status" hidden><span id="toastT"></span><button class="btn sm" id="toastUndo" type="button">되돌리기</button><span class="tbar" id="toastBar"></span></div>
 <div class="ins" id="ins" aria-hidden="true"><div class="ins-c"><span class="ins-p">+</span><span id="insT"></span></div></div>
-<aside class="dock" id="dock" aria-label="본문 블록 추가">
-  <button class="btn pri dock-tg" id="dockOpen" type="button" aria-expanded="false" aria-controls="dock">+ 본문 블록 추가</button>
-  <div class="dock-h"><b>본문 블록 추가</b><button class="ic" id="dockMin" type="button" aria-label="블록 추가 접기">–</button></div>
-  <div class="dock-at" id="dockAt" aria-live="polite"></div>
-  <div class="dock-l" id="dockL"></div>
-</aside>
-
 <dialog id="cfDlg" aria-labelledby="cfT"><div class="bx">
   <h2 id="cfT">다른 곳에서 먼저 저장된 내용이 있습니다</h2>
   <p>저장소에 있는 이 포트폴리오가 이 화면보다 최근에 바뀌었습니다. 어느 쪽을 남길지 골라 주세요.</p>
@@ -365,7 +406,7 @@ let LOCAL = null, DEL = null, HOME = 'start', TRIED = {}
 const GH = { ok: false, state: 'wait', listed: false }
 try { localStorage.removeItem('uplt-wf-token') } catch (e) {}
 let saving = false, again = false
-const MODE = {}, OPEN = {}
+const OPEN = {}
 const IMG = new Map(), PEND = new Set(), FAIL = new Set()
 const $ = id => document.getElementById(id)
 const esc = s => String(s ?? '').replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]))
@@ -473,7 +514,7 @@ async function upload(p, files) {
       IMG.set(path, local)
       const m = { type: 'image', path, name: file.name, w, h, full: false, alt: '' }
       const L = get(S.f, p); single ? L.splice(0, L.length, m) : L.push(m)
-      OPEN[p] = false; touch(); rerow(rowOfPath(p))
+      OPEN[openKey(p)] = false; touch(); rerow(rowOfPath(p))
     } catch (e) { say(`올리기 실패 · ${file.name} · ${e.message}`, 'err'); return }
   }
   await save('이미지 추가')
@@ -502,8 +543,8 @@ function ctlUI(p, m) {
   const main = vis.filter(([, c]) => c.type !== 'Color'), col = vis.filter(([, c]) => c.type === 'Color')
   return `<div class="ctl">${main.map(one).join('')}</div>${col.length ? `<details class="more"><summary>색 바꾸기 (보통은 그대로)</summary><div class="ctl">${col.map(one).join('')}</div></details>` : ''}`
 }
-function mediaUI(p, { single = false, full = true, diagram = true, defMode = 'image' } = {}) {
-  const L = get(S.f, p) || [], mode = MODE[p] || defMode
+function mediaUI(p, { single = false, full = true } = {}) {
+  const L = get(S.f, p) || []
   const items = L.map((m, i) => {
     const ip = `${p}.${i}`, tools = `${single ? '' : `<button class="ic" type="button" data-act="mup1" data-p="${p}" data-i="${i}" aria-label="위로" ${i ? '' : 'disabled'}>↑</button><button class="ic" type="button" data-act="mdn1" data-p="${p}" data-i="${i}" aria-label="아래로" ${i < L.length - 1 ? '' : 'disabled'}>↓</button>`}<button class="ic" type="button" data-act="mdel" data-p="${p}" data-i="${i}" aria-label="빼기">✕</button>`
     if (m.type === 'diagram') {
@@ -514,19 +555,21 @@ function mediaUI(p, { single = false, full = true, diagram = true, defMode = 'im
     return `<div class="mi"><div class="mi-h"><div class="th" ${m.path ? `data-thumb="${esc(m.path)}"` : ''} style="${u ? `background-image:url('${esc(u)}')` : ''}">${u ? '' : m.type === 'figma' ? 'Figma' : '…'}</div><div class="mi-n"><span class="badge">${m.type === 'figma' ? '피그마' : '이미지'}</span> ${esc(nm)}<small>${m.w ? `${m.w}×${m.h}` : m.type === 'figma' ? '반영할 때 피그마에서 2배로 내보냅니다' : ''}</small></div>${tools}</div>
       ${single ? '' : `<div class="mi-o">${full ? `<label><input type="checkbox" id="${idOf(ip + '.full')}" data-p="${ip}.full" ${m.full ? 'checked' : ''}>화면 끝까지 꽉 채우기</label>` : ''}<input type="text" data-p="${ip}.alt" id="${idOf(ip + '.alt')}" value="${esc(m.alt)}" placeholder="이미지 설명 (예: 대출 진행 프로세스 화면)" aria-label="이미지 설명"></div>`}</div>`
   }).join('')
-  if (single && L.length) return `<div class="media">${items}</div>`
-  if (L.length && !OPEN[p]) return `<div class="media">${items}<div><button class="btn sm" type="button" data-act="mopen" data-p="${p}">+ 이미지·도식 더 넣기</button></div></div>`
-  const tog = diagram ? `<div class="tgs" role="group" aria-label="넣을 것 고르기"><button class="tg" type="button" data-act="mode" data-p="${p}" data-v="image" aria-pressed="${mode === 'image'}">이미지</button><button class="tg" type="button" data-act="mode" data-p="${p}" data-v="diagram" aria-pressed="${mode === 'diagram'}">도식</button></div>` : ''
-  const imgAdd = `<div class="drop" data-drop="${p}"><button class="btn sm" type="button" data-act="mfile" data-p="${p}">파일 올리기</button><span>또는 여기로 끌어다 놓기 · JPG·PNG·WebP</span></div>
-    <div class="fg"><input type="url" id="fg_${idOf(p)}" placeholder="피그마 프레임 링크 (https://www.figma.com/design/…?node-id=…)" aria-label="피그마 링크"><button class="btn sm" type="button" data-act="mfig" data-p="${p}">링크 넣기</button></div>`
-  const dgAdd = `<div class="dgrid">${(UB ? UB.diagrams : []).map(d => `<button class="dcard" type="button" data-act="dadd" data-p="${p}" data-v="${d.name}"><div class="seg" data-vw="1440" data-fit="contain"><div class="seg-in" data-dthumb="${d.name}" style="width:1440px"></div></div><b>${esc(DESC(d))}</b><small>${esc(d.used?.[0] ? '쓰인 곳 · ' + d.used[0] : d.kind)}</small></button>`).join('')}</div>`
-  return `<div class="media">${items}<div class="madd">${tog}${mode === 'diagram' && diagram ? dgAdd : imgAdd}</div></div>`
+  const fig = `<div class="fg"><input type="url" id="fg_${idOf(p)}" placeholder="피그마 프레임 링크 (https://www.figma.com/design/…?node-id=…)" aria-label="피그마 링크"><button class="btn sm" type="button" data-act="mfig" data-p="${p}">링크 넣기</button></div>`
+  if (single) return `<div class="media">${L.length ? items : `<div class="madd"><div class="drop" data-drop="${p}"><button class="btn sm" type="button" data-act="mfile" data-p="${p}">파일 올리기</button><span>또는 여기로 끌어다 놓기 · JPG·PNG·WebP</span></div>${fig}</div>`}</div>`
+  const pick = `<button class="btn sm" type="button" data-act="dpick" data-p="${p}">도식 고르기</button>`
+  const add = L.length && !OPEN[openKey(p)]
+    ? `<div class="mmore"><button class="btn sm" type="button" data-act="mopen" data-p="${p}">+ 이미지 넣기</button>${pick.replace('도식 고르기', '+ 도식 고르기')}</div>`
+    : `<div class="madd"><div class="drop"><button class="btn sm" type="button" data-act="mfile" data-p="${p}">이미지 올리기</button>${pick}<span>왼쪽 메뉴의 도식이나 이미지 파일을 여기로 끌어다 놓아도 됩니다.</span></div>${fig}</div>`
+  return `<div class="media" data-drop="${p}">${items}${add}</div>`
 }
+/* 펼침 상태는 블록 순서가 바뀌어도 따라가게 블록 키로 기억 */
+const openKey = p => p.startsWith('blocks.') ? S.f.blocks[+p.split('.')[1]]?.k : p
 function blockForm(b, i, n) {
   const p = `blocks.${i}`, T = BT[b.t]
   let o = `<div class="rh"><span class="no">${String(i + 1).padStart(2, '0')}</span><h2>${T.n}</h2><span class="to">→ ${T.to}</span><button class="ic" type="button" data-act="up" data-i="${i}" aria-label="블록 위로" ${i ? '' : 'disabled'}>↑</button><button class="ic" type="button" data-act="dn" data-i="${i}" aria-label="블록 아래로" ${i < n - 1 ? '' : 'disabled'}>↓</button><button class="ic" type="button" data-act="del" data-i="${i}" aria-label="블록 삭제">✕</button></div>`
   const head = (lph, tph) => `<div class="row2">${fld(`${p}.label`, '라벨(영문)', '', inp(`${p}.label`, lph), '', b.t === 'screen' || b.t === 'text')}${fld(`${p}.title`, '제목', '', inp(`${p}.title`, tph), '', b.t === 'screen' || b.t === 'text')}</div>`
-  if (b.t === 'approach') o += fld(`${p}.title`, '제목', '', ta(`${p}.title`, '상품 속성을 넘어\n고객 감정까지 터치하는 대출', 2), '두 줄 안쪽. 줄바꿈은 그대로 사이트에 나옵니다.', true) + fld(`${p}.text`, '본문', '', ta(`${p}.text`, '어떤 문제를 어떤 방식으로 풀었는지 2~3문장', 4), '', true) + fld('', '도식 또는 이미지', '', mediaUI(`${p}.media`, { defMode: 'diagram' }), '대부분 도식이 들어갑니다. 도식을 고른 뒤 글자를 바꾸세요.')
+  if (b.t === 'approach') o += fld(`${p}.title`, '제목', '', ta(`${p}.title`, '상품 속성을 넘어\n고객 감정까지 터치하는 대출', 2), '두 줄 안쪽. 줄바꿈은 그대로 사이트에 나옵니다.', true) + fld(`${p}.text`, '본문', '', ta(`${p}.text`, '어떤 문제를 어떤 방식으로 풀었는지 2~3문장', 4), '', true) + fld('', '도식 또는 이미지', '', mediaUI(`${p}.media`), '대부분 도식이 들어갑니다. 도식을 넣은 뒤 글자를 바꾸세요.')
   if (b.t === 'outcome') o += fld(`${p}.text`, '한두 문장 요약', '', ta(`${p}.text`, '결과를 한 문장으로. 예) 비대면 대출의 모든 단계를 고객이 예측할 수 있도록 한 흐름으로 정리했습니다.', 3), '"Outcome" 제목 아래 전체 폭으로 들어갑니다.', true)
   if (b.t === 'screen' || b.t === 'text') o += head('Loan Process', '순차적으로 공개한 대출 진행 프로세스') + fld(`${p}.text`, '설명', '', ta(`${p}.text`, '이 화면에서 무엇을 바꿨는지 1~2문장', 3)) + (b.t === 'screen' ? fld('', '이미지 또는 도식', '', mediaUI(`${p}.media`), '여러 개면 위에서부터 순서대로 들어갑니다.') : '')
   if (b.t === 'grid') o += head('Design Challenges', '해결해야 할 과제') + fld(`${p}.text`, '설명(선택)', '', ta(`${p}.text`, '표 위에 들어갈 설명', 2)) +
@@ -553,9 +596,9 @@ function rowForm(key) {
     return `<div class="rh"><h2>기본 정보</h2><span class="lock">1~3단계에서 넣은 값</span><span class="grow"></span><button class="btn sm" type="button" data-act="edit-top">수정하기</button></div>
     <dl class="kv"><dt>고객사</dt><dd>${esc(f.client)}</dd><dt>제목</dt><dd>${esc(f.title)}</dd><dt>업종 · 태그</dt><dd>${esc(f.industry)} · ${f.tags.map(x => '#' + esc(tagName(x))).join(' ')}</dd><dt>기간</dt><dd>${esc(f.duration)}</dd><dt>정렬 기준 달</dt><dd>${esc(String(f.date).replace('-', '.'))}</dd><dt>소개</dt><dd class="clamp">${esc(f.summary)}</dd><dt>대표 이미지</dt><dd><div class="ths">${th(f.hero[0], '상단 비주얼')}${th(f.thumb[0], '썸네일', true)}${f.logo[0] ? th(f.logo[0], '로고', true) : ''}</div></dd></dl>` }
   if (key === 'img') return `<div class="rh"><span class="no">3 / 3</span><h2>대표 이미지</h2></div><p class="sub-h">파일을 올리거나 피그마 프레임 링크를 붙입니다. 올리면 바로 저장소에 저장됩니다.</p>
-    ${fld('', '상세 상단 비주얼', 'Detail Image · 1920×900', mediaUI('hero', { single: true, diagram: false }), '태블릿에서는 가운데 부분만 보이므로 중요한 것은 가운데에 둡니다.', true)}
-    ${fld('', '목록 썸네일', 'Main image · 580×720', mediaUI('thumb', { single: true, diagram: false }), '세로형. Work 목록 카드에 들어갑니다.', true)}
-    ${fld('', '고객사 로고(선택)', 'Client logo', mediaUI('logo', { single: true, diagram: false }))}
+    ${fld('', '상세 상단 비주얼', 'Detail Image · 1920×900', mediaUI('hero', { single: true }), '태블릿에서는 가운데 부분만 보이므로 중요한 것은 가운데에 둡니다.', true)}
+    ${fld('', '목록 썸네일', 'Main image · 580×720', mediaUI('thumb', { single: true }), '세로형. Work 목록 카드에 들어갑니다.', true)}
+    ${fld('', '고객사 로고(선택)', 'Client logo', mediaUI('logo', { single: true }))}
     ${fld('figma', '상세 시안 피그마 프레임(선택)', '', `<input type="url" id="${idOf('figma')}" data-p="figma" value="${esc(f.figma)}" placeholder="https://www.figma.com/design/…?node-id=…">`, '1920 상세 시안이 있으면 붙여 주세요. 이미지와 간격을 시안에서 그대로 가져옵니다.')}`
   if (key === 'meta') { const m = missing(); return `<div class="rh"><h2>검색 노출 · 전달</h2></div><p class="sub-h">비워 두면 제목과 소개로 자동으로 채웁니다.</p>
     ${fld('metaTitle', '메타 제목', 'Meta title', inp('metaTitle', (f.title || '프로젝트 제목') + ' | 유플리트'))}
@@ -597,9 +640,23 @@ function fit(seg) {
   const inn = seg.firstElementChild, vw = +seg.dataset.vw || 1920, h = inn.offsetHeight, W = seg.clientWidth
   if (!W || h < 2) return
   let s = W / vw
-  if (seg.dataset.fit === 'contain') { s = Math.min(s, seg.clientHeight / Math.max(h, 1)); inn.style.left = Math.max(0, (W - vw * s) / 2) + 'px' }
+  if (seg.dataset.fit === 'contain') { const q = inkBox(inn, vw, h), H = seg.clientHeight, pad = +seg.dataset.pad || 0; s = Math.min((W - pad * 2) / q.w, (H - pad * 2) / q.h); inn.style.left = (W - q.w * s) / 2 - q.x * s + 'px'; inn.style.top = (H - q.h * s) / 2 - q.y * s + 'px' }
   else seg.style.height = Math.ceil(h * s) + 'px'
   inn.style.transform = `scale(${s})`
+}
+/* 글자·도형이 실제로 차지하는 범위 (배율 제거한 값) */
+function inkBox(inn, vw, h) {
+  const o = inn.getBoundingClientRect(), k = o.width / vw || 1; let x0 = 1e9, y0 = 1e9, x1 = -1e9, y1 = -1e9
+  const add = r => { if (!r.width && !r.height) return; x0 = Math.min(x0, r.left); y0 = Math.min(y0, r.top); x1 = Math.max(x1, r.right); y1 = Math.max(y1, r.bottom) }
+  const seen = c => c && c !== 'transparent' && !/, 0\)$/.test(c)
+  inn.querySelectorAll('*').forEach(e => {
+    if (e.tagName === 'STYLE') return
+    if (e.ownerSVGElement) { if (/^(path|circle|ellipse|rect|line|polygon|polyline|text)$/.test(e.tagName)) add(e.getBoundingClientRect()); return }
+    const c = getComputedStyle(e)
+    if ((parseFloat(c.borderTopWidth) && seen(c.borderTopColor)) || (seen(c.backgroundColor) && c.backgroundColor !== 'rgb(16, 16, 16)')) add(e.getBoundingClientRect())
+    for (const n of e.childNodes) if (n.nodeType === 3 && n.data.trim()) { const g = document.createRange(); g.selectNodeContents(n); add(g.getBoundingClientRect()) }
+  })
+  return x1 > x0 && y1 > y0 ? { x: (x0 - o.left) / k, y: (y0 - o.top) / k, w: (x1 - x0) / k, h: Math.max(1, (y1 - y0) / k) } : { x: 0, y: 0, w: vw, h }
 }
 const watch = seg => { fitRO.observe(seg); fitRO.observe(seg.firstElementChild) }
 let REAL = false
@@ -653,17 +710,17 @@ function thumbs(root) { if (!UB) return; root.querySelectorAll('[data-dthumb]').
 const rowKeys = () => S.view === 'body' ? ['head', ...S.f.blocks.map(b => b.k), 'meta'] : S.view === 'setup' ? [STEPS[S.step].key] : []
 const rowHTML = key => `<section class="row${key === 'head' ? ' head' : ['top', 'img', 'meta', 'card'].includes(key) ? '' : ' body'}" data-row="${key}" id="row-${key}"><div class="fm">${rowForm(key)}</div><div class="pv" aria-hidden="true"><div class="pvl"></div><div class="seg"><div class="seg-in"></div></div></div></section>`
 function renderAll() {
-  setView(); crumb()
+  setView(); crumb(); lnbView()
   if (S.view === 'home') return renderHome()
   if (S.view === 'setup') return renderSetup()
   const y = scrollY, keys = rowKeys(), act = document.activeElement?.id, H = new Map()
   document.querySelectorAll('.row').forEach(r => H.set(r.dataset.row, r.querySelector('.pv .seg')?.style.height))
-  $('rows').innerHTML = `<div class="intro"><div><b>기본 정보는 맨 위 카드에 고정됩니다.</b> 바꾸려면 <b>수정하기</b>를 누르세요. 지금까지 쓴 내용을 먼저 저장하고 1단계로 갑니다. 그 아래로 본문 블록을 채우면 그대로 상세 페이지가 됩니다: Project Approach → Outcome 한 줄 → 화면 섹션 여러 개 → Project Retrospective.</div><div>오른쪽은 각 입력 칸과 같은 높이에서 따라 내려오는 그 구간의 미리보기입니다. 위쪽 <b>미리보기</b>를 누르면 조립된 페이지 전체를 실제 여백 그대로 봅니다. 블록은 오른쪽 아래 패널에서 추가합니다. <button class="btn sm" type="button" data-act="side" style="margin-left:6px">${document.body.classList.contains('nopv') ? '옆 미리보기 켜기' : '옆 미리보기 끄기'}</button></div></div>` +
+  $('rows').innerHTML = `<div class="intro"><div><b>기본 정보는 맨 위 카드에 고정됩니다.</b> 바꾸려면 <b>수정하기</b>를 누르세요. 지금까지 쓴 내용을 먼저 저장하고 1단계로 갑니다. 그 아래로 본문 블록을 채우면 그대로 상세 페이지가 됩니다: Project Approach → Outcome 한 줄 → 화면 섹션 여러 개 → Project Retrospective.</div><div>오른쪽은 각 입력 칸과 같은 높이에서 따라 내려오는 그 구간의 미리보기입니다. 위쪽 <b>미리보기</b>를 누르면 조립된 페이지 전체를 실제 여백 그대로 봅니다. 섹션과 도식은 <b>왼쪽 메뉴</b>에서 끌어다 놓거나 눌러서 넣습니다. <button class="btn sm" type="button" data-act="side" style="margin-left:6px">${document.body.classList.contains('nopv') ? '옆 미리보기 켜기' : '옆 미리보기 끄기'}</button></div></div>` +
     keys.slice(0, -1).map(rowHTML).join('') + rowHTML('meta')
   UB?.sweep()
   document.querySelectorAll('.row').forEach(r => { const h = H.get(r.dataset.row), sg = r.querySelector('.pv .seg'); if (h && sg) sg.style.height = h })
   document.querySelectorAll('.row .pv .seg').forEach(watch)
-  keys.forEach(pv); thumbs($('rows')); dockAt()
+  keys.forEach(pv); thumbs($('rows')); lnbAt()
   scrollTo(0, y); if (act) $(act)?.focus({ preventScroll: true })
 }
 function rerow(key) {
@@ -812,25 +869,28 @@ R.addEventListener('click', e => {
   if (a === 'edit-top') { editTop(); return }
   if (a === 'side') { document.body.classList.toggle('nopv'); b.textContent = document.body.classList.contains('nopv') ? '옆 미리보기 켜기' : '옆 미리보기 끄기'; return }
   const key = p ? rowOfPath(p) : null
-  if (a === 'mode') { MODE[p] = b.dataset.v; rerow(key); return }
-  if (a === 'mopen') { OPEN[p] = true; rerow(key); return }
+  if (a === 'dpick') { setPick(key); return }
+  if (a === 'mopen') { OPEN[openKey(p)] = true; rerow(key); return }
   if (a === 'mfile') { const x = document.createElement('input'); x.type = 'file'; x.accept = 'image/jpeg,image/png,image/webp,image/gif'; x.multiple = !SINGLE.includes(p); x.onchange = () => upload(p, [...x.files]); x.click(); return }
   if (a === 'mfig') {
     const box = $('fg_' + idOf(p)), u = (box?.value || '').trim()
     if (!/^https:\/\/(www\.)?figma\.com\//.test(u)) { box?.setAttribute('aria-invalid', 'true'); box?.focus(); say('피그마 링크는 https://www.figma.com/ 으로 시작해야 합니다', 'err'); return }
     const L = get(S.f, p), m = { type: 'figma', url: u, full: false, alt: '' }; SINGLE.includes(p) ? L.splice(0, L.length, m) : L.push(m)
-    OPEN[p] = false
-  } else if (a === 'dadd') { OPEN[p] = false; get(S.f, p).push({ type: 'diagram', name: b.dataset.v, props: UB ? UB.defaults(b.dataset.v) : {} }) }
+    OPEN[openKey(p)] = false
+  }
   else if (a === 'mdel' || a === 'sdel') { const el = b.closest('.mi, .subrow'); popOut(el).then(() => { get(S.f, p).splice(i, 1); touch(); rerow(key) }); return }
   else if (a === 'mup1' || a === 'mdn1') { const L = get(S.f, p), j = a === 'mup1' ? i - 1 : i + 1; if (j < 0 || j >= L.length) return; [L[i], L[j]] = [L[j], L[i]]; touch(); rerow(key); const items = [...document.querySelector(`.row[data-row="${key}"]`).querySelectorAll('.mi')].filter(x => x.querySelector(`[data-p="${p}"]`)); lift(items[j], a === 'mup1' ? -1 : 1, 10); return }
   else if (a === 'sadd') get(S.f, p).push(b.dataset.v === 'qa' ? { q: '', a: '' } : { t: '', d: '' })
   else return
   touch(); rerow(key)
-  if (['mfig', 'dadd', 'sadd'].includes(a)) { const row = document.querySelector(`.row[data-row="${key}"]`), L = [...(row?.querySelectorAll(a === 'sadd' ? '.subrow' : '.mi') || [])].filter(x => x.querySelector(`[data-p^="${p}."]`)); popIn(L[L.length - 1]) }
+  if (['mfig', 'sadd'].includes(a)) { const row = document.querySelector(`.row[data-row="${key}"]`), L = [...(row?.querySelectorAll(a === 'sadd' ? '.subrow' : '.mi') || [])].filter(x => x.querySelector(`[data-p^="${p}."]`)); popIn(L[L.length - 1]) }
 })
-R.addEventListener('dragover', e => { const d = e.target.closest('[data-drop]'); if (d) { e.preventDefault(); d.classList.add('on') } })
-R.addEventListener('dragleave', e => e.target.closest('[data-drop]')?.classList.remove('on'))
-R.addEventListener('drop', e => { const d = e.target.closest('[data-drop]'); if (!d) return; e.preventDefault(); d.classList.remove('on'); upload(d.dataset.drop, [...e.dataTransfer.files]) })
+const hasFiles = e => [...(e.dataTransfer?.types || [])].includes('Files')
+R.addEventListener('dragover', e => { const d = e.target.closest('[data-drop]'); if (d && hasFiles(e)) { e.preventDefault(); d.classList.add('on') } })
+R.addEventListener('dragleave', e => { const d = e.target.closest('[data-drop]'); if (d && !d.contains(e.relatedTarget)) d.classList.remove('on') })
+addEventListener('dragover', e => { if (hasFiles(e)) e.preventDefault() })
+addEventListener('drop', e => { if (hasFiles(e)) e.preventDefault() })
+R.addEventListener('drop', e => { const d = e.target.closest('[data-drop]'); if (!d || !hasFiles(e)) return; e.preventDefault(); d.classList.remove('on'); upload(d.dataset.drop, [...e.dataTransfer.files]) })
 const fresh = (f, msg, view) => { if (S.dirty && !confirm('저장하지 않은 변경이 있습니다. 버릴까요?')) return false; S.cur = null; S.sha = null; S.f = f; S.dirty = false; S.rev++; S.view = view; S.step = 0; S.back = false; TRIED = {}; renderAll(); draft(); say(msg); scrollTo(0, 0); return true }
 $('homeBtn').addEventListener('click', () => goHome())
 $('saveBtn').addEventListener('click', () => save())
@@ -907,7 +967,7 @@ let undo = null, toastT = 0
 async function removeBlock(i) {
   const B = S.f.blocks, blk = B[i]; if (!blk) return
   await popOut($('row-' + blk.k), true)
-  B.splice(i, 1); touch(); renderAll(); dockAt()
+  B.splice(i, 1); touch(); renderAll(); lnbAt()
   undo = { blk, i }; toast(`${String(i + 1).padStart(2, '0')} ${BT[blk.t].n} 블록을 지웠습니다`)
 }
 function toast(msg) {
@@ -920,12 +980,40 @@ $('toastUndo').addEventListener('click', () => {
   if (!undo) return
   const { blk, i } = undo, before = tops(); undo = null; clearTimeout(toastT); $('toast').hidden = true
   S.f.blocks.splice(Math.min(i, S.f.blocks.length), 0, blk); touch(); renderAll(); flip(before)
-  enter($('row-' + blk.k)); dockAt(); say('되돌렸습니다 · 저장 안 됨')
+  enter($('row-' + blk.k)); lnbAt(); say('되돌렸습니다 · 저장 안 됨')
 })
 
-/* ================= 본문 블록 추가 (오른쪽 고정) ================= */
-const ADD_TYPES = ['screen', 'text', 'grid', 'numbers', 'outcome', 'approach', 'retro']
-$('dockL').innerHTML = ADD_TYPES.map(t => `<button class="btn sm" type="button" data-add="${t}">+ ${BT[t].n}</button>`).join('')
+/* ================= 왼쪽 메뉴: 섹션·도식 끌어다 넣기 ================= */
+const ADD_TYPES = ['approach', 'outcome', 'screen', 'text', 'grid', 'numbers', 'retro']
+/* 작은 그림: 사이트에서 보이는 모양을 44×30으로 줄인 것 */
+const ln = (x, y, w, o = 1) => `<rect x="${x}" y="${y}" width="${w}" height="2" rx="1" opacity="${o}"/>`
+const box = (x, y, w, h, o = .45) => `<rect x="${x}" y="${y}" width="${w}" height="${h}" rx="1.5" opacity="${o}"/>`
+const LI = {
+  approach: ['글 + 도식·이미지', ln(5, 5, 7, .5) + ln(17, 5, 20) + ln(17, 9, 15, .5) + [12, 22, 32].map(x => `<circle cx="${x}" cy="21" r="4.6" fill="none" stroke="currentColor"/>`).join('')],
+  outcome: ['전체 폭 한두 문장', ln(5, 8, 12) + ln(5, 14, 34, .6) + ln(5, 18, 26, .6)],
+  screen: ['글 + 이미지·도식', ln(5, 5, 7, .5) + ln(17, 5, 20) + ln(17, 9, 14, .5) + box(5, 14, 34, 12)],
+  text: ['라벨 | 제목·설명', ln(5, 8, 7, .5) + ln(17, 8, 20) + ln(17, 13, 22, .5) + ln(17, 17, 18, .5)],
+  grid: ['2~5칸 표', ln(5, 7, 34, .4) + ln(5, 22, 34, .4) + [7, 19, 31].map(x => ln(x, 11, 7) + ln(x, 15, 5, .5)).join('') + box(16, 8, .8, 14) + box(28, 8, .8, 14)],
+  numbers: ['01, 02 자동 번호', [6, 13, 20].map(y => box(6, y - 1, 4, 4, .9) + ln(14, y, 22, .6)).join('')],
+  retro: ['설명 + 질문·답변', ln(5, 5, 7, .5) + ln(17, 5, 18) + [12, 20].map(y => `<circle cx="19" cy="${y + 1}" r="1.8"/>` + ln(23, y, 14, .7) + ln(23, y + 3.4, 11, .4)).join('')],
+}
+const L0 = $('lnb'), narrow = matchMedia('(max-width:900px)'), coarse = matchMedia('(pointer:coarse)')
+$('lnbS').innerHTML = ADD_TYPES.map(t => `<button class="li" type="button" data-add="${t}"><svg viewBox="0 0 44 30" fill="currentColor" aria-hidden="true">${LI[t][1]}</svg><span>${BT[t].n}<small>${LI[t][0]}</small></span><i class="gr" aria-hidden="true"></i></button>`).join('')
+let lnbDone = false
+function lnbView() {
+  if (S.view !== 'body') { setPick(null); return }
+  if (lnbDone || !UB) return
+  lnbDone = true
+  $('lnbD').innerHTML = UB.diagrams.map(d => `<button class="ld" type="button" data-dg="${d.name}" title="${esc(d.desc)}${d.used?.[0] ? ' · 쓰인 곳: ' + esc(d.used[0]) : ''}"><div class="seg" data-vw="1440" data-fit="contain" data-pad="6"><div class="seg-in" data-dthumb="${d.name}" style="width:1440px"></div></div><b>${esc(DESC(d))}</b></button>`).join('')
+  thumbs($('lnbD'))
+}
+
+/* ---------- 들어갈 자리 ---------- 
+   자리는 두 가지: {i} 블록 사이 i번째, {k, j} 블록 k의 이미지·도식 칸 j번째 */
+const nn = i => String(i + 1).padStart(2, '0')
+const takesMedia = b => !!b && Array.isArray(b.media)
+const itemOf = b => b.dataset.add ? { t: b.dataset.add } : { d: b.dataset.dg }
+const headY = () => Math.max(0, $('top').getBoundingClientRect().bottom)
 const anchorRow = () => { const line = innerHeight * 0.42; let cur = null; for (const r of document.querySelectorAll('.row')) { if (r.getBoundingClientRect().top <= line) cur = r.dataset.row; else break } return cur }
 function insertAt(t) {
   const B = S.f.blocks, a = anchorRow(), ri = B.findIndex(x => x.t === 'retro'), ai = B.findIndex(x => x.k === a)
@@ -934,50 +1022,178 @@ function insertAt(t) {
   if (a === 'meta') return ri >= 0 ? ri : B.length
   return 0
 }
-function dockAt() {
-  const B = S.f.blocks, i = insertAt('screen')
-  $('dockAt').innerHTML = i === 0 ? '넣을 위치 · <b>본문 맨 앞</b>' : `넣을 위치 · <b>${String(i).padStart(2, '0')} ${esc(BT[B[i - 1].t].n)}</b> 뒤`
+/* 눌러서 넣을 때: 섹션은 보고 있는 블록 뒤, 도식은 고른 칸 → 보고 있는 블록의 칸 → 새 화면 섹션 */
+function clickTarget(it) {
+  if (!it.d) return { i: insertAt(it.t) }
+  const B = S.f.blocks, b = B.find(x => x.k === PICK) || B.find(x => x.k === anchorRow())
+  return takesMedia(b) ? { k: b.k, j: b.media.length } : { i: insertAt('screen') }
 }
-let dockRaf = 0
-addEventListener('scroll', () => { if (!dockRaf) dockRaf = requestAnimationFrame(() => { dockRaf = 0; dockAt() }) }, { passive: true })
-/* 들어갈 자리 미리 표시 */
-let hoverT = null
+/* 끌어다 놓을 때: 마우스 위치 기준. 화면에 보이는 부분의 위쪽 절반이면 앞, 아래쪽 절반이면 뒤 */
+function pointTarget(it, x, y) {
+  const B = S.f.blocks, hy = headY(), rs = R.getBoundingClientRect()
+  if (y < hy || x < rs.left + 4 || x > rs.right) return null
+  if (!narrow.matches && !document.body.classList.contains('lnbmin') && x < L0.getBoundingClientRect().right) return null
+  if (it.d) for (const b of B) {
+    const r = $('row-' + b.k).getBoundingClientRect(), edge = Math.min(34, r.height / 4)
+    if (y < r.top + edge || y > r.bottom - edge || !takesMedia(b)) continue
+    const j = mediaItems(b.k).findIndex(m => { const q = m.getBoundingClientRect(); return y < (q.top + q.bottom) / 2 })
+    return { k: b.k, j: j < 0 ? b.media.length : j }
+  }
+  let i = 0
+  for (let n = 0; n < B.length; n++) {
+    const r = $('row-' + B[n].k).getBoundingClientRect()
+    if (r.bottom <= hy) { i = n + 1; continue }
+    if (r.top >= innerHeight) break
+    if (y < (Math.max(r.top, hy) + Math.min(r.bottom, innerHeight)) / 2) break
+    i = n + 1
+  }
+  return { i }
+}
+const mediaBox = k => $('row-' + k)?.querySelector('.fm .media')
+const mediaItems = k => [...(mediaBox(k)?.children || [])].filter(x => x.classList.contains('mi'))
 function gapY(i) {
   const B = S.f.blocks, prev = i === 0 ? $('row-head') : $('row-' + B[i - 1]?.k), next = i < B.length ? $('row-' + B[i].k) : $('row-meta')
   if (!prev || !next) return null
   return (prev.getBoundingClientRect().bottom + next.getBoundingClientRect().top) / 2
 }
-function showIns(t) {
-  hoverT = t
-  const el = $('ins'), i = insertAt(t), rs = $('rows'), cs = getComputedStyle(rs), R0 = rs.getBoundingClientRect()
-  let y = gapY(i); if (y == null) return
-  const lo = $('top').getBoundingClientRect().bottom + 22, hi = innerHeight - 22; let dir = ''
+/* 자리 표시: 점선 + 안내. 화면 밖이면 가장자리에 붙이고 방향을 알려 줌 */
+function showTarget(it, tg) {
+  document.querySelectorAll('.media.tgt').forEach(x => x.classList.remove('tgt'))
+  const el = $('ins'); if (!tg) { el.classList.remove('on'); el.dataset.at = ''; return }
+  let y, left, width, text
+  if (tg.k) {
+    const m = mediaBox(tg.k), L = mediaItems(tg.k), q = m.getBoundingClientRect(), i = S.f.blocks.findIndex(b => b.k === tg.k)
+    m.classList.add('tgt'); left = q.left; width = q.width
+    y = tg.j < L.length ? L[tg.j].getBoundingClientRect().top - 5 : L.length ? L[L.length - 1].getBoundingClientRect().bottom + 5 : (q.top + q.bottom) / 2
+    text = `${nn(i)} ${BT[S.f.blocks[i].t].n}에 도식 넣기`
+  } else {
+    const cs = getComputedStyle(R), q = R.getBoundingClientRect()
+    y = gapY(tg.i); if (y == null) return
+    left = q.left + parseFloat(cs.paddingLeft); width = q.width - parseFloat(cs.paddingLeft) - parseFloat(cs.paddingRight)
+    text = `${nn(tg.i)}번 자리에 ${it.d ? '도식이 든 화면 섹션' : BT[it.t].n} 추가`
+  }
+  const lo = headY() + 22, hi = innerHeight - 22; let dir = ''
   if (y < lo) { y = lo; dir = '↑ 위쪽 · ' } else if (y > hi) { y = hi; dir = '↓ 아래쪽 · ' }
-  const pl = parseFloat(cs.paddingLeft), pr = parseFloat(cs.paddingRight)
-  el.style.left = R0.left + pl + 'px'; el.style.width = R0.width - pl - pr + 'px'; el.style.top = y + 'px'
-  $('insT').textContent = `${dir}${String(i + 1).padStart(2, '0')}번 자리에 ${BT[t].n} 추가`
-  el.classList.toggle('edge', !!dir)
-  if (!el.classList.contains('on')) { el.classList.remove('on'); void el.offsetWidth; el.classList.add('on') }
+  const drag = DRAG?.on && tg.k, onR = drag && DRAG.x > left + width / 2; el.classList.toggle('sl', !!onR); el.classList.toggle('sr', !!drag && !onR)
+  el.style.left = left + 'px'; el.style.width = width + 'px'; el.style.top = y + 'px'
+  $('insT').textContent = dir + text; el.classList.toggle('edge', !!dir)
+  const at = JSON.stringify(tg); if (el.dataset.at !== at) { el.dataset.at = at; el.classList.remove('on'); void el.offsetWidth }
+  el.classList.add('on')
 }
-const hideIns = () => { hoverT = null; $('ins').classList.remove('on') }
-$('dockL').addEventListener('mouseover', e => { const b = e.target.closest('[data-add]'); if (b && b.dataset.add !== hoverT) { $('ins').classList.remove('on'); showIns(b.dataset.add) } })
-$('dockL').addEventListener('mouseleave', hideIns)
-$('dockL').addEventListener('focusin', e => { const b = e.target.closest('[data-add]'); if (b) { $('ins').classList.remove('on'); showIns(b.dataset.add) } })
-$('dockL').addEventListener('focusout', e => { if (!$('dockL').contains(e.relatedTarget)) hideIns() })
-addEventListener('scroll', () => { if (hoverT) showIns(hoverT) }, { passive: true })
-addEventListener('resize', () => { if (hoverT) showIns(hoverT) })
-$('dockL').addEventListener('click', e => {
-  const b = e.target.closest('[data-add]'); if (!b) return
-  hideIns()
-  const nbk = nb(b.dataset.add); S.f.blocks.splice(insertAt(b.dataset.add), 0, nbk)
-  const before = tops(); touch(); renderAll(); flip(before)
-  enter($('row-' + nbk.k)); dockAt()
-  say(`${BT[nbk.t].n} 블록을 넣었습니다 · 저장 안 됨`)
+/* 실제로 넣기 */
+function place(it, tg, focus) {
+  const B = S.f.blocks, before = tops(), dg = it.d ? { type: 'diagram', name: it.d, props: UB ? UB.defaults(it.d) : {} } : null
+  let row, msg
+  if (tg.k) {
+    const i = B.findIndex(b => b.k === tg.k); if (i < 0) return
+    B[i].media.splice(tg.j, 0, dg); OPEN[tg.k] = false; touch(); rerow(tg.k); flip(before)
+    const mi = mediaItems(tg.k)[tg.j]; row = mi; popIn(mi); glow(mi); if (focus) mi?.querySelector('.ctl input,.ctl textarea,.ctl select')?.focus({ preventScroll: true })
+    msg = `${nn(i)} ${BT[B[i].t].n}에 도식을 넣었습니다`
+  } else {
+    const b = nb(it.d ? 'screen' : it.t); if (dg) b.media.push(dg)
+    B.splice(tg.i, 0, b); touch(); renderAll(); flip(before); row = $('row-' + b.k); enter(row)
+    msg = `${nn(tg.i)}번 자리에 ${BT[b.t].n} 블록을 넣었습니다`
+  }
+  const q = row?.getBoundingClientRect(), dir = !q ? '' : q.top > innerHeight - 40 ? ' ↓ 아래쪽' : q.bottom < headY() + 40 ? ' ↑ 위쪽' : ''
+  lnbAt(); say(msg + dir + ' · 저장 안 됨')
+}
+function lnbAt() {
+  if (S.view !== 'body') return
+  const B = S.f.blocks, i = insertAt('screen')
+  $('lnbAt').innerHTML = `${coarse.matches ? '' : '끌어다 놓거나 누르세요. '}누르면 ${i === 0 ? '<b>본문 맨 앞</b>' : `<b>${nn(i - 1)} ${esc(BT[B[i - 1].t].n)}</b> 뒤`}에 들어갑니다.`
+}
+/* 블록의 '도식 고르기' → 그 칸에 넣을 도식을 왼쪽에서 고르는 상태 */
+let PICK = null
+function setPick(k) {
+  const was = PICK; PICK = k; $('pkb').hidden = !k; L0.classList.toggle('picking', !!k); if (!k) { if (was) showTarget(null, null); return }
+  const i = S.f.blocks.findIndex(b => b.k === k)
+  $('pkT').textContent = `${nn(i)} ${BT[S.f.blocks[i].t].n}에 넣을 도식을 고르세요`
+  lnbMin(false, true); $('lnbB').scrollTo({ top: $('lnbS').offsetTop + $('lnbS').offsetHeight - $('lnbB').offsetTop, behavior: RM.matches ? 'auto' : 'smooth' })
+  $('lnbD').querySelector('.ld')?.focus({ preventScroll: true })
+}
+$('pkX').addEventListener('click', () => { const k = PICK; setPick(null); $('row-' + k)?.querySelector('[data-act="dpick"]')?.focus({ preventScroll: true }) })
+
+/* ---------- 누르기·올려 보기 ---------- */
+let hoverB = null, DRAG = null, noClick = false
+/* 도식에 잠깐 머물면 옆에 크게 보여 줌 */
+let dpT = 0
+function bigView(b) {
+  clearTimeout(dpT); const el = $('dpv'), n = b?.dataset.dg
+  if (!n || narrow.matches || !UB) { el.classList.remove('on'); $('ins').classList.remove('np'); return }
+  dpT = setTimeout(() => {
+    const d = DG[n], q = b.getBoundingClientRect(), seg = el.firstElementChild
+    UB.render($('dpvIn'), [{ c: n, p: {} }]); watch(seg); requestAnimationFrame(() => fit(seg))
+    $('dpvT').textContent = d.desc; $('dpvU').textContent = d.used?.length ? '쓰인 곳 · ' + d.used.slice(0, 2).map(x => x.replace(/\s+/g, ' ').trim()).join(', ') : ''
+    $('dpvG').textContent = '누르면 ' + $('insT').textContent; $('ins').classList.add('np')
+    el.style.left = L0.getBoundingClientRect().right + 12 + 'px'
+    el.style.top = Math.max(headY() + 12, Math.min(innerHeight - el.offsetHeight - 12, q.top + q.height / 2 - el.offsetHeight / 2)) + 'px'
+    el.classList.add('on')
+  }, el.classList.contains('on') ? 60 : 320)
+}
+const hover = b => { if (DRAG?.on) return; hoverB = b; bigView(b); b ? showTarget(itemOf(b), clickTarget(itemOf(b))) : showTarget(null, null) }
+const item = e => e.target.closest('[data-add],[data-dg]')
+L0.addEventListener('mouseover', e => { const b = item(e); if (b !== hoverB) hover(b) })
+L0.addEventListener('mouseleave', () => hover(null))
+L0.addEventListener('focusin', e => { if (e.target.matches(':focus-visible')) hover(item(e)) })
+L0.addEventListener('focusout', e => { if (!L0.contains(e.relatedTarget)) hover(null) })
+L0.addEventListener('click', e => {
+  const b = item(e); if (!b) return
+  if (noClick) { noClick = false; return }
+  const it = itemOf(b), tg = clickTarget(it), picked = !!(it.d && PICK)
+  hover(null); setPick(null); place(it, tg, picked); if (narrow.matches) lnbMin(true, true)
 })
-const dockMin = on => { $('dock').classList.toggle('min', on); $('dockOpen').setAttribute('aria-expanded', String(!on)); try { localStorage.setItem('uplt-wf-dock', on ? 'min' : 'open') } catch (e) {} }
-$('dockMin').addEventListener('click', () => { dockMin(true); $('dockOpen').focus() })
-$('dockOpen').addEventListener('click', () => { dockMin(false); $('dockL').querySelector('button')?.focus() })
-{ let st = null; try { st = localStorage.getItem('uplt-wf-dock') } catch (e) {} dockMin(st ? st === 'min' : innerWidth < 1080) }
+let scRaf = 0
+addEventListener('scroll', () => { if (!scRaf) scRaf = requestAnimationFrame(() => { scRaf = 0; if (S.view !== 'body') return; lnbAt(); if (hoverB && !DRAG?.on) showTarget(itemOf(hoverB), clickTarget(itemOf(hoverB))) }) }, { passive: true })
+
+/* ---------- 끌어다 놓기 (마우스·펜. 터치는 누르면 들어감) ---------- */
+L0.addEventListener('dragstart', e => e.preventDefault())
+L0.addEventListener('pointerdown', e => {
+  noClick = false
+  if (e.button || e.pointerType === 'touch') return
+  const b = item(e); if (!b) return
+  const q = b.getBoundingClientRect(); DRAG = { b, it: itemOf(b), id: e.pointerId, x0: e.clientX, y0: e.clientY, x: e.clientX, y: e.clientY, dx: e.clientX - q.left, dy: e.clientY - q.top, on: false, tg: null }
+})
+addEventListener('pointermove', e => {
+  if (!DRAG || e.pointerId !== DRAG.id) return
+  DRAG.x = e.clientX; DRAG.y = e.clientY
+  if (!DRAG.on && Math.hypot(DRAG.x - DRAG.x0, DRAG.y - DRAG.y0) > 5) dragStart()
+})
+function dragStart() {
+  const D = DRAG; D.on = true; hoverB = null; bigView(null); setPick(null); showTarget(null, null)
+  try { D.b.setPointerCapture(D.id) } catch (e) {}
+  const g = D.g = document.createElement('div'); g.className = 'dragpiece'; g.setAttribute('aria-hidden', 'true')
+  const c = D.b.cloneNode(true); c.style.width = D.b.offsetWidth + 'px'; g.appendChild(c); document.body.appendChild(g)
+  D.b.classList.add('src'); document.body.classList.add('dragging'); dragTick()
+}
+function dragTick() {
+  const D = DRAG; if (!D?.on) return
+  D.g.style.transform = `translate(${D.x - D.dx}px,${D.y - D.dy}px)`
+  /* 위·아래 가장자리 가까이 가면 천천히 스크롤 */
+  const hy = headY(), Z = 90, over = D.x > R.getBoundingClientRect().left
+  const v = !over ? 0 : D.y > innerHeight - Z ? (D.y - innerHeight + Z) / Z : D.y < hy + Z ? (D.y - hy - Z) / Z : 0
+  if (v) scrollBy(0, Math.max(-1, Math.min(1, v)) * 18)
+  D.tg = pointTarget(D.it, D.x, D.y); showTarget(D.it, D.tg)
+  D.raf = requestAnimationFrame(dragTick)
+}
+function dragEnd(drop) {
+  const D = DRAG; DRAG = null; if (!D?.on) return
+  cancelAnimationFrame(D.raf); noClick = true; setTimeout(() => noClick = false, 0)
+  document.body.classList.remove('dragging'); D.b.classList.remove('src'); showTarget(null, null)
+  if (drop && D.tg) { D.g.remove(); place(D.it, D.tg); if (narrow.matches) lnbMin(true, true); return }
+  const q = D.b.getBoundingClientRect() /* 놓을 곳이 아니면 제자리로 */
+  if (RM.matches) D.g.remove(); else D.g.animate([{ transform: D.g.style.transform }, { transform: `translate(${q.left}px,${q.top}px)`, opacity: .3 }], { duration: 260, easing: EASE }).finished.finally(() => D.g.remove())
+}
+addEventListener('pointerup', e => { if (DRAG && e.pointerId === DRAG.id) { DRAG.x = e.clientX; DRAG.y = e.clientY; if (DRAG.on) DRAG.tg = pointTarget(DRAG.it, DRAG.x, DRAG.y); dragEnd(true) } })
+addEventListener('pointercancel', () => dragEnd(false))
+addEventListener('blur', () => dragEnd(false))
+addEventListener('keydown', e => { if (e.key !== 'Escape') return; if (DRAG?.on) dragEnd(false); else if (PICK) $('pkX').click(); else if (narrow.matches && S.view === 'body') lnbMin(true, true) })
+
+/* ---------- 접기 ---------- */
+function lnbMin(on, temp) { document.body.classList.toggle('lnbmin', on); if (!temp) try { localStorage.setItem('uplt-wf-lnb', on ? 'min' : 'open') } catch (e) {} }
+$('lnbMin').addEventListener('click', () => { hover(null); setPick(null); lnbMin(true, narrow.matches); $('lnbOpen').focus() })
+$('lnbOpen').addEventListener('click', () => { lnbMin(false, narrow.matches); $('lnbS').querySelector('button')?.focus() })
+{ let st = null; try { st = localStorage.getItem('uplt-wf-lnb'); localStorage.removeItem('uplt-wf-dock') } catch (e) {} lnbMin(narrow.matches || st === 'min', true) }
+narrow.addEventListener('change', e => lnbMin(e.matches, true))
 
 /* ================= 시작 ================= */
 try { const d = JSON.parse(localStorage.getItem('uplt-wf-draft') || 'null'); if (d?.f) LOCAL = d } catch (e) {}
